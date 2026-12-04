@@ -18,7 +18,7 @@ and the previous site stays live.
 
 The seven locale pages (`en`, `tr`, `ru`, `de`, `fr`, `zh-Hans`, `ja`) and their privacy pages are
 generated. Edit the copy in `site_copy.psv` (one row per key, one column per language) or the
-template in `generate_site.py`, then run:
+template in `generate_site.py`, then run (this also rewrites `site/sitemap.xml`; `site/robots.txt` is static and points at it):
 
 ```sh
 python3 Web/generate_site.py            # write the pages

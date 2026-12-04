@@ -251,6 +251,20 @@ def render(lang: str, t: dict[str, str], css_hash: str, base_hash: str, tokens_h
 """
 
 
+def sitemap() -> str:
+    """Every indexable page with its language alternates. The root language picker is noindex."""
+    entries = []
+    for suffix in ("", "privacy/"):
+        alternates = "".join(
+            f'\n    <xhtml:link rel="alternate" hreflang="{code}" href="{BASE}/{code}/{suffix}"/>' for code in LANGUAGES
+        ) + f'\n    <xhtml:link rel="alternate" hreflang="x-default" href="{BASE}/en/{suffix}"/>'
+        for code in LANGUAGES:
+            entries.append(f"  <url>\n    <loc>{BASE}/{code}/{suffix}</loc>{alternates}\n  </url>")
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+            + "\n".join(entries) + "\n</urlset>\n")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true", help="fail if committed pages need regeneration")
@@ -284,8 +298,10 @@ def main() -> None:
     root = root.replace("{{CSS_HASH}}", css_hash).replace("{{BASE_HASH}}", base_hash).replace("{{TOKENS_HASH}}", tokens_hash).replace("{{JS_HASH}}", js_hash)
     if args.check:
         assert (SITE / "index.html").read_text(encoding="utf-8") == root, "stale root page"
+        assert (SITE / "sitemap.xml").read_text(encoding="utf-8") == sitemap(), "stale sitemap"
     else:
         (SITE / "index.html").write_text(root, encoding="utf-8")
+        (SITE / "sitemap.xml").write_text(sitemap(), encoding="utf-8")
 
 
 if __name__ == "__main__":
