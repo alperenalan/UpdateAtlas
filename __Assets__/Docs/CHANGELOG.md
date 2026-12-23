@@ -2,7 +2,7 @@
 
 All notable changes to Update Atlas are documented here. The project follows semantic versioning.
 
-## Unreleased
+## 0.2.0 — release candidate, not published yet
 
 ### Fixed
 
@@ -19,6 +19,10 @@ All notable changes to Update Atlas are documented here. The project follows sem
 - History works when a source cannot be read, such as a folder that macOS protects. Before, one unreadable
   source kept it empty.
 - GOG Galaxy games are found while Galaxy is closed.
+- Software catalog revision 17 (366 rules): 26 rules whose Homebrew entry was renamed, withdrawn or refused
+  have a working source again (Cursor, Docker Desktop, Tailscale, Wireshark and others). 6 discontinued apps
+  and 16 apps without a verified source no longer claim to be checked.
+- An app is no longer called up to date because of a Homebrew entry that Homebrew has withdrawn.
 - In a narrow window the buttons of an update move below its text instead of cutting the name and version.
 
 ### Changed

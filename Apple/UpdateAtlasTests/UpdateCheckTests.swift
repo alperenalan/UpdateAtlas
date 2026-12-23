@@ -480,6 +480,35 @@ final class UpdateCheckTests: XCTestCase {
         XCTAssertEqual(newerResults.first?.updateCheck.latestVersion, "2026.3.1")
     }
 
+    func testWithdrawnHomebrewCaskProvesNeitherCurrentNorOutdated() async throws {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [ProviderFallbackURLProtocol.self]
+        let session = URLSession(configuration: configuration)
+        defer { session.invalidateAndCancel(); ProviderFallbackURLProtocol.responses = [:] }
+        let url = try XCTUnwrap(URL(string: "https://formulae.brew.sh/api/cask/fixture.json"))
+
+        for (disabled, tracked, expected) in [
+            (true, "2.0", UpdateAvailability.sourcePending), (true, "3.0", .sourcePending),
+            (false, "2.0", .upToDate), (false, "3.0", .updateAvailable)
+        ] {
+            ProviderFallbackURLProtocol.responses = [
+                url.absoluteString: (200, Data(#"{"version":"\#(tracked)","disabled":\#(disabled)}"#.utf8))
+            ]
+            let application = InstalledApplication(
+                inventoryID: "withdrawn-cask", path: "/Applications/Fixture.app",
+                name: "Fixture", bundleIdentifier: "org.example.fixture",
+                displayVersion: "2.0", buildVersion: "2", teamIdentifier: nil,
+                status: .supported, mechanism: .externalManager, mechanismName: "Fixture",
+                confidence: .verified, evidence: [], parentManagerBundleIdentifier: nil,
+                parentManagerName: nil, vendorURL: nil,
+                versionProvider: CatalogVersionProvider(type: .homebrewCask, url: url, channel: "stable"),
+                catalogEntryID: "fixture", notes: "", kind: .application, packageProvenance: nil
+            )
+            let results = await UpdateCheckService(session: session).check([application])
+            XCTAssertEqual(results.first?.updateCheck.availability, expected, "\(disabled) \(tracked)")
+        }
+    }
+
     func testReviewedAppsDoNotClaimCurrentWhenHomebrewCaskLags() async throws {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [ProviderFallbackURLProtocol.self]

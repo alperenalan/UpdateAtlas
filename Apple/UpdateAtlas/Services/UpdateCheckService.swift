@@ -897,6 +897,13 @@ struct UpdateCheckService: Sendable {
         do {
             let data = try await fetch(provider.url)
             let response = try JSONDecoder().decode(HomebrewCaskRelease.self, from: data)
+            // Homebrew stops following a withdrawn cask, so its frozen version proves nothing.
+            guard response.isWithdrawn != true else {
+                return .sourcePending(
+                    installedVersion: application.displayVersion,
+                    detail: String(localized: "Homebrew did not return recent, matching official metadata for this item.", bundle: AppL10n.bundle, locale: AppL10n.locale)
+                )
+            }
             let latest = response.version.split(separator: ",", maxSplits: 1).first.map(String.init)
             guard let latest, !latest.isEmpty, latest != "latest" else {
                 return failure(
@@ -1929,9 +1936,11 @@ private struct VisualStudioCodeRelease: Decodable {
 private struct HomebrewCaskRelease: Decodable {
     let version: String
     let updatesItself: Bool?
+    let isWithdrawn: Bool?
 
     enum CodingKeys: String, CodingKey {
         case version
+        case isWithdrawn = "disabled"
         case updatesItself = "auto_updates"
     }
 }

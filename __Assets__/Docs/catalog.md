@@ -56,9 +56,15 @@ its rules; background checks continue. The official URL is now
 `https://updateatlas.alperenalan.com/api/update-atlas/catalog-v1.json`.
 Older builds using the main-site URL require an HTTPS redirect to this URL.
 
-On 2026-10-23 the live official
-catalog is revision 12 while the bundled catalog is revision 13. Publishing a remote
-revision of at least 13 is needed before the fixed source can provide new rules to this build.
+The bundled catalog may be newer than the published one; the app then keeps its bundled rules and
+shows no warning. Publish at least the bundled revision with a release, so the fixed source can
+provide new rules to that build.
+
+Homebrew renames and withdraws casks. A renamed token answers 404 and a withdrawn (`disabled`) cask
+keeps a frozen version, which the client treats as pending. Before a release, compare every
+`homebrewCask` rule with <https://formulae.brew.sh/api/cask.json> (`old_tokens`, `disabled`) and
+accept a new token only when its bundle identifier matches the rule: `spark-app`, for example, is
+another product than Readdle's Spark.
 
 Catalog matching can be disabled globally or per rule in Settings. Checks continue when matching is off; disabled rules remain visible in Settings but are removed from the effective catalog before classification. Their preferences are namespaced by catalog ID and rule ID.
 

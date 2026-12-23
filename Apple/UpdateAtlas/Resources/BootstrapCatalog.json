@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "catalogID": "update-atlas-bootstrap",
-  "revision": 16,
-  "generatedAt": "2026-10-29T22:40:00Z",
+  "revision": 17,
+  "generatedAt": "2026-12-23T21:00:00Z",
   "expiresAt": null,
   "entries": [
     {
@@ -250,18 +250,26 @@
         "name": "Blender Official Downloads · Stable/LTS",
         "feedURL": null,
         "managerBundleIdentifier": null,
-        "provider": {
-          "type": "blenderDownloadPage",
-          "url": "https://www.blender.org/download/",
-          "channel": "stable"
-        }
+        "providers": [
+          {
+            "type": "blenderDownloadPage",
+            "url": "https://www.blender.org/download/",
+            "channel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/blender.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
       },
       "support": "supported",
       "vendorURL": "https://www.blender.org/download/",
       "openSource": true,
       "sourceCodeURL": "https://projects.blender.org/blender/blender",
       "releaseNotesURL": "https://www.blender.org/download/releases/",
-      "notes": "Extracts the current macOS release from Blender's official download page."
+      "notes": "Extracts the current macOS release from Blender's official download page, with Homebrew Cask as a fallback when the page refuses automated requests."
     },
     {
       "id": "visual-studio-code-stable-macos",
@@ -1187,7 +1195,7 @@
         "managerBundleIdentifier": null,
         "provider": {
           "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/cursor.json",
+          "url": "https://formulae.brew.sh/api/cask/grok-build-app.json",
           "channel": "stable",
           "releaseChannel": "stable"
         }
@@ -1430,20 +1438,15 @@
       },
       "mechanism": {
         "type": "externalManager",
-        "name": "Arc Updater · Homebrew version source",
+        "name": "Arc · Source pending",
         "feedURL": null,
         "managerBundleIdentifier": null,
-        "provider": {
-          "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/arc.json",
-          "channel": "stable",
-          "releaseChannel": "stable"
-        }
+        "provider": null
       },
-      "support": "supported",
+      "support": "needsCatalog",
       "vendorURL": "https://arc.net/",
       "openSource": false,
-      "notes": "The application retains installation ownership. Homebrew Cask metadata supplies the public stable version for comparison."
+      "notes": "No verified public version source is available, so update availability remains pending. A copy installed from the App Store is still checked through the App Store."
     },
     {
       "id": "brave-browser-macos-stable",
@@ -1567,7 +1570,7 @@
         "managerBundleIdentifier": null,
         "provider": {
           "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/zen-browser.json",
+          "url": "https://formulae.brew.sh/api/cask/zen.json",
           "channel": "stable",
           "releaseChannel": "stable"
         }
@@ -1721,20 +1724,15 @@
       },
       "mechanism": {
         "type": "externalManager",
-        "name": "Chromium Updater · Homebrew version source",
+        "name": "Chromium · Source pending",
         "feedURL": null,
         "managerBundleIdentifier": null,
-        "provider": {
-          "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/chromium.json",
-          "channel": "stable",
-          "releaseChannel": "stable"
-        }
+        "provider": null
       },
-      "support": "supported",
+      "support": "needsCatalog",
       "vendorURL": "https://www.chromium.org/",
       "openSource": true,
-      "notes": "The application retains installation ownership. Homebrew Cask metadata supplies the public stable version for comparison."
+      "notes": "No verified public version source is available, so update availability remains pending. A copy installed from the App Store is still checked through the App Store."
     },
     {
       "id": "min-browser-macos-stable",
@@ -1746,14 +1744,15 @@
         ]
       },
       "mechanism": {
-        "type": "externalManager",
-        "name": "Min Updater · Homebrew version source",
+        "type": "githubReleases",
+        "name": "Min GitHub Releases · Stable",
         "feedURL": null,
         "managerBundleIdentifier": null,
         "provider": {
-          "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/min.json",
+          "type": "githubLatestRelease",
+          "url": "https://api.github.com/repos/minbrowser/min/releases/latest",
           "channel": "stable",
+          "versionPrefix": "v",
           "releaseChannel": "stable"
         }
       },
@@ -1761,7 +1760,7 @@
       "vendorURL": "https://minbrowser.org/",
       "openSource": true,
       "sourceCodeURL": "https://github.com/minbrowser/min",
-      "notes": "The application retains installation ownership. Homebrew Cask metadata supplies the public stable version for comparison."
+      "notes": "Checks the official Min GitHub release metadata. Homebrew withdrew or deprecated its cask, so its frozen version is not used."
     },
     {
       "id": "sigmaos-macos-stable",
@@ -1800,20 +1799,15 @@
       },
       "mechanism": {
         "type": "externalManager",
-        "name": "Sidekick Updater · Homebrew version source",
+        "name": "Sidekick · Source pending",
         "feedURL": null,
         "managerBundleIdentifier": null,
-        "provider": {
-          "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/sidekick.json",
-          "channel": "stable",
-          "releaseChannel": "stable"
-        }
+        "provider": null
       },
-      "support": "supported",
+      "support": "needsCatalog",
       "vendorURL": "https://www.meetsidekick.com/",
       "openSource": false,
-      "notes": "The application retains installation ownership. Homebrew Cask metadata supplies the public stable version for comparison."
+      "notes": "No verified public version source is available, so update availability remains pending. A copy installed from the App Store is still checked through the App Store."
     },
     {
       "id": "ollama-macos-stable",
@@ -1831,7 +1825,7 @@
         "managerBundleIdentifier": null,
         "provider": {
           "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/ollama.json",
+          "url": "https://formulae.brew.sh/api/cask/ollama-app.json",
           "channel": "stable",
           "releaseChannel": "stable"
         }
@@ -1959,21 +1953,15 @@
         ]
       },
       "mechanism": {
-        "type": "externalManager",
-        "name": "Msty Updater · Homebrew version source",
+        "type": "unknown",
+        "name": "Msty · Discontinued",
         "feedURL": null,
-        "managerBundleIdentifier": null,
-        "provider": {
-          "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/msty.json",
-          "channel": "stable",
-          "releaseChannel": "stable"
-        }
+        "managerBundleIdentifier": null
       },
-      "support": "supported",
+      "support": "unsupported",
       "vendorURL": "https://msty.app/",
       "openSource": false,
-      "notes": "The application retains installation ownership. Homebrew Cask metadata supplies the public stable version for comparison."
+      "notes": "Homebrew lists this app as discontinued in favor of Msty Studio. The app stays inventoried, but a frozen package version must not be treated as proof of freshness."
     },
     {
       "id": "draw-things-macos-stable",
@@ -2175,7 +2163,7 @@
         "managerBundleIdentifier": null,
         "provider": {
           "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/windsurf.json",
+          "url": "https://formulae.brew.sh/api/cask/devin-desktop.json",
           "channel": "stable",
           "releaseChannel": "stable"
         }
@@ -2381,21 +2369,15 @@
         ]
       },
       "mechanism": {
-        "type": "externalManager",
-        "name": "Fleet Updater · Homebrew version source",
+        "type": "unknown",
+        "name": "Fleet · Discontinued",
         "feedURL": null,
-        "managerBundleIdentifier": null,
-        "provider": {
-          "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/fleet.json",
-          "channel": "stable",
-          "releaseChannel": "stable"
-        }
+        "managerBundleIdentifier": null
       },
-      "support": "supported",
+      "support": "unsupported",
       "vendorURL": "https://www.jetbrains.com/fleet/",
       "openSource": false,
-      "notes": "The application retains installation ownership. Homebrew Cask metadata supplies the public stable version for comparison."
+      "notes": "JetBrains discontinued Fleet. The app stays inventoried, but a frozen package version must not be treated as proof of freshness."
     },
     {
       "id": "jetbrains-toolbox-macos-stable",
@@ -2459,21 +2441,15 @@
         ]
       },
       "mechanism": {
-        "type": "externalManager",
-        "name": "IntelliJ IDEA CE Updater · Homebrew version source",
+        "type": "unknown",
+        "name": "IntelliJ IDEA CE · Discontinued",
         "feedURL": null,
-        "managerBundleIdentifier": null,
-        "provider": {
-          "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/intellij-idea-ce.json",
-          "channel": "stable",
-          "releaseChannel": "stable"
-        }
+        "managerBundleIdentifier": null
       },
-      "support": "supported",
+      "support": "unsupported",
       "vendorURL": "https://www.jetbrains.com/idea/",
       "openSource": true,
-      "notes": "The application retains installation ownership. Homebrew Cask metadata supplies the public stable version for comparison."
+      "notes": "JetBrains ended the separate Community Edition; IntelliJ IDEA replaces it. The app stays inventoried, but a frozen package version must not be treated as proof of freshness."
     },
     {
       "id": "pycharm-macos-stable",
@@ -2511,21 +2487,15 @@
         ]
       },
       "mechanism": {
-        "type": "externalManager",
-        "name": "PyCharm CE Updater · Homebrew version source",
+        "type": "unknown",
+        "name": "PyCharm CE · Discontinued",
         "feedURL": null,
-        "managerBundleIdentifier": null,
-        "provider": {
-          "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/pycharm-ce.json",
-          "channel": "stable",
-          "releaseChannel": "stable"
-        }
+        "managerBundleIdentifier": null
       },
-      "support": "supported",
+      "support": "unsupported",
       "vendorURL": "https://www.jetbrains.com/pycharm/",
       "openSource": true,
-      "notes": "The application retains installation ownership. Homebrew Cask metadata supplies the public stable version for comparison."
+      "notes": "JetBrains ended the separate Community Edition; PyCharm replaces it. The app stays inventoried, but a frozen package version must not be treated as proof of freshness."
     },
     {
       "id": "webstorm-macos-stable",
@@ -2852,14 +2822,15 @@
         ]
       },
       "mechanism": {
-        "type": "externalManager",
-        "name": "Alacritty Updater · Homebrew version source",
+        "type": "githubReleases",
+        "name": "Alacritty GitHub Releases · Stable",
         "feedURL": null,
         "managerBundleIdentifier": null,
         "provider": {
-          "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/alacritty.json",
+          "type": "githubLatestRelease",
+          "url": "https://api.github.com/repos/alacritty/alacritty/releases/latest",
           "channel": "stable",
+          "versionPrefix": "v",
           "releaseChannel": "stable"
         }
       },
@@ -2867,7 +2838,7 @@
       "vendorURL": "https://alacritty.org/",
       "openSource": true,
       "sourceCodeURL": "https://github.com/alacritty/alacritty",
-      "notes": "The application retains installation ownership. Homebrew Cask metadata supplies the public stable version for comparison."
+      "notes": "Checks the official Alacritty GitHub release metadata. Homebrew withdrew or deprecated its cask, so its frozen version is not used."
     },
     {
       "id": "wezterm-macos-stable",
@@ -2933,14 +2904,15 @@
         ]
       },
       "mechanism": {
-        "type": "externalManager",
-        "name": "Hyper Updater · Homebrew version source",
+        "type": "githubReleases",
+        "name": "Hyper GitHub Releases · Stable",
         "feedURL": null,
         "managerBundleIdentifier": null,
         "provider": {
-          "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/hyper.json",
+          "type": "githubLatestRelease",
+          "url": "https://api.github.com/repos/vercel/hyper/releases/latest",
           "channel": "stable",
+          "versionPrefix": "v",
           "releaseChannel": "stable"
         }
       },
@@ -2948,7 +2920,7 @@
       "vendorURL": "https://hyper.is/",
       "openSource": true,
       "sourceCodeURL": "https://github.com/vercel/hyper",
-      "notes": "The application retains installation ownership. Homebrew Cask metadata supplies the public stable version for comparison."
+      "notes": "Checks the official Hyper GitHub release metadata. Homebrew withdrew or deprecated its cask, so its frozen version is not used."
     },
     {
       "id": "rio-terminal-macos-stable",
@@ -3020,7 +2992,7 @@
         "managerBundleIdentifier": null,
         "provider": {
           "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/docker.json",
+          "url": "https://formulae.brew.sh/api/cask/docker-desktop.json",
           "channel": "stable",
           "releaseChannel": "stable"
         }
@@ -3284,7 +3256,7 @@
         "managerBundleIdentifier": null,
         "provider": {
           "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/wireshark.json",
+          "url": "https://formulae.brew.sh/api/cask/wireshark-app.json",
           "channel": "stable",
           "releaseChannel": "stable"
         }
@@ -3833,20 +3805,15 @@
       },
       "mechanism": {
         "type": "externalManager",
-        "name": "FileZilla Updater · Homebrew version source",
+        "name": "FileZilla · Source pending",
         "feedURL": null,
         "managerBundleIdentifier": null,
-        "provider": {
-          "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/filezilla.json",
-          "channel": "stable",
-          "releaseChannel": "stable"
-        }
+        "provider": null
       },
-      "support": "supported",
+      "support": "needsCatalog",
       "vendorURL": "https://filezilla-project.org/",
       "openSource": true,
-      "notes": "The application retains installation ownership. Homebrew Cask metadata supplies the public stable version for comparison."
+      "notes": "No verified public version source is available, so update availability remains pending. A copy installed from the App Store is still checked through the App Store."
     },
     {
       "id": "mountain-duck-macos-stable",
@@ -4177,7 +4144,7 @@
         "managerBundleIdentifier": null,
         "provider": {
           "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/linear-linear.json",
+          "url": "https://formulae.brew.sh/api/cask/linear.json",
           "channel": "stable",
           "releaseChannel": "stable"
         }
@@ -4444,7 +4411,7 @@
         "managerBundleIdentifier": null,
         "provider": {
           "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/todoist.json",
+          "url": "https://formulae.brew.sh/api/cask/todoist-app.json",
           "channel": "stable",
           "releaseChannel": "stable"
         }
@@ -4853,14 +4820,15 @@
         ]
       },
       "mechanism": {
-        "type": "externalManager",
-        "name": "MarkText Updater · Homebrew version source",
+        "type": "githubReleases",
+        "name": "MarkText GitHub Releases · Stable",
         "feedURL": null,
         "managerBundleIdentifier": null,
         "provider": {
-          "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/mark-text.json",
+          "type": "githubLatestRelease",
+          "url": "https://api.github.com/repos/marktext/marktext/releases/latest",
           "channel": "stable",
+          "versionPrefix": "v",
           "releaseChannel": "stable"
         }
       },
@@ -4868,7 +4836,7 @@
       "vendorURL": "https://github.com/marktext/marktext",
       "openSource": true,
       "sourceCodeURL": "https://github.com/marktext/marktext",
-      "notes": "The application retains installation ownership. Homebrew Cask metadata supplies the public stable version for comparison."
+      "notes": "Checks the official MarkText GitHub release metadata. Homebrew withdrew or deprecated its cask, so its frozen version is not used."
     },
     {
       "id": "ia-writer-macos-stable",
@@ -4881,20 +4849,15 @@
       },
       "mechanism": {
         "type": "externalManager",
-        "name": "iA Writer Updater · Homebrew version source",
+        "name": "iA Writer · Source pending",
         "feedURL": null,
         "managerBundleIdentifier": null,
-        "provider": {
-          "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/ia-writer.json",
-          "channel": "stable",
-          "releaseChannel": "stable"
-        }
+        "provider": null
       },
-      "support": "supported",
+      "support": "needsCatalog",
       "vendorURL": "https://ia.net/writer",
       "openSource": false,
-      "notes": "The application retains installation ownership. Homebrew Cask metadata supplies the public stable version for comparison."
+      "notes": "No verified public version source is available, so update availability remains pending. A copy installed from the App Store is still checked through the App Store."
     },
     {
       "id": "xmind-macos-stable",
@@ -5171,21 +5134,15 @@
         ]
       },
       "mechanism": {
-        "type": "externalManager",
-        "name": "Skype Updater · Homebrew version source",
+        "type": "unknown",
+        "name": "Skype · Discontinued",
         "feedURL": null,
-        "managerBundleIdentifier": null,
-        "provider": {
-          "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/skype.json",
-          "channel": "stable",
-          "releaseChannel": "stable"
-        }
+        "managerBundleIdentifier": null
       },
-      "support": "supported",
+      "support": "unsupported",
       "vendorURL": "https://www.skype.com/",
       "openSource": false,
-      "notes": "The application retains installation ownership. Homebrew Cask metadata supplies the public stable version for comparison."
+      "notes": "Microsoft retired Skype. The app stays inventoried, but a frozen package version must not be treated as proof of freshness."
     },
     {
       "id": "thunderbird-macos-stable",
@@ -5255,7 +5212,7 @@
         "managerBundleIdentifier": null,
         "provider": {
           "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/spark.json",
+          "url": "https://formulae.brew.sh/api/cask/readdle-spark.json",
           "channel": "stable",
           "releaseChannel": "stable"
         }
@@ -5381,21 +5338,15 @@
         ]
       },
       "mechanism": {
-        "type": "externalManager",
-        "name": "Around Updater · Homebrew version source",
+        "type": "unknown",
+        "name": "Around · Discontinued",
         "feedURL": null,
-        "managerBundleIdentifier": null,
-        "provider": {
-          "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/around.json",
-          "channel": "stable",
-          "releaseChannel": "stable"
-        }
+        "managerBundleIdentifier": null
       },
-      "support": "supported",
+      "support": "unsupported",
       "vendorURL": "https://www.around.co/",
       "openSource": false,
-      "notes": "The application retains installation ownership. Homebrew Cask metadata supplies the public stable version for comparison."
+      "notes": "Around is gone; its domain is parked. The app stays inventoried, but a frozen package version must not be treated as proof of freshness."
     },
     {
       "id": "netnewswire-macos-stable",
@@ -5644,20 +5595,15 @@
       },
       "mechanism": {
         "type": "externalManager",
-        "name": "Aseprite Updater · Homebrew version source",
+        "name": "Aseprite · Source pending",
         "feedURL": null,
         "managerBundleIdentifier": null,
-        "provider": {
-          "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/aseprite.json",
-          "channel": "stable",
-          "releaseChannel": "stable"
-        }
+        "provider": null
       },
-      "support": "supported",
+      "support": "needsCatalog",
       "vendorURL": "https://www.aseprite.org/",
       "openSource": false,
-      "notes": "The application retains installation ownership. Homebrew Cask metadata supplies the public stable version for comparison."
+      "notes": "No verified public version source is available, so update availability remains pending. A copy installed from the App Store is still checked through the App Store."
     },
     {
       "id": "darktable-macos-stable",
@@ -5669,14 +5615,15 @@
         ]
       },
       "mechanism": {
-        "type": "externalManager",
-        "name": "darktable Updater · Homebrew version source",
+        "type": "githubReleases",
+        "name": "darktable GitHub Releases · Stable",
         "feedURL": null,
         "managerBundleIdentifier": null,
         "provider": {
-          "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/darktable.json",
+          "type": "githubLatestRelease",
+          "url": "https://api.github.com/repos/darktable-org/darktable/releases/latest",
           "channel": "stable",
+          "versionPrefix": "release-",
           "releaseChannel": "stable"
         }
       },
@@ -5684,7 +5631,7 @@
       "vendorURL": "https://www.darktable.org/",
       "openSource": true,
       "sourceCodeURL": "https://github.com/darktable-org/darktable",
-      "notes": "The application retains installation ownership. Homebrew Cask metadata supplies the public stable version for comparison."
+      "notes": "Checks the official darktable GitHub release metadata. Homebrew withdrew or deprecated its cask, so its frozen version is not used."
     },
     {
       "id": "obs-studio-macos-stable",
@@ -5776,14 +5723,15 @@
         ]
       },
       "mechanism": {
-        "type": "externalManager",
-        "name": "mpv Updater · Homebrew version source",
+        "type": "githubReleases",
+        "name": "mpv GitHub Releases · Stable",
         "feedURL": null,
         "managerBundleIdentifier": null,
         "provider": {
-          "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/mpv.json",
+          "type": "githubLatestRelease",
+          "url": "https://api.github.com/repos/mpv-player/mpv/releases/latest",
           "channel": "stable",
+          "versionPrefix": "v",
           "releaseChannel": "stable"
         }
       },
@@ -5791,7 +5739,7 @@
       "vendorURL": "https://mpv.io/",
       "openSource": true,
       "sourceCodeURL": "https://github.com/mpv-player/mpv",
-      "notes": "The application retains installation ownership. Homebrew Cask metadata supplies the public stable version for comparison."
+      "notes": "Checks the official mpv GitHub release metadata. Homebrew withdrew or deprecated its cask, so its frozen version is not used."
     },
     {
       "id": "handbrake-macos-stable",
@@ -5809,7 +5757,7 @@
         "managerBundleIdentifier": null,
         "provider": {
           "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/handbrake.json",
+          "url": "https://formulae.brew.sh/api/cask/handbrake-app.json",
           "channel": "stable",
           "releaseChannel": "stable"
         }
@@ -6250,20 +6198,15 @@
       },
       "mechanism": {
         "type": "externalManager",
-        "name": "Infuse Updater · Homebrew version source",
+        "name": "Infuse · Source pending",
         "feedURL": null,
         "managerBundleIdentifier": null,
-        "provider": {
-          "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/infuse.json",
-          "channel": "stable",
-          "releaseChannel": "stable"
-        }
+        "provider": null
       },
-      "support": "supported",
+      "support": "needsCatalog",
       "vendorURL": "https://firecore.com/infuse",
       "openSource": false,
-      "notes": "The application retains installation ownership. Homebrew Cask metadata supplies the public stable version for comparison."
+      "notes": "No verified public version source is available, so update availability remains pending. A copy installed from the App Store is still checked through the App Store."
     },
     {
       "id": "tidal-macos-stable",
@@ -6461,20 +6404,15 @@
       },
       "mechanism": {
         "type": "externalManager",
-        "name": "Magnet Updater · Homebrew version source",
+        "name": "Magnet · Source pending",
         "feedURL": null,
         "managerBundleIdentifier": null,
-        "provider": {
-          "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/magnet.json",
-          "channel": "stable",
-          "releaseChannel": "stable"
-        }
+        "provider": null
       },
-      "support": "supported",
+      "support": "needsCatalog",
       "vendorURL": "https://magnet.crowdcafe.com/",
       "openSource": false,
-      "notes": "The application retains installation ownership. Homebrew Cask metadata supplies the public stable version for comparison."
+      "notes": "No verified public version source is available, so update availability remains pending. A copy installed from the App Store is still checked through the App Store."
     },
     {
       "id": "bettersnaptool-macos-stable",
@@ -6487,20 +6425,15 @@
       },
       "mechanism": {
         "type": "externalManager",
-        "name": "BetterSnapTool Updater · Homebrew version source",
+        "name": "BetterSnapTool · Source pending",
         "feedURL": null,
         "managerBundleIdentifier": null,
-        "provider": {
-          "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/bettersnaptool.json",
-          "channel": "stable",
-          "releaseChannel": "stable"
-        }
+        "provider": null
       },
-      "support": "supported",
+      "support": "needsCatalog",
       "vendorURL": "https://folivora.ai/bettersnaptool",
       "openSource": false,
-      "notes": "The application retains installation ownership. Homebrew Cask metadata supplies the public stable version for comparison."
+      "notes": "No verified public version source is available, so update availability remains pending. A copy installed from the App Store is still checked through the App Store."
     },
     {
       "id": "bettertouchtool-macos-stable",
@@ -6539,21 +6472,16 @@
       },
       "mechanism": {
         "type": "externalManager",
-        "name": "AeroSpace Updater · Homebrew version source",
+        "name": "AeroSpace · Source pending",
         "feedURL": null,
         "managerBundleIdentifier": null,
-        "provider": {
-          "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/aerospace.json",
-          "channel": "stable",
-          "releaseChannel": "stable"
-        }
+        "provider": null
       },
-      "support": "supported",
+      "support": "needsCatalog",
       "vendorURL": "https://github.com/nikitabobko/AeroSpace",
       "openSource": true,
       "sourceCodeURL": "https://github.com/nikitabobko/AeroSpace",
-      "notes": "The application retains installation ownership. Homebrew Cask metadata supplies the public stable version for comparison."
+      "notes": "No verified public version source is available, so update availability remains pending. A copy installed from the App Store is still checked through the App Store."
     },
     {
       "id": "amethyst-macos-stable",
@@ -7308,20 +7236,15 @@
       },
       "mechanism": {
         "type": "externalManager",
-        "name": "Dropover Updater · Homebrew version source",
+        "name": "Dropover · Source pending",
         "feedURL": null,
         "managerBundleIdentifier": null,
-        "provider": {
-          "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/dropover.json",
-          "channel": "stable",
-          "releaseChannel": "stable"
-        }
+        "provider": null
       },
-      "support": "supported",
+      "support": "needsCatalog",
       "vendorURL": "https://dropoverapp.com/",
       "openSource": false,
-      "notes": "The application retains installation ownership. Homebrew Cask metadata supplies the public stable version for comparison."
+      "notes": "No verified public version source is available, so update availability remains pending. A copy installed from the App Store is still checked through the App Store."
     },
     {
       "id": "yoink-macos-stable",
@@ -7388,20 +7311,15 @@
       },
       "mechanism": {
         "type": "externalManager",
-        "name": "Amphetamine Enhancer Updater · Homebrew version source",
+        "name": "Amphetamine Enhancer · Source pending",
         "feedURL": null,
         "managerBundleIdentifier": null,
-        "provider": {
-          "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/amphetamine-enhancer.json",
-          "channel": "stable",
-          "releaseChannel": "stable"
-        }
+        "provider": null
       },
-      "support": "supported",
+      "support": "needsCatalog",
       "vendorURL": "https://github.com/x74353/Amphetamine-Enhancer",
       "openSource": false,
-      "notes": "The application retains installation ownership. Homebrew Cask metadata supplies the public stable version for comparison."
+      "notes": "No verified public version source is available, so update availability remains pending. A copy installed from the App Store is still checked through the App Store."
     },
     {
       "id": "appcleaner-macos-stable",
@@ -7656,7 +7574,7 @@
         "managerBundleIdentifier": null,
         "provider": {
           "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/balenaetcher.json",
+          "url": "https://formulae.brew.sh/api/cask/etcher.json",
           "channel": "stable",
           "releaseChannel": "stable"
         }
@@ -7924,7 +7842,7 @@
         "managerBundleIdentifier": null,
         "provider": {
           "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/mullvadvpn.json",
+          "url": "https://formulae.brew.sh/api/cask/mullvad-vpn.json",
           "channel": "stable",
           "releaseChannel": "stable"
         }
@@ -7951,7 +7869,7 @@
         "managerBundleIdentifier": null,
         "provider": {
           "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/tailscale.json",
+          "url": "https://formulae.brew.sh/api/cask/tailscale-app.json",
           "channel": "stable",
           "releaseChannel": "stable"
         }
@@ -8051,20 +7969,15 @@
       },
       "mechanism": {
         "type": "externalManager",
-        "name": "WireGuard Updater · Homebrew version source",
+        "name": "WireGuard · Source pending",
         "feedURL": null,
         "managerBundleIdentifier": null,
-        "provider": {
-          "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/wireguard.json",
-          "channel": "stable",
-          "releaseChannel": "stable"
-        }
+        "provider": null
       },
-      "support": "supported",
+      "support": "needsCatalog",
       "vendorURL": "https://www.wireguard.com/",
       "openSource": true,
-      "notes": "The application retains installation ownership. Homebrew Cask metadata supplies the public stable version for comparison."
+      "notes": "No verified public version source is available, so update availability remains pending. A copy installed from the App Store is still checked through the App Store."
     },
     {
       "id": "tunnelblick-macos-stable",
@@ -8427,7 +8340,7 @@
         "managerBundleIdentifier": null,
         "provider": {
           "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/syncthing.json",
+          "url": "https://formulae.brew.sh/api/cask/syncthing-app.json",
           "channel": "stable",
           "releaseChannel": "stable"
         }
@@ -8768,23 +8681,17 @@
       },
       "mechanism": {
         "type": "githubReleases",
-        "name": "Kegworks GitHub Releases · Stable",
+        "name": "Kegworks · Source pending",
         "feedURL": null,
         "managerBundleIdentifier": null,
-        "provider": {
-          "type": "githubLatestRelease",
-          "url": "https://api.github.com/repos/Kegworks-App/Kegworks/releases/latest",
-          "channel": "stable",
-          "versionPrefix": "v",
-          "releaseChannel": "stable"
-        }
+        "provider": null
       },
-      "support": "supported",
+      "support": "needsCatalog",
       "vendorURL": "https://github.com/Kegworks-App/Kegworks",
       "openSource": true,
       "sourceCodeURL": "https://github.com/Kegworks-App/Kegworks",
       "releaseNotesURL": "https://github.com/Kegworks-App/Kegworks/releases",
-      "notes": "Checks the official Kegworks GitHub release metadata."
+      "notes": "No verified public version source is available, so update availability remains pending. A copy installed from the App Store is still checked through the App Store."
     },
     {
       "id": "mythic-macos-stable",
@@ -8796,15 +8703,14 @@
         ]
       },
       "mechanism": {
-        "type": "githubReleases",
-        "name": "Mythic GitHub Releases · Stable",
+        "type": "externalManager",
+        "name": "Mythic Updater · Homebrew version source",
         "feedURL": null,
         "managerBundleIdentifier": null,
         "provider": {
-          "type": "githubLatestRelease",
-          "url": "https://api.github.com/repos/MythicApp/Mythic/releases/latest",
+          "type": "homebrewCask",
+          "url": "https://formulae.brew.sh/api/cask/mythic.json",
           "channel": "stable",
-          "versionPrefix": "v",
           "releaseChannel": "stable"
         }
       },
@@ -8813,7 +8719,7 @@
       "openSource": true,
       "sourceCodeURL": "https://github.com/MythicApp/Mythic",
       "releaseNotesURL": "https://github.com/MythicApp/Mythic/releases",
-      "notes": "Checks the official Mythic GitHub release metadata."
+      "notes": "Mythic marks its GitHub releases as prereleases, so Homebrew Cask metadata supplies the public version for comparison."
     },
     {
       "id": "wine-stable-macos",
@@ -8826,20 +8732,15 @@
       },
       "mechanism": {
         "type": "externalManager",
-        "name": "Wine Stable Updater · Homebrew version source",
+        "name": "Wine Stable · Source pending",
         "feedURL": null,
         "managerBundleIdentifier": null,
-        "provider": {
-          "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/wine-stable.json",
-          "channel": "stable",
-          "releaseChannel": "stable"
-        }
+        "provider": null
       },
-      "support": "supported",
+      "support": "needsCatalog",
       "vendorURL": "https://www.winehq.org/",
       "openSource": true,
-      "notes": "The application retains installation ownership. Homebrew Cask metadata supplies the public stable version for comparison."
+      "notes": "No verified public version source is available, so update availability remains pending. A copy installed from the App Store is still checked through the App Store."
     },
     {
       "id": "parallels-desktop-macos-stable",
@@ -9123,14 +9024,15 @@
         ]
       },
       "mechanism": {
-        "type": "externalManager",
-        "name": "OpenEmu Updater · Homebrew version source",
+        "type": "githubReleases",
+        "name": "OpenEmu GitHub Releases · Stable",
         "feedURL": null,
         "managerBundleIdentifier": null,
         "provider": {
-          "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/openemu.json",
+          "type": "githubLatestRelease",
+          "url": "https://api.github.com/repos/OpenEmu/OpenEmu/releases/latest",
           "channel": "stable",
+          "versionPrefix": "v",
           "releaseChannel": "stable"
         }
       },
@@ -9138,7 +9040,7 @@
       "vendorURL": "https://openemu.org/",
       "openSource": true,
       "sourceCodeURL": "https://github.com/OpenEmu/OpenEmu",
-      "notes": "The application retains installation ownership. Homebrew Cask metadata supplies the public stable version for comparison."
+      "notes": "Checks the official OpenEmu GitHub release metadata. Homebrew withdrew or deprecated its cask, so its frozen version is not used."
     },
     {
       "id": "dolphin-emulator-macos-stable",
@@ -9205,21 +9107,16 @@
       },
       "mechanism": {
         "type": "externalManager",
-        "name": "RPCS3 Updater · Homebrew version source",
+        "name": "RPCS3 · Source pending",
         "feedURL": null,
         "managerBundleIdentifier": null,
-        "provider": {
-          "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/rpcs3.json",
-          "channel": "stable",
-          "releaseChannel": "stable"
-        }
+        "provider": null
       },
-      "support": "supported",
+      "support": "needsCatalog",
       "vendorURL": "https://rpcs3.net/",
       "openSource": true,
       "sourceCodeURL": "https://github.com/RPCS3/rpcs3",
-      "notes": "The application retains installation ownership. Homebrew Cask metadata supplies the public stable version for comparison."
+      "notes": "No verified public version source is available, so update availability remains pending. A copy installed from the App Store is still checked through the App Store."
     },
     {
       "id": "ppsspp-macos-stable",
@@ -9237,7 +9134,7 @@
         "managerBundleIdentifier": null,
         "provider": {
           "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/ppsspp.json",
+          "url": "https://formulae.brew.sh/api/cask/ppsspp-emulator.json",
           "channel": "stable",
           "releaseChannel": "stable"
         }
@@ -9264,7 +9161,7 @@
         "managerBundleIdentifier": null,
         "provider": {
           "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/scummvm.json",
+          "url": "https://formulae.brew.sh/api/cask/scummvm-app.json",
           "channel": "stable",
           "releaseChannel": "stable"
         }
@@ -9344,7 +9241,7 @@
         "managerBundleIdentifier": null,
         "provider": {
           "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/discord-ptb.json",
+          "url": "https://formulae.brew.sh/api/cask/discord@ptb.json",
           "channel": "stable",
           "releaseChannel": "stable"
         }

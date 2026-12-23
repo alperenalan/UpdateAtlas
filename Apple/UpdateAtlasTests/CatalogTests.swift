@@ -24,7 +24,7 @@ final class CatalogTests: XCTestCase {
         XCTAssertNotNil(catalog.entries.first(where: { $0.id == "comfyui-managed-stable" }))
         XCTAssertNotNil(catalog.entries.first(where: { $0.id == "chatgpt-macos-stable" }))
         XCTAssertNotNil(catalog.entries.first(where: { $0.id == "visual-studio-code-stable-macos" }))
-        XCTAssertEqual(catalog.revision, 16)
+        XCTAssertEqual(catalog.revision, 17)
         XCTAssertGreaterThanOrEqual(catalog.entries.count, 200)
         let vendorSources: [(String, String, CatalogVersionProviderKind)] = [
             ("canon-ij-scan-utility2-macos", "jp.co.canon.ij.scanutility2", .canonSupportRelease),
