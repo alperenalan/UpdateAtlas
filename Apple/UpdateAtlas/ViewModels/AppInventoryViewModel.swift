@@ -42,7 +42,6 @@ final class AppInventoryViewModel: ObservableObject {
     var coverageSummary: InventoryCoverageSummary { InventoryCoverageSummary(applications) }
     @Published var searchText = ""
     @Published var selectedCompany: String?
-    @Published var isSearchFieldFocused = false
     @Published var selectedApplicationID: String? {
         didSet { if oldValue != selectedApplicationID { isInspectorPresented = selectedApplicationID != nil } }
     }
@@ -429,7 +428,7 @@ final class AppInventoryViewModel: ObservableObject {
         return LibraryCategory.allCases.compactMap { category in
             let count = counts[category, default: 0]
             guard count > 0 || selectedFilterID == category.id else { return nil }
-            return InventoryFilter(id: category.id, title: category.title, symbolName: "square.grid.2x2",
+            return InventoryFilter(id: category.id, title: category.title, symbolName: category.symbolName,
                                    count: count, kind: .category(category))
         }
     }
@@ -437,6 +436,28 @@ final class AppInventoryViewModel: ObservableObject {
     var filters: [InventoryFilter] {
         categoryFilters + libraryFilters + updateStatusFilters + updateStatsFilters + gameFilters
             + packageManagerFilters + groupingFilters
+    }
+
+    /// The filters of the library's toolbar menu: everything without a permanent row in the sidebar.
+    var specialFilters: [InventoryFilter] {
+        filters.filter { filter in
+            if case .category = filter.kind { return false }
+            return filter.id != InventoryScope.allInOne.id && filter.id != DefaultInventoryView.updateAvailable.filterID
+        }
+    }
+
+    /// A specialist filter chosen from the menu or in Settings gets a sidebar row while it is open.
+    var selectedSpecialFilter: InventoryFilter? { specialFilters.first { $0.id == selectedFilterID } }
+
+    /// How much of the inventory could be checked, in one line.
+    var coverageText: String {
+        guard !applications.isEmpty else { return AppL10n.text("Not scanned yet") }
+        let summary = coverageSummary
+        return [
+            "\(summary.verifiedItemCount) " + AppL10n.text("verified"),
+            "\(summary.managerOwnedItemCount) " + AppL10n.text("managed by another app"),
+            "\(summary.uncheckedItemCount) " + AppL10n.text("could not be checked")
+        ].joined(separator: " · ")
     }
 
     var selectedFilterTitle: String {

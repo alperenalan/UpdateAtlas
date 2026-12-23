@@ -12,21 +12,19 @@ struct ContentView: View {
     @State private var didApplyStartupVisibility = false
 
     var body: some View {
-        HStack(spacing: 0) {
+        NavigationSplitView {
             SidebarView(viewModel: viewModel)
-            VStack(spacing: 0) {
-                HStack(spacing: 0) {
-                    page.frame(maxWidth: .infinity, maxHeight: .infinity)
-                    if section == .updates, viewModel.isInspectorPresented, viewModel.selectedApplication != nil {
-                        InspectorView(viewModel: viewModel).frame(width: Theme.inspectorWidth)
-                    }
+                .navigationSplitViewColumnWidth(min: 190, ideal: 215, max: 300)
+        } detail: {
+            page
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .safeAreaInset(edge: .bottom, spacing: 0) { StatusFooter(viewModel: viewModel) }
+                .toolbar { toolbar }
+                .inspector(isPresented: isInspectorShown) {
+                    InspectorView(viewModel: viewModel)
+                        .inspectorColumnWidth(min: 280, ideal: 320, max: 440)
                 }
-                StatusFooter(viewModel: viewModel)
-            }
         }
-        .foregroundStyle(Theme.text)
-        .background(Theme.background)
-        .ignoresSafeArea(.container, edges: .top)
         .environment(\.locale, languageSettings.effectiveLocale)
         .sheet(isPresented: Binding(
             get: { viewModel.isSupportReminderPresented && !isOnboardingPresented },
@@ -46,7 +44,7 @@ struct ContentView: View {
                 viewModel: viewModel,
                 openMainWindow: {
                     openWindow(id: "main")
-                    for window in NSApp.windows where window.identifier?.rawValue == "main" || window.title == "Update Atlas" {
+                    for window in NSApp.windows where window.isUpdateAtlasMain {
                         window.makeKeyAndOrderFront(nil)
                     }
                 },
@@ -95,6 +93,36 @@ struct ContentView: View {
         }
     }
 
+    private var isInspectorShown: Binding<Bool> {
+        Binding(
+            get: { section != .history && viewModel.isInspectorPresented && viewModel.selectedApplication != nil },
+            set: { viewModel.isInspectorPresented = $0 }
+        )
+    }
+
+    @ToolbarContentBuilder
+    private var toolbar: some ToolbarContent {
+        if section != .history {
+            ToolbarItem(placement: .primaryAction) { ScanButton(viewModel: viewModel) }
+            if section == .library {
+                ToolbarItem(placement: .primaryAction) { LibraryFilterMenu(viewModel: viewModel) }
+            }
+            ToolbarItem(placement: .primaryAction) {
+                Button {
+                    viewModel.isInspectorPresented.toggle()
+                } label: {
+                    Label(inspectorTitle, systemImage: "sidebar.trailing")
+                }
+                .help(inspectorTitle)
+                .disabled(viewModel.selectedApplication == nil)
+            }
+        }
+    }
+
+    private var inspectorTitle: String {
+        isInspectorShown.wrappedValue ? AppL10n.text("Hide Inspector") : AppL10n.text("Show Inspector")
+    }
+
     private var section: AppSection { AppSection(filterID: viewModel.selectedFilterID) }
 
     @ViewBuilder
@@ -111,9 +139,14 @@ struct ContentView: View {
         didApplyStartupVisibility = true
         guard hasCompletedOnboarding, launchAtLoginService.shouldStartQuietlyInMenuBar else { return }
         DispatchQueue.main.async {
-            for window in NSApp.windows where window.identifier?.rawValue == "main" || window.title == "Update Atlas" {
+            for window in NSApp.windows where window.isUpdateAtlasMain {
                 window.orderOut(nil)
             }
         }
     }
+}
+
+extension NSWindow {
+    /// The title names the current page, so only the scene's identifier tells the main window apart.
+    var isUpdateAtlasMain: Bool { identifier?.rawValue.hasPrefix("main") == true }
 }

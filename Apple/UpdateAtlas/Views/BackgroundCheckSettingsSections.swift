@@ -25,8 +25,6 @@ struct AutomaticCheckNote: View {
     var body: some View {
         Text([next, AppL10n.text("Checks run while Update Atlas is open, including in the menu bar. They pause during sleep and never install updates. Quit stops the schedule.")]
             .compactMap { $0 }.joined(separator: " "))
-            .font(.system(size: 13)).foregroundStyle(Theme.muted)
-            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var next: String? {
@@ -42,8 +40,8 @@ struct NotificationSettingsGroup: View {
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        SettingsGroup(title: AppL10n.text("Notifications")) {
-            SettingsToggle(title: AppL10n.text("Send notifications"), detail: AppL10n.text("Only once for each version."), isFirst: true,
+        Section(AppL10n.text("Notifications")) {
+            SettingsToggle(title: AppL10n.text("Send notifications"), detail: AppL10n.text("Only once for each version."),
                            isOn: Binding(get: { notifications.isEnabled },
                                          set: { value in Task { await notifications.setEnabled(value) } }))
             if notifications.isEnabled {
@@ -55,22 +53,22 @@ struct NotificationSettingsGroup: View {
                                isOn: Binding(get: { notifications.notifyGames }, set: { notifications.notifyGames = $0 }))
                 SettingsToggle(title: AppL10n.text("Notify for packages & CLI tools"),
                                isOn: Binding(get: { notifications.notifyPackages }, set: { notifications.notifyPackages = $0 }))
-                SettingsRow(title: notifications.permission.title, detail: notifications.errorMessage) {
+                LabeledContent {
                     if notifications.isRequestingPermission { ProgressView().controlSize(.small) }
                     if notifications.permission == .notRequested {
                         // Before macOS has asked, System Settings has nothing to change yet.
                         Button("Allow Notifications…") { Task { await notifications.setEnabled(true) } }
-                            .atlasButton()
                             .disabled(notifications.isRequestingPermission)
                     } else if notifications.permission != .allowed {
                         Button("Open macOS Notification Settings") {
                             NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension")!)
                         }
-                        .atlasButton()
                     } else {
                         Button("Send Test Notification") { Task { await notifications.sendTestNotification() } }
-                            .atlasButton()
                     }
+                } label: {
+                    Text(notifications.permission.title)
+                    if let error = notifications.errorMessage { Text(error) }
                 }
             }
         }

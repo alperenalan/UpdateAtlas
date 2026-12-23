@@ -10,52 +10,56 @@ struct StatusFooter: View {
     var body: some View {
         VStack(spacing: 0) {
             if !directUpdater.managerOutput.isEmpty, let itemID = directUpdater.managerApplicationID {
-                panel(title: [AppL10n.text("Terminal Output"), viewModel.applications.first { $0.id == itemID }?.name]
-                        .compactMap { $0 }.joined(separator: " · "),
-                      symbol: "terminal", isExpanded: $isOutputExpanded) {
-                    Text(directUpdater.managerOutput).font(.system(size: 12, design: .monospaced))
+                panel(isExpanded: $isOutputExpanded) {
+                    Text(directUpdater.managerOutput).font(.callout.monospaced())
+                } label: {
+                    Label([AppL10n.text("Terminal Output"), viewModel.applications.first { $0.id == itemID }?.name]
+                        .compactMap { $0 }.joined(separator: " · "), systemImage: "terminal")
                 }
             }
             if let warning = viewModel.scanError {
-                panel(title: warning, symbol: "info.circle",
-                      isExpanded: viewModel.scanDiagnostics.isEmpty ? nil : $isIssuesExpanded) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        ForEach(Array(viewModel.scanDiagnostics.enumerated()), id: \.offset) { _, issue in
-                            Text(issue.message).font(.system(size: 12))
+                if viewModel.scanDiagnostics.isEmpty {
+                    bar { Label(warning, systemImage: "info.circle").foregroundStyle(.secondary) }
+                } else {
+                    panel(isExpanded: $isIssuesExpanded) {
+                        VStack(alignment: .leading, spacing: 6) {
+                            ForEach(Array(viewModel.scanDiagnostics.enumerated()), id: \.offset) { _, issue in
+                                Text(issue.message)
+                            }
                         }
+                    } label: {
+                        Label(warning, systemImage: "info.circle").foregroundStyle(.secondary)
                     }
                 }
             }
         }
+        .font(.callout)
         .onChange(of: directUpdater.managerOutput.isEmpty) { _, isEmpty in if isEmpty { isOutputExpanded = true } }
     }
 
-    private func panel(title: String, symbol: String, isExpanded: Binding<Bool>?,
-                       @ViewBuilder content: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Button { isExpanded?.wrappedValue.toggle() } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: symbol)
-                    Text(title).lineLimit(2).multilineTextAlignment(.leading)
-                    Spacer(minLength: 0)
-                    if let isExpanded { Image(systemName: isExpanded.wrappedValue ? "chevron.down" : "chevron.up") }
-                }
-                .font(.system(size: 13)).foregroundStyle(Theme.muted)
-                .frame(minHeight: 28).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .disabled(isExpanded == nil)
-            if isExpanded?.wrappedValue == true {
+    private func panel(isExpanded: Binding<Bool>, @ViewBuilder content: () -> some View,
+                       @ViewBuilder label: () -> some View) -> some View {
+        let content = content(), label = label()
+        return bar {
+            DisclosureGroup(isExpanded: isExpanded) {
                 ScrollView {
-                    content().textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
+                    content.textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .frame(maxHeight: 140)
                 .fixedSize(horizontal: false, vertical: true)
-            }
+                .padding(.top, 6)
+            } label: { label }
         }
-        .padding(.horizontal, 32)
-        .padding(.vertical, 6)
-        .background(Theme.sidebar)
-        .overlay(alignment: .top) { Theme.line.frame(height: 1) }
+    }
+
+    private func bar(@ViewBuilder content: () -> some View) -> some View {
+        VStack(spacing: 0) {
+            Divider()
+            content()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 7)
+        }
+        .background(.bar)
     }
 }

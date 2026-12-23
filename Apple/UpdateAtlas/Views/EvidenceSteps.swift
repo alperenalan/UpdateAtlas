@@ -7,10 +7,10 @@ enum ItemStatus: Equatable {
     enum Tone { case accent, attention, good, neutral
         var color: Color {
             switch self {
-            case .accent: Theme.accent
-            case .attention: Theme.attention
-            case .good: Theme.good
-            case .neutral: Theme.muted
+            case .accent: .accentColor
+            case .attention: .orange
+            case .good: .green
+            case .neutral: .secondary
             }
         }
     }
@@ -51,9 +51,9 @@ enum ItemStatus: Equatable {
 
     var symbolName: String? {
         switch self {
-        case .confirmed: "arrow.down.circle"
-        case .awaitingDecision: "questionmark.circle"
-        case .current: "checkmark"
+        case .confirmed: "arrow.down.circle.fill"
+        case .awaitingDecision: "questionmark.circle.fill"
+        case .current: "checkmark.circle.fill"
         default: nil
         }
     }
@@ -141,18 +141,13 @@ struct EvidenceStepRow: View {
     let step: EvidenceStep
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: symbol)
-                .font(.system(size: 11, weight: .bold))
-                .foregroundStyle(color)
-                .frame(width: 26, height: 26)
-                .background(Theme.secondaryButton, in: Circle())
-                .accessibilityHidden(true)
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Image(systemName: symbol).foregroundStyle(color).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(step.id).font(.system(size: 13)).foregroundStyle(Theme.muted)
-                Text(step.value).font(.system(size: 14, weight: .semibold)).textSelection(.enabled)
+                Text(step.id).font(.callout).foregroundStyle(.secondary)
+                Text(step.value).fontWeight(.medium).textSelection(.enabled)
                 if !step.detail.isEmpty {
-                    Text(step.detail).font(.system(size: 13)).foregroundStyle(Theme.muted)
+                    Text(step.detail).font(.callout).foregroundStyle(.secondary)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -162,17 +157,17 @@ struct EvidenceStepRow: View {
 
     private var symbol: String {
         switch step.state {
-        case .confirmed: "checkmark"
-        case .attention: "exclamationmark"
-        case .unknown: "minus"
+        case .confirmed: "checkmark.circle.fill"
+        case .attention: "exclamationmark.triangle.fill"
+        case .unknown: "minus.circle"
         }
     }
 
     private var color: Color {
         switch step.state {
-        case .confirmed: Theme.good
-        case .attention: Theme.attention
-        case .unknown: Theme.muted
+        case .confirmed: .green
+        case .attention: .orange
+        case .unknown: .secondary
         }
     }
 }

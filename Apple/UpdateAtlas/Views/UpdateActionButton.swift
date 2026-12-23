@@ -74,14 +74,20 @@ struct UpdateActionButton: View {
 
     var body: some View {
         if let step = UpdateStep(for: application, in: viewModel) {
-            Button { perform(step) } label: {
-                if directUpdater.activeApplicationID == application.id {
-                    ProgressView().controlSize(.small)
-                } else {
-                    Text(didCopy ? AppL10n.text("Copied") : step.title(for: application))
+            let button = Button { perform(step) } label: {
+                Group {
+                    if directUpdater.activeApplicationID == application.id {
+                        ProgressView().controlSize(.small)
+                    } else {
+                        Text(didCopy ? AppL10n.text("Copied") : step.title(for: application))
+                    }
                 }
+                .frame(maxWidth: fillsWidth ? .infinity : nil)
             }
-            .atlasButton(isPrimary(step) ? .primary : .secondary, fillsWidth: fillsWidth)
+            // A list of updates has no single recommended row; the inspector shows one item and its one step.
+            Group {
+                if fillsWidth, isPrimary(step) { button.buttonStyle(.borderedProminent) } else { button.buttonStyle(.bordered) }
+            }
             .disabled(needsIdleModel(step) && (viewModel.isScanning || directUpdater.activeApplicationID != nil))
             .help(helpText(step))
             .accessibilityLabel(step.title(for: application) + ", " + application.name)

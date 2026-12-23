@@ -37,7 +37,7 @@ Stable installations accept Stable candidates only by default. A Settings opt-in
 
 ## Native presentation
 
-One palette in `Apple/UpdateAtlas/Views/Theme.swift` holds a light and a dark value for every colour, and its button and card styles are shared by all windows, so the app looks the same on macOS 14 and later. `LiveScan` publishes scan progress separately from the inventory ViewModel, so a running scan redraws only the Updates page. The Library remains an AppKit table.
+The interface uses system components: a split view with a source-list sidebar, the window toolbar and search field, an inspector, inset lists, grouped forms and a tabbed Settings window. Colours, fonts and selection come from macOS, so `Theme.swift` holds only the state-symbol colour, the row width limit and the version-change text. `LiveScan` publishes scan progress separately from the inventory ViewModel, so a running scan redraws only the Updates page. The Library remains an AppKit table.
 
 ## Managed components
 

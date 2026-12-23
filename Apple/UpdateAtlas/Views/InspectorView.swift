@@ -10,90 +10,77 @@ struct InspectorView: View {
     var body: some View {
         Group {
             if let application = viewModel.selectedApplication {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 18) {
-                        identity(application)
-                        VStack(alignment: .leading, spacing: 16) {
-                            ForEach(EvidenceStep.steps(for: application)) { EvidenceStepRow(step: $0) }
-                        }
-                        whatsNew(application)
-                        Theme.line.frame(height: 1)
-                        actions(application)
-                        Theme.line.frame(height: 1)
-                        DisclosureGroup(isExpanded: $isTechnicalDetailsExpanded) {
-                            VStack(alignment: .leading, spacing: 16) {
+                Form {
+                    Section { identity(application) }
+                    Section {
+                        ForEach(EvidenceStep.steps(for: application)) { EvidenceStepRow(step: $0) }
+                    }
+                    whatsNew(application)
+                    Section { actions(application) }
+                    Section {
+                        DisclosureGroup("Technical Details", isExpanded: $isTechnicalDetailsExpanded) {
+                            VStack(alignment: .leading, spacing: 10) {
                                 metadata(application)
+                                technicalFields(application)
                                 history(application)
                                 if !application.notes.isEmpty { notes(application) }
                                 coverage(application)
-                                technicalFields(application)
                                 confidence(application)
                                 evidence(application)
                             }
-                            .padding(.top, 12)
-                        } label: {
-                            Text("Technical Details").font(.system(size: 14, weight: .semibold))
+                            .padding(.top, 6)
                         }
                     }
-                    .padding(24)
                 }
-                .scrollBounceBehavior(.basedOnSize)
+                .formStyle(.grouped)
                 .id(application.id)
             } else {
                 Color.clear
             }
         }
-        .frame(maxHeight: .infinity)
-        .background(Theme.sidebar)
-        .overlay(alignment: .leading) { Theme.line.frame(width: 1) }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(AppL10n.text("Details"))
     }
 
     private func identity(_ application: InstalledApplication) -> some View {
-        HStack(alignment: .top, spacing: 14) {
-            ApplicationIcon(application: application, size: 56)
+        HStack(spacing: 12) {
+            ApplicationIcon(application: application, size: 48)
             VStack(alignment: .leading, spacing: 3) {
-                Text(application.name).font(.system(size: 20, weight: .semibold)).lineLimit(2)
+                Text(application.name).font(.title3.weight(.semibold)).lineLimit(2)
                     .accessibilityAddTraits(.isHeader)
                 verdict(application)
                 if application.inventoryReleaseChannel != "notApplicable", application.releaseChannel.kind != .stable {
                     ChannelBadge(channel: application.releaseChannel)
                 }
             }
-            .padding(.top, 5)
             Spacer(minLength: 0)
-            Button { viewModel.isInspectorPresented = false } label: {
-                Image(systemName: "xmark").font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(Theme.muted).frame(width: 28, height: 28).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .keyboardShortcut(.cancelAction)
-            .help("Hide Inspector")
-            .accessibilityLabel(Text("Hide Inspector"))
+            links(application)
         }
     }
 
     private func verdict(_ application: InstalledApplication) -> some View {
         let status = ItemStatus(application)
-        return Text(status.verdict).font(.system(size: 14, weight: .medium))
-            .foregroundStyle(status.tone.color)
+        return HStack(spacing: 5) {
+            if let symbol = status.symbolName { Image(systemName: symbol).foregroundStyle(status.tone.color) }
+            Text(status.verdict).foregroundStyle(.secondary)
+        }
+        .font(.callout)
     }
 
     @ViewBuilder
     private func whatsNew(_ application: InstalledApplication) -> some View {
         let managed = viewModel.managedUpdateCount(for: application)
         if managed > 0 {
-            Label(AppL10n.plural("%lld managed updates", singular: "%lld managed update", count: managed),
-                  systemImage: "arrow.down.circle.fill")
-                .font(.system(size: 13, weight: .medium)).foregroundStyle(.tint)
+            Section {
+                Label(AppL10n.plural("%lld managed updates", singular: "%lld managed update", count: managed),
+                      systemImage: "arrow.down.circle.fill")
+            }
         }
         if application.updateCheck.availability == .updateAvailable,
            let summary = application.updateCheck.releaseNotesSummary?.trimmingCharacters(in: .whitespacesAndNewlines),
            !summary.isEmpty {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("What’s New").font(.system(size: 13)).foregroundStyle(Theme.muted)
-                Text(summary).font(.system(size: 13)).lineLimit(8).textSelection(.enabled)
+            Section("What’s New") {
+                Text(summary).font(.callout).lineLimit(8).textSelection(.enabled)
             }
         }
     }
@@ -102,18 +89,17 @@ struct InspectorView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Mechanism Status")
                 .font(.caption)
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(.secondary)
             StatusLabel(status: application.status)
-                .font(.headline)
             Text(statusExplanation(application.status))
                 .font(.callout)
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
 
     private func metadata(_ application: InstalledApplication) -> some View {
-        VStack(spacing: 8) {
+        Group {
             InspectorField(label: "Type", value: application.kind.title)
             if let facts = application.discovery {
                 InspectorField(label: "Discovery Source", value: facts.sourceTitle)
@@ -145,16 +131,12 @@ struct InspectorView: View {
                 value: application.bundleIdentifier
             )
             if !application.path.isEmpty {
-                HStack(alignment: .top, spacing: 10) {
-                    Text("Install Location")
-                        .font(.caption).foregroundStyle(Theme.muted)
-                        .frame(width: 104, alignment: .leading)
-                    Button { viewModel.showInFinder(application) } label: {
-                        Text(application.packageProvenance?.installLocation ?? application.path)
-                            .multilineTextAlignment(.leading)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                LabeledContent("Install Location") {
+                    Button(application.packageProvenance?.installLocation ?? application.path) {
+                        viewModel.showInFinder(application)
                     }
                     .buttonStyle(.link)
+                    .multilineTextAlignment(.trailing)
                     .help("Show in Finder")
                     .disabled(!application.existsOnDisk)
                 }
@@ -173,7 +155,7 @@ struct InspectorView: View {
         let facts = application.discovery
         if facts?.service != nil || facts?.imageID != nil
             || application.packageProvenance != nil || application.catalogEntryID != nil {
-            VStack(spacing: 8) {
+            Group {
                 if let service = facts?.service { InspectorField(label: "Compose Service", value: service) }
                 if let image = facts?.imageID { InspectorField(label: "Image Identity", value: image) }
                 if let provenance = application.packageProvenance {
@@ -188,24 +170,14 @@ struct InspectorView: View {
 
     private func confidence(_ application: InstalledApplication) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text("Confidence")
-                    .font(.caption)
-                    .foregroundStyle(Theme.muted)
-                Spacer()
+            LabeledContent("Confidence") {
+                Gauge(value: Double(application.confidence.rawValue), in: 0...5) { EmptyView() }
+                    .gaugeStyle(.accessoryLinearCapacity).tint(.green).frame(width: 70).accessibilityHidden(true)
                 Text(application.confidence.title)
-                    .fontWeight(.medium)
-            }
-            HStack(spacing: 4) {
-                ForEach(1...5, id: \.self) { index in
-                    Capsule()
-                        .fill(index <= application.confidence.rawValue ? Color.green : Color.secondary.opacity(0.18))
-                        .frame(height: 6)
-                }
             }
             Text("Based on bundle metadata, signing identity, path, and catalog evidence.")
                 .font(.caption)
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(.secondary)
         }
     }
 
@@ -217,7 +189,7 @@ struct InspectorView: View {
             if events.isEmpty {
                 Text("No observed changes yet.")
                     .font(.caption)
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(.secondary)
             } else {
                 ForEach(events) { event in
                     VStack(alignment: .leading, spacing: 2) {
@@ -235,7 +207,7 @@ struct InspectorView: View {
                         }
                         Text(event.observedAt.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(locale)))
                             .font(.caption2)
-                            .foregroundStyle(Theme.muted)
+                            .foregroundStyle(.secondary)
                     }
                 }
             }
@@ -255,7 +227,7 @@ struct InspectorView: View {
                             .font(.callout.weight(.medium))
                         Text(item.detail)
                             .font(.caption)
-                            .foregroundStyle(Theme.muted)
+                            .foregroundStyle(.secondary)
                             .textSelection(.enabled)
                     }
                 }
@@ -267,7 +239,7 @@ struct InspectorView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Notes")
                 .font(.caption)
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(.secondary)
             Text(application.notes)
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)
@@ -280,50 +252,45 @@ struct InspectorView: View {
         let isSkipped = isAvailable && SkippedVersions.contains(application)
         VStack(alignment: .leading, spacing: 10) {
             if directUpdater.activeApplicationID == application.id, let status = directUpdater.managerStatus {
-                HStack { ProgressView().controlSize(.small); Text(status).font(.system(size: 13)) }
-                Text("Keep Update Atlas open until the manager finishes.")
-                    .font(.system(size: 13)).foregroundStyle(Theme.muted)
+                HStack { ProgressView().controlSize(.small); Text(status) }
+                explanation(AppL10n.text("Keep Update Atlas open until the manager finishes."))
             }
             if let step = UpdateStep(for: application, in: viewModel) {
                 explanation(step.explanation(for: application))
                 UpdateActionButton(application: application, viewModel: viewModel, fillsWidth: true)
             } else if ManagerUpdatePolicy.offersInlineUpdate(for: application)
                         || ManagerUpdatePolicy.action(for: application) == .microsoftAutoUpdateConfirmation {
-                Button(AppL10n.text("Check and update…")) { viewModel.requestUpdate(application) }
-                    .atlasButton(fillsWidth: true)
+                wide(AppL10n.text("Check and update…")) { viewModel.requestUpdate(application) }
                     .disabled(viewModel.isScanning || directUpdater.activeApplicationID != nil)
             }
             if isSkipped {
-                Button(AppL10n.text("Show again")) { viewModel.restoreSkippedVersion(of: application) }
-                    .atlasButton(fillsWidth: true)
+                wide(AppL10n.text("Show again")) { viewModel.restoreSkippedVersion(of: application) }
             } else if isAvailable {
-                Button(AppL10n.text("Skip this version")) { viewModel.skipVersion(of: application) }
-                    .atlasButton(fillsWidth: true)
+                wide(AppL10n.text("Skip this version")) { viewModel.skipVersion(of: application) }
             }
             if isAvailable {
                 if let url = FalseUpdateReport.url(for: application) {
-                    Button { viewModel.openURL(url) } label: {
-                        Label(AppL10n.text("Report a false update"), systemImage: "exclamationmark.circle")
-                    }
-                    .atlasButton(fillsWidth: true)
-                    .help(AppL10n.text("Opens a GitHub form with this item’s name, versions and source filled in. You decide whether to post it."))
+                    wide(AppL10n.text("Report a false update")) { viewModel.openURL(url) }
+                        .help(AppL10n.text("Opens a GitHub form with this item’s name, versions and source filled in. You decide whether to post it."))
                 }
             } else {
                 if application.path.hasSuffix(".app") {
-                    Button(String(format: AppL10n.text("Open %@"), application.name)) { viewModel.openApplication(application) }
-                        .atlasButton(fillsWidth: true)
+                    wide(String(format: AppL10n.text("Open %@"), application.name)) { viewModel.openApplication(application) }
                         .disabled(!application.existsOnDisk || directUpdater.activeApplicationID == application.id)
                 }
-                Button("Show in Finder") { viewModel.showInFinder(application) }
-                    .atlasButton(fillsWidth: true)
+                wide(AppL10n.text("Show in Finder")) { viewModel.showInFinder(application) }
                     .disabled(!application.existsOnDisk)
             }
-            links(application)
         }
+        .controlSize(.large)
+    }
+
+    private func wide(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) { Text(title).frame(maxWidth: .infinity) }.buttonStyle(.bordered)
     }
 
     private func explanation(_ text: String) -> some View {
-        Text(text).font(.system(size: 14)).foregroundStyle(Theme.muted)
+        Text(text).font(.callout).foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -354,10 +321,13 @@ struct InspectorView: View {
                 Button("Open Source Repository") { viewModel.openURL(url) }
             }
         } label: {
-            Text(AppL10n.text("More"))
+            Label(AppL10n.text("More"), systemImage: "ellipsis.circle").labelStyle(.iconOnly)
         }
         .menuStyle(.button)
-        .atlasButton(fillsWidth: true)
+        .buttonStyle(.borderless)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help(AppL10n.text("More"))
     }
 
     private func statusExplanation(_ status: UpdateSupportStatus) -> String {
@@ -376,15 +346,8 @@ private struct InspectorField: View {
     let value: String
 
     var body: some View {
-        HStack(alignment: .top, spacing: 10) {
-            Text(label)
-                .font(.caption)
-                .foregroundStyle(Theme.muted)
-                .frame(width: 104, alignment: .leading)
-            Text(value)
-                .font(.callout)
-                .textSelection(.enabled)
-                .frame(maxWidth: .infinity, alignment: .leading)
+        LabeledContent(label) {
+            Text(value).multilineTextAlignment(.trailing).textSelection(.enabled)
         }
     }
 }

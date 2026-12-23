@@ -38,11 +38,9 @@ struct NativeInventoryTable: NSViewRepresentable {
             scroll.hasHorizontalScroller = true
             scroll.autohidesScrollers = true
             scroll.borderType = .noBorder
-            scroll.drawsBackground = false
 
             let table = NSTableView()
             table.style = .inset
-            table.backgroundColor = .clear
             // Keep AppKit's default header, including its system-defined height.
             table.allowsColumnResizing = true
             table.allowsColumnReordering = false
@@ -157,8 +155,6 @@ struct NativeInventoryTable: NSViewRepresentable {
             return cell
         }
 
-        func tableView(_ tableView: NSTableView, rowViewForRow row: Int) -> NSTableRowView? { InventoryRowView() }
-
         // Clicking the already selected row brings back an inspector the user had hidden.
         @objc func rowClicked(_ sender: NSTableView) {
             let row = sender.clickedRow
@@ -253,18 +249,6 @@ struct InventoryTableLayout {
     var rowHeight: CGFloat { min(64, max(46, 46 + (availableWidth - 900) / 35)) }
 }
 
-/// Selection in the app's own colour. The text keeps its colours, so states stay readable.
-private final class InventoryRowView: NSTableRowView {
-    override var isEmphasized: Bool { get { false } set {} }
-    override var interiorBackgroundStyle: NSView.BackgroundStyle { .normal }
-
-    override func drawSelection(in dirtyRect: NSRect) {
-        guard selectionHighlightStyle != .none else { return }
-        NSColor(Theme.selection).setFill()
-        NSBezierPath(roundedRect: bounds.insetBy(dx: 10, dy: 1), xRadius: 8, yRadius: 8).fill()
-    }
-}
-
 @MainActor
 private final class InventoryHostingCell: NSTableCellView {
     private var hostingView: NSHostingView<AnyView>?
@@ -289,7 +273,15 @@ private final class InventoryHostingCell: NSTableCellView {
         updateContent()
     }
 
+    override var backgroundStyle: NSView.BackgroundStyle {
+        didSet { if oldValue != backgroundStyle { updateContent() } }
+    }
+
+    /// Hosted text does not follow AppKit's selection by itself.
     private func updateContent() {
-        hostingView?.rootView = AnyView(content.foregroundStyle(Theme.text))
+        let isSelected = backgroundStyle == .emphasized
+        hostingView?.rootView = AnyView(content
+            .environment(\.backgroundProminence, isSelected ? .increased : .standard)
+            .foregroundStyle(Color(nsColor: isSelected ? .alternateSelectedControlTextColor : .labelColor)))
     }
 }

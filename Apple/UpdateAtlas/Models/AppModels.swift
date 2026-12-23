@@ -220,6 +220,17 @@ enum LibraryCategory: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    var symbolName: String {
+        switch self {
+        case .applications: "macwindow"
+        case .games: "gamecontroller"
+        case .commandLine: "terminal"
+        case .packages: "shippingbox"
+        case .extensions: "puzzlepiece.extension"
+        case .other: "ellipsis.circle"
+        }
+    }
+
     init(_ application: InstalledApplication) {
         switch application.kind {
         case .extension, .module, .modLoader, .mod, .shaderPack, .resourcePack: self = .extensions

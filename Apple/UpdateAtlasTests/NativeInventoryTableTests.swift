@@ -5,7 +5,7 @@ import XCTest
 
 final class NativeInventoryTableTests: XCTestCase {
     @MainActor
-    private func preservingPreferences(_ body: () -> Void) {
+    private func preservingPreferences(_ body: () throws -> Void) rethrows {
         let keys = [InventoryColumn.defaultsKey, InventoryColumn.widthDefaultsKey]
         let saved = keys.map { UserDefaults.standard.object(forKey: $0) }
         defer {
@@ -14,7 +14,7 @@ final class NativeInventoryTableTests: XCTestCase {
                 else { UserDefaults.standard.removeObject(forKey: key) }
             }
         }
-        body()
+        try body()
     }
 
     @MainActor
@@ -88,33 +88,38 @@ final class NativeInventoryTableTests: XCTestCase {
     }
 
     @MainActor
-    func testInspectorOverlayKeepsInventoryTableWidth() {
-        preservingPreferences {
-            let app = application("one")
-            let model = model([app])
-            model.selectedApplicationID = app.id
+    func testSelectedRowTextTurnsLightOnTheSelectionColour() throws {
+        try preservingPreferences {
+            let coordinator = NativeInventoryTable.Coordinator(viewModel: model([application("one")]))
+            let table = coordinator.makeScrollView().documentView as! NSTableView
+            let column = table.tableColumns.first { $0.identifier.rawValue == InventoryColumn.installedVersion.rawValue }
+            let cell = try XCTUnwrap(coordinator.tableView(table, viewFor: column, row: 0) as? NSTableCellView)
+            let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 200, height: 46), styleMask: .borderless,
+                                  backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            window.appearance = NSAppearance(named: .aqua)
+            window.contentView = cell
 
-            @MainActor func tableWidth(inspectorPresented: Bool) -> CGFloat? {
-                model.isInspectorPresented = inspectorPresented
-                let host = NSHostingView(rootView: ApplicationListView(viewModel: model))
-                host.frame = NSRect(x: 0, y: 0, width: 1_000, height: 700)
-                host.layoutSubtreeIfNeeded()
-
-                func inventoryScroll(in view: NSView) -> NSScrollView? {
-                    if let scroll = view as? NSScrollView, scroll.documentView is NSTableView {
-                        return scroll
+            func textBrightness(_ style: NSView.BackgroundStyle) throws -> CGFloat {
+                cell.backgroundStyle = style
+                RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+                cell.layoutSubtreeIfNeeded()
+                let image = try XCTUnwrap(cell.bitmapImageRepForCachingDisplay(in: cell.bounds))
+                cell.cacheDisplay(in: cell.bounds, to: image)
+                var values: [CGFloat] = []
+                for x in 0..<image.pixelsWide {
+                    for y in 0..<image.pixelsHigh {
+                        if let color = image.colorAt(x: x, y: y)?.usingColorSpace(.sRGB), color.alphaComponent > 0.8 {
+                            values.append(color.brightnessComponent)
+                        }
                     }
-                    return view.subviews.lazy.compactMap(inventoryScroll).first
                 }
-                return inventoryScroll(in: host)?.frame.width
+                XCTAssertFalse(values.isEmpty, "The cell drew no text")
+                return values.reduce(0, +) / CGFloat(max(1, values.count))
             }
 
-            let withoutInspector = tableWidth(inspectorPresented: false)
-            let withInspector = tableWidth(inspectorPresented: true)
-            XCTAssertNotNil(withoutInspector)
-            XCTAssertNotNil(withInspector)
-            XCTAssertGreaterThan(withoutInspector ?? 0, 900)
-            XCTAssertEqual(withInspector ?? 0, withoutInspector ?? -1, accuracy: 1)
+            XCTAssertLessThan(try textBrightness(.normal), 0.4)
+            XCTAssertGreaterThan(try textBrightness(.emphasized), 0.8)
         }
     }
 

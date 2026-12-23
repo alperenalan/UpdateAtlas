@@ -20,12 +20,11 @@ struct UpdateAtlasApp: App {
                 EmptyView()
             } else {
                 ContentView(viewModel: viewModel)
-                    .frame(minWidth: 1_060, minHeight: 620)
+                    .frame(minWidth: 940, minHeight: 560)
                     .tint(selectedAccentColor.effectiveColor)
             }
         }
-        .windowStyle(.hiddenTitleBar)
-        .defaultSize(width: 1_360, height: 800)
+        .defaultSize(width: 1_180, height: 760)
         .commands {
             CommandGroup(replacing: .appInfo) {
                 Button {
@@ -89,7 +88,7 @@ struct UpdateAtlasApp: App {
                     Label(String(localized: "Previous Software", bundle: AppL10n.bundle, locale: appLocale), systemImage: "chevron.up")
                         .labelStyle(.titleAndIcon)
                 }
-                .disabled(viewModel.isSearchFieldFocused || viewModel.visibleApplications.isEmpty)
+                .disabled(viewModel.visibleApplications.isEmpty)
 
                 Button {
                     viewModel.selectAdjacent(offset: 1)
@@ -97,7 +96,7 @@ struct UpdateAtlasApp: App {
                     Label(String(localized: "Next Software", bundle: AppL10n.bundle, locale: appLocale), systemImage: "chevron.down")
                         .labelStyle(.titleAndIcon)
                 }
-                .disabled(viewModel.isSearchFieldFocused || viewModel.visibleApplications.isEmpty)
+                .disabled(viewModel.visibleApplications.isEmpty)
 
                 Divider()
 

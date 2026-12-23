@@ -28,7 +28,7 @@ struct InventoryTableCell: View {
         switch column {
         case .name:
             HStack(spacing: 6) {
-                Color.clear.frame(width: CGFloat(depth) * 15)
+                if depth > 0 { Color.clear.frame(width: CGFloat(depth) * 15 - 6) }
                 if hasChildren {
                     Button {
                         viewModel.toggleExpanded(app)
@@ -36,13 +36,13 @@ struct InventoryTableCell: View {
                     } label: {
                         Image(systemName: expanded ? "chevron.down" : "chevron.right")
                             .font(.caption)
-                            .frame(width: 32, height: 36)
+                            .frame(width: 18, height: 36)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(String(localized: "Managed items:", bundle: AppL10n.bundle, locale: AppL10n.locale) + " " + app.name)
                     .accessibilityValue(expanded ? String(localized: "Expanded", bundle: AppL10n.bundle, locale: AppL10n.locale) : String(localized: "Collapsed", bundle: AppL10n.bundle, locale: AppL10n.locale))
-                } else { Color.clear.frame(width: 32, height: 36) }
+                } else { Color.clear.frame(width: 18, height: 36) }
                 ApplicationIcon(application: app, size: isSpacious ? 30 : 26).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(spacing: 5) {
@@ -58,13 +58,13 @@ struct InventoryTableCell: View {
                 Spacer(minLength: 4)
             }
         case .installedVersion:
-            Text(app.versionLabel).font(.system(size: 13, design: .monospaced)).lineLimit(1).truncationMode(.middle)
+            Text(app.versionLabel).monospacedDigit().lineLimit(1).truncationMode(.middle)
         case .latestVersion:
-            Text(app.updateCheck.latestVersion ?? "—").font(.system(size: 13, design: .monospaced))
-                .foregroundStyle(app.isConfirmedUpdate ? Theme.accent : Theme.muted)
+            Text(app.updateCheck.latestVersion ?? "—").monospacedDigit()
+                .stateColor(app.isConfirmedUpdate ? .accentColor : .secondary)
                 .lineLimit(1).truncationMode(.middle)
         case .checkSource:
-            Text(app.updateCheck.source?.title ?? "—").foregroundStyle(Theme.muted).lineLimit(1)
+            Text(app.updateCheck.source?.title ?? "—").foregroundStyle(.secondary).lineLimit(1)
         case .company:
             if let company = viewModel.companyName(for: app) {
                 Label {
@@ -92,14 +92,13 @@ struct InventoryTableCell: View {
                 if managedUpdates > 0 && !app.isConfirmedUpdate {
                     Label(AppL10n.plural("%lld managed updates", singular: "%lld managed update", count: managedUpdates),
                           systemImage: "arrow.down.circle")
-                        .foregroundStyle(Theme.accent).lineLimit(1)
+                        .stateColor(.accentColor).lineLimit(1)
                 } else {
                     let status = ItemStatus(app)
                     HStack(spacing: 6) {
-                        if let symbol = status.symbolName { Image(systemName: symbol).imageScale(.small) }
-                        Text(status.title).lineLimit(1)
+                        if let symbol = status.symbolName { Image(systemName: symbol).stateColor(status.tone.color) }
+                        Text(status.title).lineLimit(1).foregroundStyle(status.tone == .neutral ? .secondary : .primary)
                     }
-                    .foregroundStyle(status.tone.color)
                 }
             }
         }

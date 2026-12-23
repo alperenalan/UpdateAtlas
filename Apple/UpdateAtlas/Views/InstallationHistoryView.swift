@@ -5,46 +5,34 @@ struct InstallationHistoryView: View {
 
     var body: some View {
         let applications = Dictionary(viewModel.applications.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 22) {
-                PageHeader(title: AppL10n.text("History"),
-                           subtitle: AppL10n.text("Installations and version changes seen on this Mac")) { EmptyView() }
-                if let error = viewModel.historyError {
-                    Label(error, systemImage: "exclamationmark.triangle")
-                        .font(.system(size: 13)).foregroundStyle(Theme.attention)
-                }
-                if viewModel.historyEvents.isEmpty {
-                    ContentUnavailableView(
-                        "No History Yet",
-                        systemImage: "clock.arrow.circlepath",
-                        description: Text("The first complete scan creates a baseline. Later scans record newly detected software and installed version changes.")
-                    )
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 90)
-                }
-                ForEach(HistoryDay.groups(of: viewModel.historyEvents)) { group in
-                    VStack(alignment: .leading, spacing: 11) {
-                        Text(group.title).font(.system(size: 15, weight: .semibold))
-                            .accessibilityAddTraits(.isHeader)
-                        VStack(spacing: 0) {
+        Group {
+            if viewModel.historyEvents.isEmpty, viewModel.historyError == nil {
+                ContentUnavailableView(
+                    "No History Yet",
+                    systemImage: "clock.arrow.circlepath",
+                    description: Text("The first complete scan creates a baseline. Later scans record newly detected software and installed version changes.")
+                )
+            } else {
+                List {
+                    if let error = viewModel.historyError {
+                        Label(error, systemImage: "exclamationmark.triangle.fill").symbolRenderingMode(.multicolor)
+                    }
+                    ForEach(HistoryDay.groups(of: viewModel.historyEvents)) { group in
+                        Section(group.title) {
                             ForEach(group.events) { event in
-                                if event.id != group.events.first?.id { Theme.line.frame(height: 1) }
                                 HistoryEventRow(event: event, application: applications[event.itemID],
                                                 showsTime: group.isToday) {
                                     viewModel.revealApplication(id: event.itemID)
                                 }
                             }
                         }
-                        .cardSurface()
                     }
                 }
+                .listStyle(.inset)
             }
-            .padding(.horizontal, 32)
-            .padding(.vertical, 28)
-            .frame(maxWidth: 960, alignment: .leading)
-            .frame(maxWidth: .infinity)
         }
-        .scrollBounceBehavior(.basedOnSize)
+        .navigationTitle(AppL10n.text("History"))
+        .navigationSubtitle(AppL10n.text("Installations and version changes seen on this Mac"))
     }
 }
 
@@ -82,23 +70,23 @@ struct HistoryEventRow: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 12) {
+            HStack(spacing: 10) {
                 if let application {
-                    ApplicationIcon(application: application, size: 32)
+                    ApplicationIcon(application: application, size: 28)
                 } else {
-                    Image(systemName: "shippingbox").foregroundStyle(Theme.muted).frame(width: 32, height: 32)
+                    Image(systemName: "shippingbox").foregroundStyle(.secondary).frame(width: 28, height: 28)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(event.name).font(.system(size: 14, weight: .medium)).lineLimit(1)
-                    Text(Self.summary(event)).font(.system(size: 13)).foregroundStyle(Theme.muted).lineLimit(1)
+                    Text(event.name).fontWeight(.medium).lineLimit(1)
+                    Text(Self.summary(event)).font(.callout).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer(minLength: 8)
                 Text(showsTime ? event.observedAt.formatted(.dateTime.hour().minute().locale(AppL10n.locale))
                      : event.observedAt.formatted(.dateTime.day().month(.wide).locale(AppL10n.locale)))
-                    .font(.system(size: 13).monospacedDigit()).foregroundStyle(Theme.muted)
+                    .font(.callout.monospacedDigit()).foregroundStyle(.secondary)
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
+            .padding(.vertical, 4)
+            .readableRow()
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

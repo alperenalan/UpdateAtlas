@@ -1,10 +1,8 @@
 import SwiftUI
 
-/// The three places of the app. Specialist filters live inside the library.
-enum AppSection: CaseIterable, Identifiable {
+/// The three places of the app. The library's categories are rows of their own in the sidebar.
+enum AppSection {
     case updates, library, history
-
-    var id: Self { self }
 
     init(filterID: String) {
         switch filterID {
@@ -13,120 +11,44 @@ enum AppSection: CaseIterable, Identifiable {
         default: self = .library
         }
     }
-
-    var title: String {
-        switch self {
-        case .updates: AppL10n.text("Updates")
-        case .library: AppL10n.text("Library")
-        case .history: AppL10n.text("History")
-        }
-    }
-
-    var symbolName: String {
-        switch self {
-        case .updates: "arrow.down.circle"
-        case .library: "square.grid.2x2"
-        case .history: "clock"
-        }
-    }
 }
 
 struct SidebarView: View {
     @ObservedObject var viewModel: AppInventoryViewModel
-    @State private var libraryFilterID = InventoryScope.allInOne.id
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            ForEach(AppSection.allCases) { section in
-                row(section)
-            }
-            Spacer(minLength: 0)
-            #if DEBUG
-            DebugBuildBadge().padding(.horizontal, 12).padding(.bottom, 6)
-            #endif
-            SettingsLink {
-                sidebarLabel(AppL10n.text("Settings"), symbol: "gearshape")
-            }
-            .buttonStyle(.plain)
-            SupportDevelopmentLink()
-                .labelStyle(SidebarLabelStyle())
-                .foregroundStyle(Theme.muted)
-                .buttonStyle(.plain)
-        }
-        .padding(.horizontal, 12)
-        .padding(.top, 50)
-        .padding(.bottom, 14)
-        .frame(width: Theme.sidebarWidth)
-        .frame(maxHeight: .infinity)
-        .background(Theme.sidebar)
-        .overlay(alignment: .trailing) { Theme.line.frame(width: 1) }
-        .onChange(of: viewModel.selectedFilterID, initial: true) { _, id in
-            if AppSection(filterID: id) == .library { libraryFilterID = id }
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(AppL10n.text("Sections"))
-    }
-
-    private func row(_ section: AppSection) -> some View {
-        let isSelected = AppSection(filterID: viewModel.selectedFilterID) == section
-        return Button {
-            guard !isSelected else { return }
-            viewModel.openFilter(filterID(for: section))
-        } label: {
-            HStack(spacing: 11) {
-                Image(systemName: section.symbolName)
-                    .foregroundStyle(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(Theme.muted))
-                    .frame(width: 18)
-                Text(section.title).fontWeight(isSelected ? .semibold : .medium)
-                Spacer(minLength: 4)
-                if let count = count(for: section) {
-                    Text(count, format: .number)
-                        .font(.system(size: 13).monospacedDigit())
-                        .foregroundStyle(Theme.muted)
+        List(selection: Binding<String?>(
+            get: { viewModel.selectedFilterID },
+            set: { id in if let id, id != viewModel.selectedFilterID { viewModel.openFilter(id) } }
+        )) {
+            row(AppL10n.text("Updates"), symbol: "arrow.down.circle", id: DefaultInventoryView.updateAvailable.filterID,
+                count: viewModel.lastScanDate == nil ? 0 : viewModel.menuBarUpdateSummary.total)
+            row(AppL10n.text("History"), symbol: "clock", id: "history", count: 0)
+            Section(AppL10n.text("Library")) {
+                row(AppL10n.text("All"), symbol: "square.grid.2x2", id: InventoryScope.allInOne.id,
+                    count: viewModel.applications.count)
+                ForEach(viewModel.categoryFilters) { row($0.title, symbol: $0.symbolName, id: $0.id, count: $0.count) }
+                if let filter = viewModel.selectedSpecialFilter {
+                    row(filter.title, symbol: filter.symbolName, id: filter.id, count: filter.count)
                 }
             }
-            .font(.system(size: 14))
-            .padding(.horizontal, 11)
-            .frame(height: 38)
-            .background(isSelected ? Theme.selection : .clear, in: RoundedRectangle(cornerRadius: Theme.controlRadius))
-            .contentShape(RoundedRectangle(cornerRadius: Theme.controlRadius))
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-
-    private func filterID(for section: AppSection) -> String {
-        switch section {
-        case .updates: DefaultInventoryView.updateAvailable.filterID
-        case .library: libraryFilterID
-        case .history: "history"
+        .listStyle(.sidebar)
+        .accessibilityLabel(AppL10n.text("Sections"))
+        .safeAreaInset(edge: .bottom) {
+            VStack(alignment: .leading, spacing: 8) {
+                #if DEBUG
+                DebugBuildBadge()
+                #endif
+                SupportDevelopmentLink().buttonStyle(.plain).foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 12)
         }
     }
 
-    private func count(for section: AppSection) -> Int? {
-        guard viewModel.lastScanDate != nil else { return nil }
-        return switch section {
-        case .updates: viewModel.menuBarUpdateSummary.total
-        case .library: viewModel.applications.count
-        case .history: nil
-        }
-    }
-
-    private func sidebarLabel(_ title: String, symbol: String) -> some View {
-        Label(title, systemImage: symbol).labelStyle(SidebarLabelStyle())
-    }
-}
-
-private struct SidebarLabelStyle: LabelStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 11) {
-            configuration.icon.foregroundStyle(Theme.muted).frame(width: 18)
-            configuration.title
-            Spacer(minLength: 0)
-        }
-        .font(.system(size: 14, weight: .medium))
-        .padding(.horizontal, 11)
-        .frame(height: 38)
-        .contentShape(Rectangle())
+    private func row(_ title: String, symbol: String, id: String, count: Int) -> some View {
+        Label(title, systemImage: symbol).badge(count).tag(id)
     }
 }

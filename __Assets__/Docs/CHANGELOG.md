@@ -27,10 +27,12 @@ All notable changes to Update Atlas are documented here. The project follows sem
 
 ### Changed
 
-- New interface with three pages: Updates, Library and History. Updates shows confirmed updates only,
-  and results appear while the scan runs.
+- New interface built from standard macOS parts: a sidebar with Updates, History and the Library
+  categories, a toolbar with search, and an inspector. Updates shows confirmed updates only, and results
+  appear while the scan runs.
 - Each result shows its evidence step by step, and rejected versions are listed with the reason.
-- Settings are four pages; the first launch is a single page.
+- Settings are a standard tabbed window (⌘,); the first launch is a single page. The accent colour follows
+  macOS unless you chose one.
 
 ### Added
 
