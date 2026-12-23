@@ -23,7 +23,7 @@ enum AppL10n {
 
     /// Shorthand for text built outside SwiftUI's locale environment.
     static func text(_ key: String.LocalizationValue) -> String {
-        String(localized: key, bundle: bundle, locale: locale)
+        String(localized: key, bundle: AppL10n.bundle, locale: locale)
     }
 
     /// "today at 19:17" in the selected language.

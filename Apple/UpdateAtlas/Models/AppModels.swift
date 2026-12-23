@@ -767,7 +767,7 @@ struct UpdateCheckResult: Hashable, Codable, Sendable {
             String(localized: "Only the packaging number changed. The app itself is the version you have.", bundle: AppL10n.bundle, locale: AppL10n.locale)
         case .otherPlatform:
             if let latestVersion {
-                String(localized: "This is the iPhone and iPad version. The latest Mac version is \(latestVersion).", bundle: AppL10n.bundle, locale: AppL10n.locale)
+                String(format: String(localized: "This is the iPhone and iPad version. The latest Mac version is %@.", bundle: AppL10n.bundle, locale: AppL10n.locale), latestVersion)
             } else {
                 String(localized: "This may be the iPhone and iPad version. The App Store did not confirm a Mac version.", bundle: AppL10n.bundle, locale: AppL10n.locale)
             }
