@@ -37,7 +37,7 @@ Stable installations accept Stable candidates only by default. A Settings opt-in
 
 ## Native presentation
 
-Navigation identity, inspector identity, scanning state, and primary actions use the macOS Liquid Glass APIs on macOS 26 and later. Availability-gated view modifiers preserve the macOS 14 deployment target with native material and bordered-button fallbacks. Dense inventory rows remain visually quiet so glass expresses hierarchy rather than decorating every surface.
+One palette in `Apple/UpdateAtlas/Views/Theme.swift` holds a light and a dark value for every colour, and its button and card styles are shared by all windows, so the app looks the same on macOS 14 and later. `LiveScan` publishes scan progress separately from the inventory ViewModel, so a running scan redraws only the Updates page. The Library remains an AppKit table.
 
 ## Managed components
 

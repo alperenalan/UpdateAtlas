@@ -1,189 +1,132 @@
 import SwiftUI
 
+/// The three places of the app. Specialist filters live inside the library.
+enum AppSection: CaseIterable, Identifiable {
+    case updates, library, history
+
+    var id: Self { self }
+
+    init(filterID: String) {
+        switch filterID {
+        case DefaultInventoryView.updateAvailable.filterID: self = .updates
+        case "history": self = .history
+        default: self = .library
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .updates: AppL10n.text("Updates")
+        case .library: AppL10n.text("Library")
+        case .history: AppL10n.text("History")
+        }
+    }
+
+    var symbolName: String {
+        switch self {
+        case .updates: "arrow.down.circle"
+        case .library: "square.grid.2x2"
+        case .history: "clock"
+        }
+    }
+}
+
 struct SidebarView: View {
     @ObservedObject var viewModel: AppInventoryViewModel
-    @AppStorage(AppearanceSettings.accentColorKey)
-    private var accentColorRawValue = AppearanceSettings.defaultAccentColor
-    @State private var isMoreFiltersExpanded = false
+    @State private var libraryFilterID = InventoryScope.allInOne.id
 
     var body: some View {
-        let libraryFilters = viewModel.primaryLibraryFilters
-        let homebrewFilters = libraryFilters.filter {
-            $0.id == InventoryScope.homebrewInstallations.id || $0.id == InventoryScope.homebrewDependencies.id
-        }
-        return VStack(spacing: 0) {
-            List(selection: $viewModel.selectedFilterID) {
-                Section("Update Status") {
-                    ForEach(viewModel.primaryStatusFilters) { filter in
-                        filterRow(filter)
-                    }
-                }
-
-                Section("Software") {
-                    ForEach(libraryFilters.filter { !homebrewFilters.contains($0) }) { filter in
-                        filterRow(filter)
-                    }
-                }
-
-                if !homebrewFilters.isEmpty {
-                    Section {
-                        ForEach(homebrewFilters) { filter in
-                            filterRow(filter)
-                        }
-                    } header: {
-                        Text(verbatim: "Homebrew")
-                    }
-                }
-
-                Section("Activity") {
-                    Label {
-                        HStack {
-                            Text("Installation & Update History")
-                                .font(.callout)
-                                .lineLimit(3)
-                                .fixedSize(horizontal: false, vertical: true)
-                            Spacer()
-                            Text(viewModel.historyEvents.count, format: .number)
-                                .font(.caption.monospacedDigit())
-                                .foregroundStyle(.secondary)
-                        }
-                    } icon: {
-                        Image(systemName: "clock.arrow.circlepath")
-                            .foregroundStyle(effectiveAccentColor)
-                    }
-                    .tag("history")
-                }
-
-                Section(isExpanded: $isMoreFiltersExpanded) {
-                    ForEach(viewModel.additionalFilters) { filter in
-                        filterRow(filter)
-                    }
-                } header: {
-                    Text("More Filters")
-                }
-
+        VStack(alignment: .leading, spacing: 4) {
+            ForEach(AppSection.allCases) { section in
+                row(section)
             }
-            .listStyle(.sidebar)
-            .onAppear {
-                isMoreFiltersExpanded = viewModel.additionalFilters.contains {
-                    $0.id == viewModel.selectedFilterID
-                }
+            Spacer(minLength: 0)
+            #if DEBUG
+            DebugBuildBadge().padding(.horizontal, 12).padding(.bottom, 6)
+            #endif
+            SettingsLink {
+                sidebarLabel(AppL10n.text("Settings"), symbol: "gearshape")
             }
-            .onChange(of: viewModel.selectedFilterID) { _, selectedID in
-                viewModel.clearSelection()
-                if viewModel.additionalFilters.contains(where: { $0.id == selectedID }) {
-                    isMoreFiltersExpanded = true
-                }
-            }
-
-            Divider()
-
-            VStack(spacing: 6) {
-                SettingsLink {
-                    HStack(spacing: 9) {
-                        Image(systemName: "gearshape")
-                            .font(.body)
-                            .frame(width: 22)
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text("Settings")
-                                .font(.callout)
-                                .foregroundStyle(.primary)
-                            Text("General, appearance, discovery, catalog & CLI")
-                                .font(.caption2)
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-
-            Divider()
+            .buttonStyle(.plain)
             SupportDevelopmentLink()
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
+                .labelStyle(SidebarLabelStyle())
+                .foregroundStyle(Theme.muted)
+                .buttonStyle(.plain)
         }
-        .background(.ultraThinMaterial)
-    }
-
-    private func iconColor(for filter: InventoryFilter) -> Color {
-        switch filter.kind {
-        case .scope(let scope):
-            switch scope {
-            case .games: .orange
-            case .packageManagers: .purple
-            case .homebrewInstallations, .homebrewDependencies: .purple
-            case .directUpdateCapable: .green
-            case .virtualMachinesAndBottles: .teal
-            case .allInOne, .applications, .commandLineTools, .containers: effectiveAccentColor
-            }
-        case .status(let status): status.color
-        case .updateAvailability(let availability): availability.color
-        case .gamePlatform: .orange
-        case .packageManager: .purple
-        case .mechanism(let mechanism): mechanism == .unknown ? .orange : effectiveAccentColor
-        case .brand: .primary
-        case .updateStat(let stat):
-            switch stat {
-            case .applications: effectiveAccentColor
-            case .packageManagers: .purple
-            case .autoUpdateReady: .green
-            }
+        .padding(.horizontal, 12)
+        .padding(.top, 50)
+        .padding(.bottom, 14)
+        .frame(width: Theme.sidebarWidth)
+        .frame(maxHeight: .infinity)
+        .background(Theme.sidebar)
+        .overlay(alignment: .trailing) { Theme.line.frame(width: 1) }
+        .onChange(of: viewModel.selectedFilterID, initial: true) { _, id in
+            if AppSection(filterID: id) == .library { libraryFilterID = id }
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(AppL10n.text("Sections"))
     }
 
-    private var effectiveAccentColor: Color {
-        (AppAccentColor(rawValue: accentColorRawValue) ?? .system).effectiveColor
-    }
-
-    private func filterHelp(for filter: InventoryFilter) -> String {
-        switch filter.kind {
-        case .mechanism(let mechanism): mechanism.explanation
-        case .status(let status):
-            String(format: String(localized: "Software grouped by whether Update Atlas knows where its updates come from: %@.", bundle: AppL10n.bundle, locale: AppL10n.locale), status.title)
-        default: filter.title
-        }
-    }
-
-    private func filterRow(_ filter: InventoryFilter) -> some View {
-        Label {
-            HStack {
-                Text(filter.title)
-                    .font(.callout)
-                    .lineLimit(3)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .multilineTextAlignment(.leading)
-                    .help(filterHelp(for: filter))
-                if filter.kind == .scope(.virtualMachinesAndBottles) {
-                    BetaFeatureBadge()
-                }
-                Spacer()
-                if viewModel.isScanning {
-                    ProgressView()
-                        .controlSize(.small)
-                        .frame(width: 14, height: 14)
-                        .accessibilityLabel(String(format: String(localized: "Loading %@…", bundle: AppL10n.bundle, locale: AppL10n.locale), filter.title))
-                } else {
-                    Text(filter.count, format: .number)
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(.secondary)
+    private func row(_ section: AppSection) -> some View {
+        let isSelected = AppSection(filterID: viewModel.selectedFilterID) == section
+        return Button {
+            guard !isSelected else { return }
+            viewModel.openFilter(filterID(for: section))
+        } label: {
+            HStack(spacing: 11) {
+                Image(systemName: section.symbolName)
+                    .foregroundStyle(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(Theme.muted))
+                    .frame(width: 18)
+                Text(section.title).fontWeight(isSelected ? .semibold : .medium)
+                Spacer(minLength: 4)
+                if let count = count(for: section) {
+                    Text(count, format: .number)
+                        .font(.system(size: 13).monospacedDigit())
+                        .foregroundStyle(Theme.muted)
                 }
             }
-        } icon: {
-            if case .brand(let name) = filter.kind,
-               InventoryBrand.symbolName(for: name) == nil {
-                Text(String(name.prefix(1)))
-                    .font(.caption.weight(.semibold))
-                    .frame(width: 16)
-                    .foregroundStyle(.secondary)
-            } else {
-                Image(systemName: filter.symbolName)
-                    .foregroundStyle(iconColor(for: filter))
-            }
+            .font(.system(size: 14))
+            .padding(.horizontal, 11)
+            .frame(height: 38)
+            .background(isSelected ? Theme.selection : .clear, in: RoundedRectangle(cornerRadius: Theme.controlRadius))
+            .contentShape(RoundedRectangle(cornerRadius: Theme.controlRadius))
         }
-        .tag(filter.id)
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private func filterID(for section: AppSection) -> String {
+        switch section {
+        case .updates: DefaultInventoryView.updateAvailable.filterID
+        case .library: libraryFilterID
+        case .history: "history"
+        }
+    }
+
+    private func count(for section: AppSection) -> Int? {
+        guard viewModel.lastScanDate != nil else { return nil }
+        return switch section {
+        case .updates: viewModel.menuBarUpdateSummary.total
+        case .library: viewModel.applications.count
+        case .history: nil
+        }
+    }
+
+    private func sidebarLabel(_ title: String, symbol: String) -> some View {
+        Label(title, systemImage: symbol).labelStyle(SidebarLabelStyle())
+    }
+}
+
+private struct SidebarLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 11) {
+            configuration.icon.foregroundStyle(Theme.muted).frame(width: 18)
+            configuration.title
+            Spacer(minLength: 0)
+        }
+        .font(.system(size: 14, weight: .medium))
+        .padding(.horizontal, 11)
+        .frame(height: 38)
+        .contentShape(Rectangle())
     }
 }

@@ -1,10 +1,9 @@
 import SwiftUI
 
+/// Why an update is reported, or why it is not, as steps the user can check.
 struct InspectorView: View {
     @ObservedObject private var directUpdater = DirectUpdateService.shared
     @ObservedObject var viewModel: AppInventoryViewModel
-    @AppStorage(AppearanceSettings.accentColorKey)
-    private var accentColorRawValue = AppearanceSettings.defaultAccentColor
     @Environment(\.locale) private var locale
     @AppStorage("inspectorTechnicalDetailsExpanded") private var isTechnicalDetailsExpanded = false
 
@@ -12,131 +11,103 @@ struct InspectorView: View {
         Group {
             if let application = viewModel.selectedApplication {
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 13) {
+                    VStack(alignment: .leading, spacing: 18) {
                         identity(application)
-                        Divider()
-                        updateStatus(application)
+                        VStack(alignment: .leading, spacing: 16) {
+                            ForEach(EvidenceStep.steps(for: application)) { EvidenceStepRow(step: $0) }
+                        }
+                        whatsNew(application)
+                        Theme.line.frame(height: 1)
                         actions(application)
-                        Divider()
-                        metadata(application)
-                        Divider()
-                        history(application)
-                        Divider()
-                        notes(application)
-                        Divider()
+                        Theme.line.frame(height: 1)
                         DisclosureGroup(isExpanded: $isTechnicalDetailsExpanded) {
-                            VStack(alignment: .leading, spacing: 13) {
+                            VStack(alignment: .leading, spacing: 16) {
+                                metadata(application)
+                                history(application)
+                                if !application.notes.isEmpty { notes(application) }
                                 coverage(application)
                                 technicalFields(application)
-                                Divider()
                                 confidence(application)
-                                Divider()
                                 evidence(application)
                             }
-                            .padding(.top, 8)
+                            .padding(.top, 12)
                         } label: {
-                            Text("Technical Details")
-                                .font(.subheadline.weight(.semibold))
+                            Text("Technical Details").font(.system(size: 14, weight: .semibold))
                         }
                     }
-                    .padding(14)
+                    .padding(24)
                 }
+                .scrollBounceBehavior(.basedOnSize)
                 .id(application.id)
             } else {
-                ContentUnavailableView(
-                    "Select Software",
-                    systemImage: "shippingbox",
-                    description: Text("Details and detection evidence will appear here.")
-                )
+                Color.clear
             }
         }
-        .background(Color(nsColor: .controlBackgroundColor))
+        .frame(maxHeight: .infinity)
+        .background(Theme.sidebar)
+        .overlay(alignment: .leading) { Theme.line.frame(width: 1) }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(AppL10n.text("Details"))
     }
 
     private func identity(_ application: InstalledApplication) -> some View {
-        HStack(spacing: 12) {
-            ApplicationIcon(application: application, size: 48)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(application.name)
-                    .font(.headline.bold())
-                    .lineLimit(2)
-                if application.inventoryReleaseChannel != "notApplicable" { ChannelBadge(channel: application.releaseChannel) }
-                Text(application.bundleIdentifier)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+        HStack(alignment: .top, spacing: 14) {
+            ApplicationIcon(application: application, size: 56)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(application.name).font(.system(size: 20, weight: .semibold)).lineLimit(2)
+                    .accessibilityAddTraits(.isHeader)
+                verdict(application)
+                if application.inventoryReleaseChannel != "notApplicable", application.releaseChannel.kind != .stable {
+                    ChannelBadge(channel: application.releaseChannel)
+                }
             }
-            Spacer()
-        }
-        .padding(10)
-        .adaptiveGlassPanel(cornerRadius: 14)
-    }
-
-    private func updateStatus(_ application: InstalledApplication) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Update Status")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            UpdateAvailabilityLabel(result: application.updateCheck)
-                .font(.headline)
-            let managedUpdateCount = viewModel.managedUpdateCount(for: application)
-            if managedUpdateCount > 0 {
-                Label(
-                    AppL10n.plural("%lld managed updates", singular: "%lld managed update", count: managedUpdateCount),
-                    systemImage: "arrow.down.circle.fill"
-                )
-                .foregroundStyle(effectiveAccentColor)
-                .font(.callout.weight(.medium))
+            .padding(.top, 5)
+            Spacer(minLength: 0)
+            Button { viewModel.isInspectorPresented = false } label: {
+                Image(systemName: "xmark").font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Theme.muted).frame(width: 28, height: 28).contentShape(Rectangle())
             }
-            Text(application.updateCheck.detail)
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            if let latestVersion = application.updateCheck.latestVersion {
-                InspectorField(
-                    label: application.updateCheck.source == .steamManifest
-                        ? "Target Steam Build" : "Latest Version",
-                    value: latestVersion
-                )
-            }
-            if let source = application.updateCheck.source {
-                InspectorField(label: "Checked With", value: source.title)
-            }
-            if let checkedAt = application.updateCheck.checkedAt {
-                InspectorField(
-                    label: "Checked",
-                    value: checkedAt.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(locale))
-                )
-            }
-            if let summary = application.updateCheck.releaseNotesSummary,
-               !summary.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                Text("What’s New")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .padding(.top, 4)
-                Text(summary)
-                    .font(.callout)
-                    .lineLimit(8)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            .buttonStyle(.plain)
+            .keyboardShortcut(.cancelAction)
+            .help("Hide Inspector")
+            .accessibilityLabel(Text("Hide Inspector"))
         }
     }
 
-    private var effectiveAccentColor: Color {
-        (AppAccentColor(rawValue: accentColorRawValue) ?? .system).effectiveColor
+    private func verdict(_ application: InstalledApplication) -> some View {
+        let status = ItemStatus(application)
+        return Text(status.verdict).font(.system(size: 14, weight: .medium))
+            .foregroundStyle(status.tone.color)
+    }
+
+    @ViewBuilder
+    private func whatsNew(_ application: InstalledApplication) -> some View {
+        let managed = viewModel.managedUpdateCount(for: application)
+        if managed > 0 {
+            Label(AppL10n.plural("%lld managed updates", singular: "%lld managed update", count: managed),
+                  systemImage: "arrow.down.circle.fill")
+                .font(.system(size: 13, weight: .medium)).foregroundStyle(.tint)
+        }
+        if application.updateCheck.availability == .updateAvailable,
+           let summary = application.updateCheck.releaseNotesSummary?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !summary.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("What’s New").font(.system(size: 13)).foregroundStyle(Theme.muted)
+                Text(summary).font(.system(size: 13)).lineLimit(8).textSelection(.enabled)
+            }
+        }
     }
 
     private func coverage(_ application: InstalledApplication) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Mechanism Status")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.muted)
             StatusLabel(status: application.status)
                 .font(.headline)
             Text(statusExplanation(application.status))
                 .font(.callout)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -176,7 +147,7 @@ struct InspectorView: View {
             if !application.path.isEmpty {
                 HStack(alignment: .top, spacing: 10) {
                     Text("Install Location")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.caption).foregroundStyle(Theme.muted)
                         .frame(width: 104, alignment: .leading)
                     Button { viewModel.showInFinder(application) } label: {
                         Text(application.packageProvenance?.installLocation ?? application.path)
@@ -220,7 +191,7 @@ struct InspectorView: View {
             HStack {
                 Text("Confidence")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.muted)
                 Spacer()
                 Text(application.confidence.title)
                     .fontWeight(.medium)
@@ -234,7 +205,7 @@ struct InspectorView: View {
             }
             Text("Based on bundle metadata, signing identity, path, and catalog evidence.")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.muted)
         }
     }
 
@@ -246,7 +217,7 @@ struct InspectorView: View {
             if events.isEmpty {
                 Text("No observed changes yet.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.muted)
             } else {
                 ForEach(events) { event in
                     VStack(alignment: .leading, spacing: 2) {
@@ -264,7 +235,7 @@ struct InspectorView: View {
                         }
                         Text(event.observedAt.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(locale)))
                             .font(.caption2)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.muted)
                     }
                 }
             }
@@ -284,7 +255,7 @@ struct InspectorView: View {
                             .font(.callout.weight(.medium))
                         Text(item.detail)
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.muted)
                             .textSelection(.enabled)
                     }
                 }
@@ -296,7 +267,7 @@ struct InspectorView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Notes")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.muted)
             Text(application.notes)
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)
@@ -305,111 +276,88 @@ struct InspectorView: View {
 
     @ViewBuilder
     private func actions(_ application: InstalledApplication) -> some View {
-        VStack(spacing: 7) {
-            if let action = ManagerUpdatePolicy.action(for: application) {
-                Button {
-                    viewModel.requestUpdate(application)
-                } label: {
-                    Label(action == .appStorePage ? String(localized: "Open App Store Page", bundle: AppL10n.bundle, locale: AppL10n.locale)
-                        : action == .microsoftAutoUpdateConfirmation ? String(localized: "Check and Update with Microsoft AutoUpdate…", bundle: AppL10n.bundle, locale: AppL10n.locale)
-                        : action == .homebrewConfirmation ? String(localized: "Update with Homebrew…", bundle: AppL10n.bundle, locale: AppL10n.locale)
-                        : action == .cliUpdateConfirmation ? String(localized: "Check and Update CLI…", bundle: AppL10n.bundle, locale: AppL10n.locale)
-                        : String(localized: "Update Application…", bundle: AppL10n.bundle, locale: AppL10n.locale), systemImage: action == .appStorePage ? "storefront" : "arrow.down.circle")
-                        .frame(maxWidth: .infinity)
-                }
-                .adaptiveGlassProminentButtonStyle()
-                .controlSize(.regular)
-                .disabled(viewModel.isScanning || directUpdater.activeApplicationID != nil)
-                if action == .sparkleConfirmation {
-                    Text("The app’s signed Sparkle updater will ask before downloading and installing. Quit the app first.")
-                        .font(.caption).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                } else if action == .microsoftAutoUpdateConfirmation {
-                    Text("Microsoft AutoUpdate checks availability itself. You will confirm before an update is requested.")
-                        .font(.caption).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            } else if application.mechanism == .appStore {
-                Button {
-                    viewModel.openAppStore(for: application)
-                } label: {
-                    Label("Open App Store Page", systemImage: "storefront")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.regular)
-            }
+        let isAvailable = application.updateCheck.availability == .updateAvailable
+        let isSkipped = isAvailable && SkippedVersions.contains(application)
+        VStack(alignment: .leading, spacing: 10) {
             if directUpdater.activeApplicationID == application.id, let status = directUpdater.managerStatus {
-                HStack { ProgressView().controlSize(.small); Text(status).font(.callout) }
+                HStack { ProgressView().controlSize(.small); Text(status).font(.system(size: 13)) }
                 Text("Keep Update Atlas open until the manager finishes.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.system(size: 13)).foregroundStyle(Theme.muted)
             }
-            if application.path.hasSuffix(".app") {
-                Button {
-                    viewModel.openApplication(application)
-                } label: {
-                    Label("Open Application", systemImage: "arrow.up.forward.app")
-                        .frame(maxWidth: .infinity)
+            if let step = UpdateStep(for: application, in: viewModel) {
+                explanation(step.explanation(for: application))
+                UpdateActionButton(application: application, viewModel: viewModel, fillsWidth: true)
+            } else if ManagerUpdatePolicy.offersInlineUpdate(for: application)
+                        || ManagerUpdatePolicy.action(for: application) == .microsoftAutoUpdateConfirmation {
+                Button(AppL10n.text("Check and update…")) { viewModel.requestUpdate(application) }
+                    .atlasButton(fillsWidth: true)
+                    .disabled(viewModel.isScanning || directUpdater.activeApplicationID != nil)
+            }
+            if isSkipped {
+                Button(AppL10n.text("Show again")) { viewModel.restoreSkippedVersion(of: application) }
+                    .atlasButton(fillsWidth: true)
+            } else if isAvailable {
+                Button(AppL10n.text("Skip this version")) { viewModel.skipVersion(of: application) }
+                    .atlasButton(fillsWidth: true)
+            }
+            if isAvailable {
+                if let url = FalseUpdateReport.url(for: application) {
+                    Button { viewModel.openURL(url) } label: {
+                        Label(AppL10n.text("Report a false update"), systemImage: "exclamationmark.circle")
+                    }
+                    .atlasButton(fillsWidth: true)
+                    .help(AppL10n.text("Opens a GitHub form with this item’s name, versions and source filled in. You decide whether to post it."))
                 }
-                .adaptiveGlassProminentButtonStyle()
-                .controlSize(.regular)
-                .disabled(!application.existsOnDisk || directUpdater.activeApplicationID == application.id)
+            } else {
+                if application.path.hasSuffix(".app") {
+                    Button(String(format: AppL10n.text("Open %@"), application.name)) { viewModel.openApplication(application) }
+                        .atlasButton(fillsWidth: true)
+                        .disabled(!application.existsOnDisk || directUpdater.activeApplicationID == application.id)
+                }
+                Button("Show in Finder") { viewModel.showInFinder(application) }
+                    .atlasButton(fillsWidth: true)
+                    .disabled(!application.existsOnDisk)
             }
+            links(application)
+        }
+    }
 
-            if application.parentManagerBundleIdentifier != nil || application.mechanism == .externalManager {
-                Button {
+    private func explanation(_ text: String) -> some View {
+        Text(text).font(.system(size: 14)).foregroundStyle(Theme.muted)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func links(_ application: InstalledApplication) -> some View {
+        Menu {
+            if application.path.hasSuffix(".app") {
+                Button("Open Application") { viewModel.openApplication(application) }
+                    .disabled(!application.existsOnDisk || directUpdater.activeApplicationID == application.id)
+            }
+            Button("Show in Finder") { viewModel.showInFinder(application) }.disabled(!application.existsOnDisk)
+            if viewModel.managerApplicationURL(for: application) != nil {
+                Button(String(format: AppL10n.text("Open %@"), application.parentManagerName ?? application.name)) {
                     viewModel.openManager(for: application)
-                } label: {
-                    Label(
-                        String(format: String(localized: "Open %@", bundle: AppL10n.bundle, locale: AppL10n.locale), application.parentManagerName ?? application.name),
-                        systemImage: "arrow.up.forward.app"
-                    )
-                        .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
-                .controlSize(.regular)
                 .disabled(directUpdater.activeApplicationID == application.id)
             }
-
+            if application.mechanism == .appStore {
+                Button("Open App Store Page") { viewModel.openAppStore(for: application) }
+            }
+            Divider()
             if application.vendorURL != nil {
-                Button {
-                    viewModel.openVendorWebsite(application)
-                } label: {
-                    Label("Open Website", systemImage: "safari")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.regular)
+                Button("Open Website") { viewModel.openVendorWebsite(application) }
             }
-
-            if let releaseURL = application.updateCheck.releaseNotesURL ?? application.releaseNotesURL {
-                Button { viewModel.openURL(releaseURL) } label: {
-                    Label("View Version Changelog", systemImage: "doc.text")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.regular)
+            if let url = application.updateCheck.releaseNotesURL ?? application.releaseNotesURL {
+                Button("View Version Changelog") { viewModel.openURL(url) }
             }
-
-            if let sourceURL = application.sourceCodeURL {
-                Button { viewModel.openURL(sourceURL) } label: {
-                    Label("Open Source Repository", systemImage: "arrow.triangle.branch")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.regular)
+            if let url = application.sourceCodeURL {
+                Button("Open Source Repository") { viewModel.openURL(url) }
             }
-
-            Button {
-                viewModel.showInFinder(application)
-            } label: {
-                Label("Show in Finder", systemImage: "folder")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.bordered)
-            .controlSize(.regular)
-            .disabled(!application.existsOnDisk)
+        } label: {
+            Text(AppL10n.text("More"))
         }
+        .menuStyle(.button)
+        .atlasButton(fillsWidth: true)
     }
 
     private func statusExplanation(_ status: UpdateSupportStatus) -> String {
@@ -431,7 +379,7 @@ private struct InspectorField: View {
         HStack(alignment: .top, spacing: 10) {
             Text(label)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.muted)
                 .frame(width: 104, alignment: .leading)
             Text(value)
                 .font(.callout)

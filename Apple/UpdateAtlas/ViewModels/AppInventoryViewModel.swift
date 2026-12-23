@@ -19,6 +19,7 @@ final class AppInventoryViewModel: ObservableObject {
     @Published private(set) var scanPhase: String = ""
     @Published private(set) var historyEvents: [InstallationHistoryEvent] = []
     @Published private(set) var historyError: String?
+    let liveScan = LiveScan()
     private var completedScanSequence = 0
     private var pendingNotificationIDs: [String]?
     lazy var backgroundChecks = BackgroundCheckService(
@@ -102,8 +103,7 @@ final class AppInventoryViewModel: ObservableObject {
             ?? InventorySettings.defaultView
         selectedFilterID = defaultView.filterID
         let savedColumns = UserDefaults.standard.stringArray(forKey: InventoryColumn.defaultsKey) ?? []
-        let restoredColumns = Set(savedColumns.compactMap(InventoryColumn.init(rawValue:)))
-        visibleColumns = restoredColumns.isEmpty ? InventoryColumn.defaults : restoredColumns.union(InventoryColumn.required)
+        visibleColumns = InventoryColumn.restored(from: savedColumns)
         let savedWidths = UserDefaults.standard.dictionary(forKey: InventoryColumn.widthDefaultsKey) ?? [:]
         columnWidths = Dictionary(uniqueKeysWithValues: InventoryColumn.allCases.map { column in
             let value = (savedWidths[column.rawValue] as? NSNumber)?.doubleValue
@@ -423,8 +423,19 @@ final class AppInventoryViewModel: ObservableObject {
         return result
     }
 
+    /// One chip per category, plus everything. Counts add up, unlike the overlapping specialist filters.
+    var categoryFilters: [InventoryFilter] {
+        let counts = Dictionary(grouping: applications, by: LibraryCategory.init).mapValues(\.count)
+        return LibraryCategory.allCases.compactMap { category in
+            let count = counts[category, default: 0]
+            guard count > 0 || selectedFilterID == category.id else { return nil }
+            return InventoryFilter(id: category.id, title: category.title, symbolName: "square.grid.2x2",
+                                   count: count, kind: .category(category))
+        }
+    }
+
     var filters: [InventoryFilter] {
-        libraryFilters + updateStatusFilters + updateStatsFilters + gameFilters
+        categoryFilters + libraryFilters + updateStatusFilters + updateStatsFilters + gameFilters
             + packageManagerFilters + groupingFilters
     }
 
@@ -474,6 +485,8 @@ final class AppInventoryViewModel: ObservableObject {
             return String(format: String(localized: "Items installed and tracked by %@.", bundle: AppL10n.bundle, locale: AppL10n.locale), manager.title)
         case .mechanism(let mechanism):
             return mechanism.explanation
+        case .category(let category):
+            return category.title
         case .brand(let name):
             return String(format: String(localized: "Installed software associated with %@.", bundle: AppL10n.bundle, locale: AppL10n.locale), name)
         case .updateStat(.applications):
@@ -509,6 +522,8 @@ final class AppInventoryViewModel: ObservableObject {
                 matchesFilter = stat.includes(application)
             case .brand(let name):
                 matchesFilter = companyName(for: application) == name
+            case .category(let category):
+                matchesFilter = LibraryCategory(application) == category
             }
 
             let matchesCompany = selectedCompany == nil || companyName(for: application) == selectedCompany
@@ -526,8 +541,9 @@ final class AppInventoryViewModel: ObservableObject {
         let directlyMatched = directlyMatchedApplications
         var includedIDs = Set(directlyMatched.map(\.id))
         switch selectedFilter {
-        case .updateAvailability(.upToDate):
-            // An outdated owner must not appear in Up to Date just to provide hierarchy.
+        case .updateAvailability(.upToDate), .category:
+            // An outdated owner must not appear in Up to Date just to provide hierarchy,
+            // and a category shows exactly the items its chip counts.
             break
         default:
             for application in directlyMatched {
@@ -784,7 +800,11 @@ final class AppInventoryViewModel: ObservableObject {
         let detected = detector.classify(scanResult.candidates, catalog: effectiveCatalog)
         guard !Task.isCancelled, !control.shouldStop else { finishInterruptedScan(control); return }
         scanPhase = ScanPhase.updateSources.title
-        let checked = await updateChecker.check(detected, control: control)
+        let live = liveScan, generation = live.begin(detected)
+        defer { live.end() }
+        let checked = await updateChecker.check(detected, control: control, checked: { id, result in
+            Task { @MainActor in live.finished(id, result, generation: generation) }
+        })
         guard !Task.isCancelled, !control.shouldStop else { finishInterruptedScan(control); return }
 
         let scanDate = Date()
@@ -926,6 +946,11 @@ final class AppInventoryViewModel: ObservableObject {
         NSWorkspace.shared.openApplication(at: url, configuration: .init())
     }
 
+    func openFilter(_ id: String) {
+        selectedApplicationID = nil
+        selectedFilterID = id
+    }
+
     func showUpdateList() {
         searchText = ""
         selectedCompany = nil
@@ -970,6 +995,49 @@ final class AppInventoryViewModel: ObservableObject {
         }
     }
 
+    /// Items of the Updates page, in the order they are shown.
+    var readyUpdates: [InstalledApplication] { sortedByName(applications.filter(\.isConfirmedUpdate)) }
+    var awaitingDecision: [InstalledApplication] { sortedByName(applications.filter(\.isAwaitingDecision)) }
+    var rejectedCandidates: [InstalledApplication] {
+        sortedByName(applications.filter { $0.updateCheck.holdReason != nil && $0.updateCheck.candidateVersion != nil })
+    }
+    var skippedUpdates: [InstalledApplication] {
+        sortedByName(applications.filter {
+            $0.updateCheck.availability == .updateAvailable && !$0.isExcludedFromMainUpdateList && SkippedVersions.contains($0)
+        })
+    }
+
+    private func sortedByName(_ items: [InstalledApplication]) -> [InstalledApplication] {
+        items.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    func skipVersion(of application: InstalledApplication) {
+        SkippedVersions.skip(application)
+        updateDecisionsChanged()
+    }
+
+    func restoreSkippedVersion(of application: InstalledApplication) {
+        SkippedVersions.restore(application.id)
+        updateDecisionsChanged()
+    }
+
+    /// Counts are derived from preferences as well as from the last scan.
+    func updateDecisionsChanged() {
+        objectWillChange.send()
+        rebuildInventoryIndexes()
+        UpdateAtlasMenuBarController.shared.refresh()
+    }
+
+    func revealUpdate(id: String) {
+        showUpdateList()
+        selectedApplicationID = id
+    }
+
+    private var pageApplicationIDs: [String] {
+        guard selectedFilterID == DefaultInventoryView.updateAvailable.filterID else { return visibleTableApplicationIDs }
+        return (readyUpdates + awaitingDecision + rejectedCandidates + skippedUpdates).map(\.id)
+    }
+
     func showInFinder(_ application: InstalledApplication) {
         let path = application.packageProvenance?.installLocation ?? application.path
         guard FileManager.default.fileExists(atPath: path) else { return }
@@ -981,7 +1049,7 @@ final class AppInventoryViewModel: ObservableObject {
     }
 
     func selectAdjacent(offset: Int) {
-        let ids = visibleTableApplicationIDs
+        let ids = pageApplicationIDs
         selectedApplicationID = SelectionNavigator.adjacentID(
             in: ids,
             current: selectedApplicationID,
@@ -995,7 +1063,7 @@ final class AppInventoryViewModel: ObservableObject {
 
     func clearSelectionIfHidden() {
         guard let selectedApplicationID else { return }
-        if !visibleTableApplicationIDs.contains(selectedApplicationID) {
+        if !pageApplicationIDs.contains(selectedApplicationID) {
             self.selectedApplicationID = nil
         }
     }
@@ -1080,6 +1148,10 @@ final class AppInventoryViewModel: ObservableObject {
             comparison = openSourceSortValue(lhs).localizedStandardCompare(openSourceSortValue(rhs))
         case .updateStatus:
             comparison = lhs.updateCheck.availability.title.localizedStandardCompare(rhs.updateCheck.availability.title)
+        case .latestVersion:
+            comparison = VersionComparator.compare(lhs.updateCheck.latestVersion ?? "", rhs.updateCheck.latestVersion ?? "")
+        case .checkSource:
+            comparison = (lhs.updateCheck.source?.title ?? "").localizedStandardCompare(rhs.updateCheck.source?.title ?? "")
         }
         if comparison == .orderedSame {
             return lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending

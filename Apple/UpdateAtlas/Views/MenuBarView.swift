@@ -97,7 +97,8 @@ final class UpdateAtlasMenuBarController: NSObject, NSMenuDelegate {
             } else if summary.total == 0 {
                 addLabel(localized("No Updates Available"), to: menu)
             } else {
-                addLabel(plural("%lld updates available", singular: "%lld update available", count: summary.total), to: menu)
+                let count = plural("%lld updates available", singular: "%lld update available", count: summary.total)
+                addLabel([count, viewModel.lastScanDate.map { AppL10n.relativeDate($0) }].compactMap { $0 }.joined(separator: " · "), to: menu)
                 let updates = MenuBarUpdateList.items(in: viewModel.applications)
                 for application in updates.prefix(Self.maximumUpdateRows) {
                     let version = application.updateCheck.latestVersion.map { " → " + $0 } ?? ""
@@ -112,6 +113,19 @@ final class UpdateAtlasMenuBarController: NSObject, NSMenuDelegate {
                 }
                 if updates.count > Self.maximumUpdateRows {
                     addAction(localized("Show All Updates…"), selector: #selector(showAllUpdates), to: menu)
+                }
+            }
+            let awaiting = viewModel.isScanning ? [] : viewModel.awaitingDecision
+            if !awaiting.isEmpty {
+                menu.addItem(.separator())
+                addLabel(localized("Waiting for your decision"), to: menu)
+                for application in awaiting.prefix(Self.maximumUpdateRows) {
+                    let version = application.updateCheck.latestVersion.map { " → " + $0 } ?? ""
+                    let item = addAction(application.name + version, selector: #selector(openDecision(_:)), to: menu)
+                    if MenuBarSettings.showAppIcons() {
+                        item.attributedTitle = ApplicationIconImage.menuTitle(for: application, text: application.name + version)
+                    }
+                    item.representedObject = application.id
                 }
             }
         }
@@ -171,7 +185,7 @@ final class UpdateAtlasMenuBarController: NSObject, NSMenuDelegate {
         }
         switch preferredAction(for: application) {
         case .update:
-            viewModel.revealApplication(id: id)
+            viewModel.revealUpdate(id: id)
             openApp()
             viewModel.requestUpdate(application)
         case .appStore:
@@ -187,9 +201,15 @@ final class UpdateAtlasMenuBarController: NSObject, NSMenuDelegate {
         case .openWebsite:
             if let url = MenuBarUpdateAction.safeWebURL(application.vendorURL) { viewModel.openURL(url) }
         case .inspect:
-            viewModel.revealApplication(id: id)
+            viewModel.revealUpdate(id: id)
             openApp()
         }
+    }
+
+    @objc private func openDecision(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? String else { return }
+        viewModel?.revealUpdate(id: id)
+        openApp()
     }
 
     private func preferredAction(for application: InstalledApplication) -> MenuBarUpdateAction {

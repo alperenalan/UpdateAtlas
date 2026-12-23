@@ -47,15 +47,14 @@ reliable version check. Anything it cannot verify stays clearly labelled.
 - **All your software in one list.** Apps, games from Steam, GOG and Epic, Homebrew casks and
   formulae, npm, pip, pipx, uv and Cargo packages, and common command-line tools.
 - **Evidence, not guesses.** Every status shows where it came from: the update feed, release
-  page or package manager that was checked, and when.
+  page or package manager that was checked, and when. Versions it rejected are listed with the reason.
 - **Knows who owns each update.** App Store, Sparkle, Homebrew, Microsoft AutoUpdate, Steam,
   the developer's website. For supported apps you can start the update from Update Atlas after
   confirming; scans themselves never install anything.
 - **Apps and what is inside them.** Extensions, plug-ins and helpers stay grouped under the app
   that manages them, for example VS Code extensions under VS Code.
-- **Homebrew and companies in context.** Homebrew itself heads its managed packages, with
-  requested installs and dependencies in separate views. The optional Company column and its
-  filter sit above the software list; text search matches software names and company names.
+- **Homebrew and companies in context.** Homebrew itself heads the packages it manages. The
+  library can be filtered by company; text search matches software names and company names.
 - **Menu bar and notifications.** A quiet update count in the menu bar, optional scheduled
   checks, and a notification when new updates are confirmed.
 - **Command-line tool and AI agent skill.** The same inventory as JSON for scripts and assistants.

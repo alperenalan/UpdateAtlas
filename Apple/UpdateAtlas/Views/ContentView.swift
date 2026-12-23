@@ -8,39 +8,25 @@ struct ContentView: View {
     @AppStorage(OnboardingSettings.completedKey) private var hasCompletedOnboarding = false
     @ObservedObject private var languageSettings = LanguageSettings.shared
     @ObservedObject private var launchAtLoginService = LaunchAtLoginService.shared
-    @State private var columnVisibility: NavigationSplitViewVisibility = .all
     @State private var isOnboardingPresented = false
     @State private var didApplyStartupVisibility = false
 
     var body: some View {
-        GeometryReader { geometry in
-            ZStack {
-                NavigationSplitView(columnVisibility: $columnVisibility) {
-                    SidebarView(viewModel: viewModel)
-                        .navigationSplitViewColumnWidth(
-                            min: 280, ideal: min(340, max(300, geometry.size.width * 0.20)), max: 360
-                        )
-                } detail: {
-                    Group {
-                        if viewModel.selectedFilterID == "history" {
-                            InstallationHistoryView(viewModel: viewModel)
-                        } else {
-                            ApplicationListView(viewModel: viewModel)
-                        }
+        HStack(spacing: 0) {
+            SidebarView(viewModel: viewModel)
+            VStack(spacing: 0) {
+                HStack(spacing: 0) {
+                    page.frame(maxWidth: .infinity, maxHeight: .infinity)
+                    if section == .updates, viewModel.isInspectorPresented, viewModel.selectedApplication != nil {
+                        InspectorView(viewModel: viewModel).frame(width: Theme.inspectorWidth)
                     }
-                    .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity)
                 }
-                .blur(radius: viewModel.isForegroundScan ? 6 : 0)
-                .disabled(viewModel.isForegroundScan)
-
-                if viewModel.isForegroundScan {
-                    Color.black.opacity(0.28)
-                        .ignoresSafeArea()
-                    scanProgressCard
-                        .frame(width: max(0, min(440, geometry.size.width - 40)))
-                }
+                StatusFooter(viewModel: viewModel)
             }
         }
+        .foregroundStyle(Theme.text)
+        .background(Theme.background)
+        .ignoresSafeArea(.container, edges: .top)
         .environment(\.locale, languageSettings.effectiveLocale)
         .sheet(isPresented: Binding(
             get: { viewModel.isSupportReminderPresented && !isOnboardingPresented },
@@ -48,21 +34,6 @@ struct ContentView: View {
         )) {
             SupportReminderView(viewModel: viewModel)
                 .environment(\.locale, languageSettings.effectiveLocale)
-        }
-        .toolbar {
-            if viewModel.selectedApplication != nil {
-                ToolbarItem(placement: .primaryAction) {
-                    let title = viewModel.isInspectorPresented
-                        ? String(localized: "Hide Inspector", bundle: AppL10n.bundle, locale: AppL10n.locale)
-                        : String(localized: "Show Inspector", bundle: AppL10n.bundle, locale: AppL10n.locale)
-                    Button(title, systemImage: "sidebar.right") {
-                        viewModel.isInspectorPresented.toggle()
-                    }
-                    .labelStyle(.iconOnly)
-                    .keyboardShortcut("i", modifiers: [.option, .command])
-                    .help(title)
-                }
-            }
         }
         .onAppear {
             viewModel.isInspectorPresented = viewModel.selectedApplication != nil
@@ -97,8 +68,11 @@ struct ContentView: View {
             }
         }
         .sheet(isPresented: $isOnboardingPresented) {
-            OnboardingView { preferences in
+            OnboardingView { preferences, checksDaily in
                 try preferences.save()
+                let checks = viewModel.backgroundChecks
+                if checksDaily, !checks.isEnabled { checks.setInterval(.daily) }
+                checks.setEnabled(checksDaily)
                 viewModel.selectedFilterID = preferences.defaultView.filterID
                 hasCompletedOnboarding = true
                 isOnboardingPresented = false
@@ -121,37 +95,15 @@ struct ContentView: View {
         }
     }
 
-    private var scanProgressCard: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            HStack(alignment: .center, spacing: 16) {
-                ProgressView()
-                    .controlSize(.large)
-                VStack(alignment: .leading, spacing: 5) {
-                    Text("Scanning…")
-                        .font(.title3.weight(.semibold))
-                    Text(viewModel.scanPhase)
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            ProgressView()
-                .progressViewStyle(.linear)
-                .tint(.accentColor)
-            HStack {
-                Spacer()
-                Button("Cancel Scan") { viewModel.cancelScan() }
-                    .disabled(viewModel.scanPhase == String(localized: "Stopping scan…", bundle: AppL10n.bundle, locale: AppL10n.locale))
-            }
+    private var section: AppSection { AppSection(filterID: viewModel.selectedFilterID) }
+
+    @ViewBuilder
+    private var page: some View {
+        switch section {
+        case .updates: UpdatesView(viewModel: viewModel)
+        case .library: ApplicationListView(viewModel: viewModel)
+        case .history: InstallationHistoryView(viewModel: viewModel)
         }
-        .padding(24)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18))
-        .overlay {
-            RoundedRectangle(cornerRadius: 18)
-                .strokeBorder(Color.primary.opacity(0.12))
-        }
-        .shadow(color: .black.opacity(0.3), radius: 24, y: 12)
-        .accessibilityElement(children: .contain)
     }
 
     private func applyStartupVisibilityIfNeeded() {

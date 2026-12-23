@@ -136,26 +136,44 @@ enum InventoryColumn: String, CaseIterable, Identifiable, Sendable {
     case mechanismStatus
     case openSource
     case updateStatus
+    case latestVersion
+    case checkSource
 
     static let defaultsKey = "inventory.visible-columns"
     static let widthDefaultsKey = "inventory.column-widths"
     static let required: Set<InventoryColumn> = [.name, .installedVersion, .updateStatus]
     static let defaults: Set<InventoryColumn> = [
+        .name, .installedVersion, .latestVersion, .checkSource, .updateStatus
+    ]
+    /// Order in the table; the case order is history.
+    static let displayOrder: [InventoryColumn] = [
+        .name, .installedVersion, .latestVersion, .checkSource, .updateStatus,
+        .company, .type, .parent, .updateMechanism, .mechanismStatus, .openSource
+    ]
+    private static let defaultsBeforeRedesign: Set<InventoryColumn> = [
         .name, .company, .installedVersion, .updateMechanism, .mechanismStatus, .updateStatus
     ]
+
+    /// Saved columns, unless they are only the former defaults, which nobody chose.
+    static func restored(from saved: [String]) -> Set<InventoryColumn> {
+        let columns = Set(saved.compactMap(InventoryColumn.init(rawValue:)))
+        return columns.isEmpty || columns == defaultsBeforeRedesign ? defaults : columns.union(required)
+    }
 
     var id: String { rawValue }
     var title: String {
         switch self {
         case .name: String(localized: "Name", bundle: AppL10n.bundle, locale: AppL10n.locale)
         case .company: String(localized: "Company", bundle: AppL10n.bundle, locale: AppL10n.locale)
-        case .installedVersion: String(localized: "Installed Version", bundle: AppL10n.bundle, locale: AppL10n.locale)
+        case .installedVersion: AppL10n.text("Installed")
+        case .latestVersion: AppL10n.text("Latest version")
+        case .checkSource: AppL10n.text("Checked source")
         case .type: String(localized: "Type", bundle: AppL10n.bundle, locale: AppL10n.locale)
         case .parent: String(localized: "Managed By", bundle: AppL10n.bundle, locale: AppL10n.locale)
         case .updateMechanism: String(localized: "Update Mechanism", bundle: AppL10n.bundle, locale: AppL10n.locale)
         case .mechanismStatus: String(localized: "Mechanism Status", bundle: AppL10n.bundle, locale: AppL10n.locale)
         case .openSource: String(localized: "Open Source", bundle: AppL10n.bundle, locale: AppL10n.locale)
-        case .updateStatus: String(localized: "Update Status", bundle: AppL10n.bundle, locale: AppL10n.locale)
+        case .updateStatus: AppL10n.text("Status")
         }
     }
     var isRequired: Bool { Self.required.contains(self) }
@@ -164,7 +182,8 @@ enum InventoryColumn: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .name: 280
         case .company: 155
-        case .installedVersion: 120
+        case .installedVersion, .latestVersion: 140
+        case .checkSource: 180
         case .type: 120
         case .parent: 135
         case .updateMechanism: 145
@@ -178,8 +197,38 @@ enum InventoryColumn: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .name: 240
         case .company: 105
-        case .installedVersion, .type, .openSource: 90
-        case .parent, .updateMechanism, .mechanismStatus, .updateStatus: 110
+        case .installedVersion, .latestVersion, .type, .openSource: 90
+        case .parent, .checkSource, .updateMechanism, .mechanismStatus, .updateStatus: 110
+        }
+    }
+}
+
+/// The library's chips. Every item belongs to exactly one, so the counts add up to the total.
+enum LibraryCategory: String, CaseIterable, Identifiable, Sendable {
+    case applications, games, commandLine, packages, extensions, other
+
+    var id: String { "library.\(rawValue)" }
+
+    var title: String {
+        switch self {
+        case .applications: AppL10n.text("Applications")
+        case .games: AppL10n.text("Games")
+        case .commandLine: AppL10n.text("Command line")
+        case .packages: AppL10n.text("Packages")
+        case .extensions: AppL10n.text("Extensions and mods")
+        case .other: AppL10n.text("Other")
+        }
+    }
+
+    init(_ application: InstalledApplication) {
+        switch application.kind {
+        case .extension, .module, .modLoader, .mod, .shaderPack, .resourcePack: self = .extensions
+        case .package: self = .packages
+        case .commandLineTool: self = .commandLine
+        case .game, .gameClient: self = .games
+        case .application: self = application.isGameRelated ? .games : .applications
+        case .managedComponent, .runtime, .helper, .containerContext, .composeProject, .container,
+             .containerImage, .containerVolume, .wineBottle, .virtualMachine: self = .other
         }
     }
 }
@@ -1124,6 +1173,7 @@ struct InventoryFilter: Identifiable, Hashable, Sendable {
         case mechanism(UpdateMechanismKind)
         case updateStat(UpdateStatKind)
         case brand(String)
+        case category(LibraryCategory)
     }
 
     let id: String

@@ -28,210 +28,141 @@ struct SettingsView: View {
     private var openInMenuBarOnly = LaunchAtLoginService.defaultOpenInMenuBarOnly
     @State private var launchAtLoginError: String?
 
-    var body: some View {
-        TabView {
-            generalPane
-                .tabItem {
-                    Label("General", systemImage: "gearshape")
-                }
+    @AppStorage(UpdateEvidenceSettings.separateMajorUpgradesKey) private var separateMajorUpgrades = true
+    @AppStorage(UpdateEvidenceSettings.showHomebrewOnlyKey) private var showHomebrewOnly = false
+    @State private var tab = Tab.general
+    @State private var sourcesPage = SourcesPage.folders
 
-            appearancePane
-                .tabItem {
-                    Label("Appearance", systemImage: "paintpalette")
-                }
-
-            DiscoverySettingsView(viewModel: viewModel)
-                .tabItem { Label("Discovery", systemImage: "magnifyingglass") }
-
-            CatalogSettingsView(viewModel: viewModel)
-                .tabItem {
-                    Label("Catalog", systemImage: "books.vertical")
-                }
-
-            if !AppIdentity.isDevelopment {
-                CLIAITabView()
-                    .tabItem {
-                        Label("CLI & AI", systemImage: "terminal")
-                    }
+    private enum Tab: CaseIterable, Identifiable {
+        case general, sources, commandLine, about
+        var id: Self { self }
+        var title: String {
+            switch self {
+            case .general: AppL10n.text("General")
+            case .sources: AppL10n.text("Sources")
+            case .commandLine: AppL10n.text("Command line")
+            case .about: AppL10n.text("About")
             }
+        }
+    }
 
-            aboutPane
-                .tabItem {
-                    Label("About", systemImage: "info.circle")
+    private enum SourcesPage { case folders, catalog }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 4) {
+                Text(AppL10n.text("Settings")).font(.system(size: 22, weight: .bold)).accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 12)
+                ForEach(Tab.allCases) { item in
+                    Button { tab = item } label: {
+                        Text(item.title)
+                            .font(.system(size: 14, weight: tab == item ? .semibold : .medium))
+                            .foregroundStyle(tab == item ? Theme.text : Theme.muted)
+                            .padding(.horizontal, 16)
+                            .frame(height: 36)
+                            .background(tab == item ? Theme.selection : .clear, in: RoundedRectangle(cornerRadius: Theme.controlRadius))
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(tab == item ? .isSelected : [])
                 }
+            }
+            .padding(.horizontal, 28)
+            .padding(.top, 20)
+            .padding(.bottom, 14)
+            switch tab {
+            case .general: generalPane
+            case .sources: sourcesPane
+            case .commandLine: commandLinePane
+            case .about: aboutPane
+            }
         }
-        .padding(10)
-        .frame(width: 630, height: 550)
+        .frame(width: 720, height: 660)
+        .foregroundStyle(Theme.text)
+        .background(Theme.background)
         .environment(\.locale, LanguageSettings.effectiveLocale(for: languageCode))
-        .onChange(of: appearanceRawValue) { _, newValue in
-            AppearanceSettings.apply(newValue)
-        }
-        .onChange(of: isMenuBarEnabled) { _, _ in
-            UpdateAtlasMenuBarController.shared.refresh()
-        }
-        .onChange(of: showMenuBarCount) { _, _ in
-            UpdateAtlasMenuBarController.shared.refresh()
-        }
-        .onChange(of: showMenuBarAppIcons) { _, _ in
-            UpdateAtlasMenuBarController.shared.refresh()
-        }
-        .onChange(of: hideSystemPythonPackages) { _, _ in
-            UpdateAtlasMenuBarController.shared.refresh()
-        }
+        .onChange(of: appearanceRawValue) { _, newValue in AppearanceSettings.apply(newValue) }
+        .onChange(of: isMenuBarEnabled) { _, _ in UpdateAtlasMenuBarController.shared.refresh() }
+        .onChange(of: showMenuBarCount) { _, _ in UpdateAtlasMenuBarController.shared.refresh() }
+        .onChange(of: showMenuBarAppIcons) { _, _ in UpdateAtlasMenuBarController.shared.refresh() }
+        .onChange(of: hideSystemPythonPackages) { _, _ in viewModel.updateDecisionsChanged() }
+        .onChange(of: separateMajorUpgrades) { _, _ in viewModel.updateDecisionsChanged() }
     }
 
     private var generalPane: some View {
-        Form {
-            Section("Language & Onboarding") {
-                Picker("Language", selection: $languageCode) {
-                    ForEach(LanguageSettings.primaryLanguages) { option in
-                        Text(option.displayTitle).tag(option.id)
-                    }
-                }
-                .onChange(of: languageCode) { _, newValue in
-                    LanguageSettings.setLanguageCode(newValue)
-                    UpdateAtlasMenuBarController.shared.refresh()
-                }
-
-                Text("Restart Update Atlas to apply the selected language throughout the app, including macOS menus and dialogs.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-
-                HStack {
-                    Text("Re-open the welcome setup flow to review language, defaults, and CLI/AI tools.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    Button("Reset Onboarding…") {
-                        OnboardingSettings.reset()
-                    }
-                }
-            }
-
-            Section("Startup & Menu Bar") {
-                Toggle("Launch Update Atlas at login", isOn: Binding(
-                    get: { launchAtLoginEnabled },
-                    set: { newValue in
-                        do {
-                            try LaunchAtLoginService.setEnabled(newValue)
-                            launchAtLoginEnabled = LaunchAtLoginService.isEnabled()
-                            launchAtLoginError = LaunchAtLoginService.shared.statusMessage
-                        } catch {
-                            launchAtLoginEnabled = LaunchAtLoginService.isEnabled()
-                            launchAtLoginError = error.localizedDescription
+        ScrollView {
+            VStack(alignment: .leading, spacing: 22) {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .top, spacing: 14) {
+                        labeledPicker(AppL10n.text("Language")) {
+                            Picker(AppL10n.text("Language"), selection: $languageCode) {
+                                ForEach(LanguageSettings.primaryLanguages) { Text($0.displayTitle).tag($0.id) }
+                            }
+                            .onChange(of: languageCode) { _, newValue in
+                                LanguageSettings.setLanguageCode(newValue)
+                                UpdateAtlasMenuBarController.shared.refresh()
+                            }
+                        }
+                        labeledPicker(AppL10n.text("Appearance")) {
+                            Picker(AppL10n.text("Appearance"), selection: $appearanceRawValue) {
+                                ForEach(AppAppearance.allCases) { Text($0.title).tag($0.rawValue) }
+                            }
+                        }
+                        labeledPicker(AppL10n.text("Automatic check")) {
+                            AutomaticCheckPicker(service: viewModel.backgroundChecks)
                         }
                     }
-                ))
-                Toggle("Start in the menu bar at login", isOn: $openInMenuBarOnly)
-                    .disabled(!launchAtLoginEnabled)
-                if let launchAtLoginError {
-                    Text(launchAtLoginError).font(.caption).foregroundStyle(.orange)
+                    AutomaticCheckNote(service: viewModel.backgroundChecks)
                 }
-
-                Toggle("Show Update Atlas in the menu bar", isOn: $isMenuBarEnabled)
-                Toggle("Show update count badge", isOn: $showMenuBarCount)
-                    .disabled(!isMenuBarEnabled)
-                Toggle("Show app icons beside updates in the menu", isOn: $showMenuBarAppIcons)
-                    .disabled(!isMenuBarEnabled)
-
-                Text("Closing the main window keeps Update Atlas in the menu bar. When 'Start in the menu bar at login' is enabled, Update Atlas starts in the menu bar without opening the main window.")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-
-            Section("Software List") {
-                Picker("Default view", selection: $defaultView) {
-                    ForEach(DefaultInventoryView.allCases) { view in
-                        Text(view.title).tag(view)
+                SettingsGroup(title: AppL10n.text("What counts as an update?")) {
+                    SettingsToggle(title: AppL10n.text("Show new major versions separately"),
+                                   detail: AppL10n.text("Such as 25 to 26. They are not counted and send no notification."),
+                                   isFirst: true, isOn: $separateMajorUpgrades)
+                    SettingsToggle(title: AppL10n.text("Show beta versions too"),
+                                   detail: AppL10n.text("When off, only stable versions are compared. Applies to the next scan."),
+                                   isOn: $allowPrereleaseForStable)
+                    SettingsToggle(title: AppL10n.text("Show versions seen only on Homebrew"),
+                                   detail: AppL10n.text("Can mislead when the publisher’s own updater has not confirmed them. Applies to the next scan."),
+                                   isOn: $showHomebrewOnly)
+                    SettingsToggle(title: AppL10n.text("Leave out system Python packages"),
+                                   detail: AppL10n.text("They stay in the library and are not counted."),
+                                   isOn: $hideSystemPythonPackages)
+                }
+                SettingsGroup(title: AppL10n.text("Background")) {
+                    SettingsToggle(title: AppL10n.text("Open when the Mac starts"), detail: launchAtLoginError,
+                                   isFirst: true, isOn: launchAtLogin)
+                    if launchAtLoginEnabled {
+                        SettingsToggle(title: AppL10n.text("Start in the menu bar at login"),
+                                       detail: AppL10n.text("Starts without opening the window."), isOn: $openInMenuBarOnly)
+                    }
+                    SettingsToggle(title: AppL10n.text("Show Update Atlas in the menu bar"),
+                                   detail: AppL10n.text("Closing the window keeps it running there."), isOn: $isMenuBarEnabled)
+                    if isMenuBarEnabled {
+                        SettingsToggle(title: AppL10n.text("Show the count in the menu bar"),
+                                       detail: AppL10n.text("Only confirmed updates are counted."), isOn: $showMenuBarCount)
+                        SettingsToggle(title: AppL10n.text("Show app icons beside updates in the menu"), isOn: $showMenuBarAppIcons)
                     }
                 }
-
-                Picker("More Filters", selection: $viewModel.groupingMode) {
-                    ForEach(GroupingMode.allCases) { mode in
-                        Text(mode.title).tag(mode).help(mode.explanation)
+                NotificationSettingsGroup()
+                SettingsGroup(title: AppL10n.text("Software List")) {
+                    SettingsRow(title: AppL10n.text("Default view"), isFirst: true) {
+                        Picker(AppL10n.text("Default view"), selection: $defaultView) {
+                            ForEach(DefaultInventoryView.allCases) { Text($0.title).tag($0) }
+                        }
+                        .labelsHidden().fixedSize()
                     }
-                }
-
-                Text(viewModel.groupingMode.explanation)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-
-                Toggle("Hide system Python packages from main Update Available list", isOn: $hideSystemPythonPackages)
-
-                Text("System Python pip packages stay categorized under Packages and Python Managers, without cluttering the primary Update Available list or menu bar badge.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-
-                Toggle("Exclude apps managed by macOS", isOn: Binding(
-                    get: { !includeSystemApplications },
-                    set: { includeSystemApplications = !$0 }
-                ))
-                    .disabled(viewModel.isScanning)
-                    .onChange(of: includeSystemApplications) { _, _ in
-                        Task { await viewModel.scan() }
+                    SettingsRow(title: AppL10n.text("More Filters"), detail: viewModel.groupingMode.explanation) {
+                        Picker(AppL10n.text("More Filters"), selection: $viewModel.groupingMode) {
+                            ForEach(GroupingMode.allCases) { Text($0.title).tag($0) }
+                        }
+                        .labelsHidden().fixedSize()
                     }
-
-                Text("On by default. Keeps macOS-managed system apps out of the inventory. Turn it off to include them; changing this setting rescans immediately.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
-            Section("Scanning") {
-                LabeledContent("Update checks") {
-                    Text("Checks use each app’s own source: App Store, vendor feeds, GitHub, or a package manager. Supported apps can be updated with Sparkle, Homebrew or Microsoft AutoUpdate after your confirmation.")
-                        .foregroundStyle(.secondary)
-                }
-
-                HStack {
-                    Text("You can also refresh the inventory manually.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    Button("Scan Now") {
-                        Task { await viewModel.scan() }
-                    }
-                    .disabled(viewModel.isScanning)
-                }
-            }
-
-            BackgroundCheckSettingsSections(service: viewModel.backgroundChecks)
-
-            Section("Release Channels") {
-                Toggle(
-                    "Allow pre-release updates for Stable installations",
-                    isOn: $allowPrereleaseForStable
-                )
-
-                Text("Off by default. Stable software is compared only with Stable releases; Beta, Alpha, RC, Canary, and Nightly builds are never offered unless you explicitly enable this option.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .formStyle(.grouped)
-        .onAppear {
-            LaunchAtLoginService.shared.refreshStatus()
-            launchAtLoginEnabled = LaunchAtLoginService.isEnabled()
-            launchAtLoginError = LaunchAtLoginService.shared.statusMessage
-        }
-    }
-
-    private var appearancePane: some View {
-        Form {
-            Section("Theme") {
-                Picker("Appearance", selection: $appearanceRawValue) {
-                    ForEach(AppAppearance.allCases) { appearance in
-                        Text(appearance.title).tag(appearance.rawValue)
-                    }
-                }
-                .pickerStyle(.segmented)
-
-                Text("System follows the current macOS appearance. Light and Dark keep Update Atlas in the selected theme independently.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
-            Section("Accent Color") {
-                LabeledContent("Accent color") {
-                    VStack(alignment: .trailing, spacing: 6) {
+                    SettingsToggle(title: AppL10n.text("Exclude apps managed by macOS"),
+                                   detail: AppL10n.text("Changing this scans again."),
+                                   isOn: Binding(get: { !includeSystemApplications }, set: { includeSystemApplications = !$0 }))
+                        .disabled(viewModel.isScanning)
+                        .onChange(of: includeSystemApplications) { _, _ in Task { await viewModel.scan() } }
+                    SettingsRow(title: AppL10n.text("Accent color"), detail: selectedAccentColor.title) {
                         HStack(spacing: 7) {
                             ForEach(AppAccentColor.allCases) { accent in
                                 AccentSwatch(accent: accent, isSelected: accent == selectedAccentColor) {
@@ -239,18 +170,69 @@ struct SettingsView: View {
                                 }
                             }
                         }
-                        Text(selectedAccentColor.title)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                    }
+                    SettingsRow(title: AppL10n.text("Welcome screen"), detail: AppL10n.text("Shows the first page again.")) {
+                        Button(AppL10n.text("Show")) { OnboardingSettings.reset() }.atlasButton()
                     }
                 }
-
-                Text("System uses the accent color selected in macOS. Other choices apply only to Update Atlas.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
             }
+            .padding(.horizontal, 28)
+            .padding(.bottom, 28)
         }
-        .formStyle(.grouped)
+        .onAppear {
+            LaunchAtLoginService.shared.refreshStatus()
+            launchAtLoginEnabled = LaunchAtLoginService.isEnabled()
+            launchAtLoginError = LaunchAtLoginService.shared.statusMessage
+        }
+    }
+
+    private func labeledPicker(_ title: String, @ViewBuilder picker: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title).font(.system(size: 13)).foregroundStyle(Theme.muted).accessibilityHidden(true)
+            picker().labelsHidden().controlSize(.large).fixedSize().frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private var launchAtLogin: Binding<Bool> {
+        Binding(
+            get: { launchAtLoginEnabled },
+            set: { newValue in
+                do {
+                    try LaunchAtLoginService.setEnabled(newValue)
+                    launchAtLoginError = LaunchAtLoginService.shared.statusMessage
+                } catch {
+                    launchAtLoginError = error.localizedDescription
+                }
+                launchAtLoginEnabled = LaunchAtLoginService.isEnabled()
+            }
+        )
+    }
+
+    private var sourcesPane: some View {
+        VStack(spacing: 0) {
+            Picker(AppL10n.text("Sources"), selection: $sourcesPage) {
+                Text("Discovery").tag(SourcesPage.folders)
+                Text("Catalog").tag(SourcesPage.catalog)
+            }
+            .pickerStyle(.segmented).labelsHidden().fixedSize()
+            Group {
+                if sourcesPage == .folders { DiscoverySettingsView(viewModel: viewModel) }
+                else { CatalogSettingsView(viewModel: viewModel) }
+            }
+            .scrollContentBackground(.hidden)
+        }
+    }
+
+    @ViewBuilder
+    private var commandLinePane: some View {
+        if AppIdentity.isDevelopment {
+            Text("Update Atlas Dev keeps its settings and scan history separate. Its bundled CLI stays inside the app; the installed update-atlas command belongs to the production app.")
+                .foregroundStyle(Theme.muted)
+                .padding(28)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        } else {
+            CLIAITabView().scrollContentBackground(.hidden)
+        }
     }
 
     private var aboutPane: some View {
@@ -297,7 +279,8 @@ struct SettingsView: View {
                 Text("Made in Istanbul by Alperen Alan")
                     .font(.callout).foregroundStyle(.secondary)
             }
-            .padding(24)
+            .padding(.horizontal, 28)
+            .padding(.vertical, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
@@ -310,7 +293,7 @@ struct SettingsView: View {
     }
 
     private var selectedAccentColor: AppAccentColor {
-        AppAccentColor(rawValue: accentColorRawValue) ?? .system
+        AppAccentColor(rawValue: accentColorRawValue) ?? .atlas
     }
 }
 

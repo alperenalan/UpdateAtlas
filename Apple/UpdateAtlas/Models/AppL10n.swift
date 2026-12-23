@@ -21,6 +21,21 @@ enum AppL10n {
         bundle(for: UserDefaults.standard.string(forKey: languageKey))
     }
 
+    /// Shorthand for text built outside SwiftUI's locale environment.
+    static func text(_ key: String.LocalizationValue) -> String {
+        String(localized: key, bundle: bundle, locale: locale)
+    }
+
+    /// "today at 19:17" in the selected language.
+    static func relativeDate(_ date: Date, time: Bool = true) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = locale
+        formatter.dateStyle = .medium
+        formatter.timeStyle = time ? .short : .none
+        formatter.doesRelativeDateFormatting = true
+        return formatter.string(from: date)
+    }
+
     /// Count-dependent text from a catalog key with plural variations; formatting the
     /// bundle's string applies each language's plural rule. English has no catalog entry,
     /// so a count of one uses the `singular` key where the English wording needs it.

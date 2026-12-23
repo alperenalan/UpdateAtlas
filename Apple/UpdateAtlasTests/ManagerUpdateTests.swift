@@ -66,11 +66,13 @@ final class ManagerUpdateTests: XCTestCase {
     }
 
     func testUnsafeOperandsCannotBecomeCommands() {
-        for token in ["", "--all", "../fixture", "/tmp/install.rb", "https://example.com/foo", "a;echo", "a b", "a\nb", "a/../b"] {
+        for token in ["", "--all", "../fixture", "/tmp/install.rb", "https://example.com/foo", "a;echo", "a b", "a\nb", "a/../b", "@latest"] {
             XCTAssertFalse(ManagerUpdatePolicy.validToken(token), token)
             XCTAssertNil(ManagerUpdatePolicy.installCommand(for: item(token: token), action: .homebrewConfirmation))
         }
-        XCTAssertTrue(ManagerUpdatePolicy.validToken("owner/tap/fixture"))
+        for token in ["owner/tap/fixture", "claude-code@latest", "python@3.14"] {
+            XCTAssertTrue(ManagerUpdatePolicy.validToken(token), token)
+        }
     }
     func testCommandsTargetOneItemWithoutForcedQuitOrGlobalUpgrade() throws {
         let brew = try XCTUnwrap(ManagerUpdatePolicy.installCommand(for: item(), action: .homebrewConfirmation))

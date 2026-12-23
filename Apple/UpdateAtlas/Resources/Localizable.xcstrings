@@ -1,6 +1,945 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%lld candidates rejected" : {"localizations": {"tr": {"stringUnit": {"state": "translated", "value": "%lld aday elendi"}, "variations": {"plural": {"one": {"stringUnit": {"state": "translated", "value": "%lld aday elendi"}}, "other": {"stringUnit": {"state": "translated", "value": "%lld aday elendi"}}}}}, "ru": {"stringUnit": {"state": "translated", "value": "Отклонено %lld кандидата"}, "variations": {"plural": {"one": {"stringUnit": {"state": "translated", "value": "Отклонён %lld кандидат"}}, "few": {"stringUnit": {"state": "translated", "value": "Отклонено %lld кандидата"}}, "many": {"stringUnit": {"state": "translated", "value": "Отклонено %lld кандидатов"}}, "other": {"stringUnit": {"state": "translated", "value": "Отклонено %lld кандидата"}}}}}, "de": {"stringUnit": {"state": "translated", "value": "%lld Kandidaten verworfen"}, "variations": {"plural": {"one": {"stringUnit": {"state": "translated", "value": "%lld Kandidat verworfen"}}, "other": {"stringUnit": {"state": "translated", "value": "%lld Kandidaten verworfen"}}}}}, "fr": {"stringUnit": {"state": "translated", "value": "%lld candidates écartées"}, "variations": {"plural": {"one": {"stringUnit": {"state": "translated", "value": "%lld candidate écartée"}}, "other": {"stringUnit": {"state": "translated", "value": "%lld candidates écartées"}}}}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "已排除 %lld 个候选版本"}, "variations": {"plural": {"other": {"stringUnit": {"state": "translated", "value": "已排除 %lld 个候选版本"}}}}}, "ja": {"stringUnit": {"state": "translated", "value": "%lld 件の候補を除外"}, "variations": {"plural": {"other": {"stringUnit": {"state": "translated", "value": "%lld 件の候補を除外"}}}}}}},
+    "%lld items checked" : {"localizations": {"tr": {"stringUnit": {"state": "translated", "value": "%lld yazılım denetlendi"}, "variations": {"plural": {"one": {"stringUnit": {"state": "translated", "value": "%lld yazılım denetlendi"}}, "other": {"stringUnit": {"state": "translated", "value": "%lld yazılım denetlendi"}}}}}, "ru": {"stringUnit": {"state": "translated", "value": "Проверено %lld программы"}, "variations": {"plural": {"one": {"stringUnit": {"state": "translated", "value": "Проверена %lld программа"}}, "few": {"stringUnit": {"state": "translated", "value": "Проверено %lld программы"}}, "many": {"stringUnit": {"state": "translated", "value": "Проверено %lld программ"}}, "other": {"stringUnit": {"state": "translated", "value": "Проверено %lld программы"}}}}}, "de": {"stringUnit": {"state": "translated", "value": "%lld Programme geprüft"}, "variations": {"plural": {"one": {"stringUnit": {"state": "translated", "value": "%lld Programm geprüft"}}, "other": {"stringUnit": {"state": "translated", "value": "%lld Programme geprüft"}}}}}, "fr": {"stringUnit": {"state": "translated", "value": "%lld logiciels vérifiés"}, "variations": {"plural": {"one": {"stringUnit": {"state": "translated", "value": "%lld logiciel vérifié"}}, "other": {"stringUnit": {"state": "translated", "value": "%lld logiciels vérifiés"}}}}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "已检查 %lld 项"}, "variations": {"plural": {"other": {"stringUnit": {"state": "translated", "value": "已检查 %lld 项"}}}}}, "ja": {"stringUnit": {"state": "translated", "value": "%lld 件を確認"}, "variations": {"plural": {"other": {"stringUnit": {"state": "translated", "value": "%lld 件を確認"}}}}}}},
+    "%lld updates ready" : {"localizations": {"tr": {"stringUnit": {"state": "translated", "value": "%lld güncelleme hazır"}, "variations": {"plural": {"one": {"stringUnit": {"state": "translated", "value": "%lld güncelleme hazır"}}, "other": {"stringUnit": {"state": "translated", "value": "%lld güncelleme hazır"}}}}}, "ru": {"stringUnit": {"state": "translated", "value": "Готово %lld обновления"}, "variations": {"plural": {"one": {"stringUnit": {"state": "translated", "value": "Готово %lld обновление"}}, "few": {"stringUnit": {"state": "translated", "value": "Готово %lld обновления"}}, "many": {"stringUnit": {"state": "translated", "value": "Готово %lld обновлений"}}, "other": {"stringUnit": {"state": "translated", "value": "Готово %lld обновления"}}}}}, "de": {"stringUnit": {"state": "translated", "value": "%lld Updates bereit"}, "variations": {"plural": {"one": {"stringUnit": {"state": "translated", "value": "%lld Update bereit"}}, "other": {"stringUnit": {"state": "translated", "value": "%lld Updates bereit"}}}}}, "fr": {"stringUnit": {"state": "translated", "value": "%lld mises à jour prêtes"}, "variations": {"plural": {"one": {"stringUnit": {"state": "translated", "value": "%lld mise à jour prête"}}, "other": {"stringUnit": {"state": "translated", "value": "%lld mises à jour prêtes"}}}}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "%lld 项更新可用"}, "variations": {"plural": {"other": {"stringUnit": {"state": "translated", "value": "%lld 项更新可用"}}}}}, "ja": {"stringUnit": {"state": "translated", "value": "%lld 件のアップデート"}, "variations": {"plural": {"other": {"stringUnit": {"state": "translated", "value": "%lld 件のアップデート"}}}}}}},
+    "%@ installed" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "%@ kuruldu" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Установлена версия %@" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "%@ installiert" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "%@ installée" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已安装 %@" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "%@ をインストール" } }
+    } },
+    "%@ installs this update." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bu güncellemeyi %@ kurar." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Это обновление устанавливает %@." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "%@ installiert dieses Update." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "%@ installe cette mise à jour." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "此更新由 %@ 安装。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "このアップデートは %@ がインストールします。" } }
+    } },
+    "%@ is newer" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "%@ daha yeni" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Версия %@ новее" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "%@ ist neuer" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "%@ est plus récente" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%@ 更新" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "%@ の方が新しい" } }
+    } },
+    "%@ is not an update for you" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "%@ sana ait bir güncelleme değil" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "%@ — не обновление для вас" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "%@ ist kein Update für dich" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "%@ n’est pas une mise à jour pour vous" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%@ 不是适合你的更新" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "%@ は対象のアップデートではありません" } }
+    } },
+    "%@ to %@" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "%@ sürümünden %@ sürümüne" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "с %@ на %@" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "%@ auf %@" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "%@ vers %@" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "从 %@ 到 %@" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "%@ から %@" } }
+    } },
+    "%@ updates itself. Update Atlas opens the app and the app installs the update." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "%@ kendini günceller. Update Atlas uygulamayı açar, kurulumu uygulama yapar." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "%@ обновляется самостоятельно. Update Atlas открывает приложение, а оно устанавливает обновление." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "%@ aktualisiert sich selbst. Update Atlas öffnet die App, und die App installiert das Update." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "%@ se met à jour elle-même. Update Atlas ouvre l’app, qui installe la mise à jour." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%@ 会自行更新。Update Atlas 打开应用，由应用安装更新。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "%@ は自動で更新されます。Update Atlas がアプリを開き、アプリがアップデートをインストールします。" } }
+    } },
+    "A higher number was found, but it is not an update for you." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Daha yüksek bir numara bulundu ama sana ait bir güncelleme değil." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Найден больший номер, но это не обновление для вас." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Eine höhere Nummer wurde gefunden, sie ist aber kein Update für dich." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Un numéro supérieur existe, mais ce n’est pas une mise à jour pour vous." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "找到了更高的版本号，但不是适合你的更新。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "より大きい番号が見つかりましたが、対象のアップデートではありません。" } }
+    } },
+    "A newer release appears here again." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Daha yeni bir sürüm çıkınca yeniden görünür." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Более новая версия появится снова." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Eine neuere Version erscheint wieder." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Une version plus récente réapparaîtra." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "有更新的版本时会再次显示。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "さらに新しい版が出ると再び表示されます。" } }
+    } },
+    "Actually running" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Gerçekten çalışan" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Фактически запущено" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Läuft tatsächlich" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Réellement exécutée" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "实际运行" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "実際に動作中" } }
+    } },
+    "All" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Tümü" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Все" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Alle" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Tout" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "全部" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "すべて" } }
+    } },
+    "All software that can be verified is on its latest version." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Doğrulanabilen yazılımların hepsi son sürümde." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Все программы, которые можно проверить, имеют последнюю версию." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Alle überprüfbaren Programme sind auf dem neuesten Stand." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Tous les logiciels vérifiables sont à leur dernière version." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "所有可验证的软件都是最新版本。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "確認できるソフトウェアはすべて最新版です。" } }
+    } },
+    "All the software on your Mac, in one list" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Mac’indeki her yazılım, tek listede" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Все программы вашего Mac в одном списке" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Alle Programme auf deinem Mac in einer Liste" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Tous les logiciels de votre Mac dans une seule liste" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Mac 上的所有软件，尽在一个列表" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "Mac のソフトウェアをひとつのリストに" } }
+    } },
+    "Apps, games, command-line tools and packages." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Uygulamalar, oyunlar, komut satırı araçları ve paketler." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Приложения, игры, инструменты командной строки и пакеты." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Apps, Spiele, Befehlszeilenprogramme und Pakete." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Apps, jeux, outils en ligne de commande et paquets." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "应用、游戏、命令行工具和软件包。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "アプリ、ゲーム、コマンドラインツール、パッケージ。" } }
+    } },
+    "Automatic check" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Otomatik denetim" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Автоматическая проверка" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Automatische Prüfung" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Vérification automatique" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "自动检查" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "自動チェック" } }
+    } },
+    "Background" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Arka plan" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Фоновый режим" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Hintergrund" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Arrière-plan" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "后台" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "バックグラウンド" } }
+    } },
+    "Being checked" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Kontrol ediliyor" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Проверяется" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Wird geprüft" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "En cours de vérification" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "正在检查" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "確認中" } }
+    } },
+    "Build %@" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Derleme %@" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Сборка %@" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Build %@" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Build %@" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "构建版本 %@" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "ビルド %@" } }
+    } },
+    "Can mislead when the publisher’s own updater has not confirmed them. Applies to the next scan." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Üreticinin güncelleyicisi doğrulamadıysa yanıltıcı olabilir. Bir sonraki taramada uygulanır." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Может вводить в заблуждение, если обновление не подтверждено самим издателем. Применится при следующем сканировании." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Kann irreführen, wenn der Updater des Herstellers sie nicht bestätigt hat. Gilt ab dem nächsten Scan." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Peut induire en erreur si l’outil de l’éditeur ne les a pas confirmées. S’applique à la prochaine analyse." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "如果开发者自己的更新程序尚未确认，可能产生误导。下次扫描时生效。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "提供元のアップデータが確認していない場合、誤解を招くことがあります。次回のスキャンから適用されます。" } }
+    } },
+    "Changing this scans again." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Değiştirince yeniden taranır." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "При изменении сканирование повторится." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Eine Änderung startet einen neuen Scan." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Toute modification relance l’analyse." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "更改后会重新扫描。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "変更すると再スキャンします。" } }
+    } },
+    "Check and update…" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Denetle ve güncelle…" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Проверить и обновить…" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Prüfen und aktualisieren…" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Vérifier et mettre à jour…" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "检查并更新…" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "確認してアップデート…" } }
+    } },
+    "Check every day on its own" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Her gün kendiliğinden denetle" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Проверять автоматически каждый день" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Täglich automatisch prüfen" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Vérifier automatiquement chaque jour" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "每天自动检查" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "毎日自動で確認する" } }
+    } },
+    "Checked source" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Denetlenen kaynak" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Проверенный источник" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Geprüfte Quelle" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Source vérifiée" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "检查来源" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "確認した提供元" } }
+    } },
+    "Checking" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Denetleniyor" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Проверка" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Prüfung läuft" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Vérification" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "正在检查" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "確認しています" } }
+    } },
+    "Closing the window keeps it running there." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Pencereyi kapatınca orada çalışmaya devam eder." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "После закрытия окна приложение продолжит работать там." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Nach dem Schließen des Fensters läuft es dort weiter." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Il y reste actif après la fermeture de la fenêtre." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "关闭窗口后仍在那里运行。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "ウインドウを閉じても、そこで動作し続けます。" } }
+    } },
+    "Command line" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Komut satırı" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Командная строка" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Befehlszeile" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ligne de commande" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "命令行" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "コマンドライン" } }
+    } },
+    "Comparison" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Karşılaştırma" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Сравнение" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Vergleich" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Comparaison" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "比较" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "比較" } }
+    } },
+    "Copied" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Kopyalandı" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Скопировано" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Kopiert" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Copié" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已复制" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "コピーしました" } }
+    } },
+    "Copy command" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Komutu kopyala" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Скопировать команду" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Befehl kopieren" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Copier la commande" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "复制命令" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "コマンドをコピー" } }
+    } },
+    "Could not be checked" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Denetlenemedi" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Не удалось проверить" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Nicht prüfbar" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Non vérifiable" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法检查" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "確認できません" } }
+    } },
+    "Details" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Ayrıntılar" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Подробности" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Details" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Détails" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "详细信息" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "詳細" } }
+    } },
+    "Everything is up to date" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Her şey güncel" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Всё обновлено" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Alles ist aktuell" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Tout est à jour" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "全部已是最新" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "すべて最新です" } }
+    } },
+    "Extensions and mods" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Eklentiler ve modlar" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Расширения и моды" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Erweiterungen und Mods" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Extensions et mods" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "扩展与模组" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "機能拡張と MOD" } }
+    } },
+    "Finds installed software" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Kurulu yazılımları bulur" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Находит установленные программы" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Findet installierte Programme" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Trouve les logiciels installés" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "查找已安装的软件" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "インストール済みのソフトウェアを見つけます" } }
+    } },
+    "Games" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Oyunlar" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Игры" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Spiele" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Jeux" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "游戏" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "ゲーム" } }
+    } },
+    "History" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Geçmiş" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "История" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Verlauf" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Historique" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "历史记录" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "履歴" } }
+    } },
+    "Installations and version changes seen on this Mac" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bu Mac’te görülen kurulumlar ve sürüm değişiklikleri" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Установки и смены версий, замеченные на этом Mac" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Auf diesem Mac beobachtete Installationen und Versionswechsel" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Installations et changements de version observés sur ce Mac" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "在此 Mac 上观察到的安装和版本变化" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "この Mac で確認したインストールとバージョンの変化" } }
+    } },
+    "Installed" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Kurulu" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Установлено" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Installiert" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Installée" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已安装" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "インストール済み" } }
+    } },
+    "Installs nothing unless you ask" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Sen istemeden bir şey kurmaz" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Ничего не устанавливает без вашей просьбы" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Installiert nichts ohne deinen Auftrag" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "N’installe rien sans votre demande" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "未经你要求不会安装任何内容" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "頼まれない限り何もインストールしません" } }
+    } },
+    "Latest version" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Son sürüm" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Последняя версия" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Neueste Version" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Dernière version" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "最新版本" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "最新バージョン" } }
+    } },
+    "Latest version: %@" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Son sürüm: %@" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Последняя версия: %@" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Neueste Version: %@" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Dernière version : %@" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "最新版本：%@" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "最新バージョン：%@" } }
+    } },
+    "Leave out system Python packages" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Sistem Python paketlerini sayma" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Не учитывать системные пакеты Python" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "System-Python-Pakete auslassen" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ignorer les paquets Python du système" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "不计入系统 Python 软件包" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "システムの Python パッケージを除外" } }
+    } },
+    "Managed by another app" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Başka bir uygulama yönetiyor" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Управляется другим приложением" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Von einer anderen App verwaltet" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Géré par une autre app" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "由其他应用管理" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "別のアプリが管理" } }
+    } },
+    "More" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Diğer" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Ещё" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Mehr" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Plus" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "更多" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "その他" } }
+    } },
+    "Moved from %@ to %@" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "%@ sürümünden %@ sürümüne geçti" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Обновлено с %@ до %@" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Von %@ auf %@ gewechselt" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Passé de %@ à %@" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "从 %@ 变为 %@" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "%@ から %@ に変更" } }
+    } },
+    "New major version. Check whether your license covers it." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Yeni ana sürüm. Lisansının kapsadığını kontrol et." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Новая основная версия. Проверьте, распространяется ли на неё ваша лицензия." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Neue Hauptversion. Prüfe, ob deine Lizenz sie abdeckt." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Nouvelle version majeure. Vérifiez que votre licence la couvre." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "新的主要版本。请确认你的许可证是否涵盖。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "新しいメジャーバージョンです。ライセンスの対象か確認してください。" } }
+    } },
+    "New major versions are not counted." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Ana sürüm geçişleri sayıya katılmaz." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Новые основные версии не учитываются." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Neue Hauptversionen werden nicht mitgezählt." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Les nouvelles versions majeures ne sont pas comptées." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "新的主要版本不计入数量。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "新しいメジャーバージョンは数に含みません。" } }
+    } },
+    "No newer version" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Daha yeni sürüm yok" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Более новой версии нет" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Keine neuere Version" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Aucune version plus récente" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "没有更新的版本" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "新しいバージョンはありません" } }
+    } },
+    "No source checked" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Denetlenen kaynak yok" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Источник не проверялся" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Keine Quelle geprüft" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Aucune source vérifiée" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "未检查任何来源" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "確認した提供元はありません" } }
+    } },
+    "Not compared" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Karşılaştırılmadı" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Не сравнивалось" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Nicht verglichen" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Non comparé" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "未比较" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "比較していません" } }
+    } },
+    "Not stated" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Belirtilmemiş" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Не указано" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Nicht angegeben" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Non précisé" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "未说明" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "記載なし" } }
+    } },
+    "Nothing is listed before its evidence is complete." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Kanıt tamamlanmadan listeye girmez." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Ничего не попадает в список, пока проверка не завершена." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Nichts erscheint in der Liste, bevor der Nachweis vollständig ist." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Rien n’est listé avant que la preuve soit complète." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "证据完整之前不会列出。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "根拠がそろうまでリストには載りません。" } }
+    } },
+    "Notifications" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bildirimler" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Уведомления" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Mitteilungen" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Notifications" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "通知" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "通知" } }
+    } },
+    "Off" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Kapalı" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Выкл." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Aus" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Désactivée" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "关闭" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "オフ" } }
+    } },
+    "Only confirmed updates are counted." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Yalnızca doğrulanan güncellemeler sayılır." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Учитываются только подтверждённые обновления." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Nur bestätigte Updates werden gezählt." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Seules les mises à jour confirmées sont comptées." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "仅统计已确认的更新。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "確認済みのアップデートだけを数えます。" } }
+    } },
+    "Only once for each version." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bir sürüm için yalnızca bir kez." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Только один раз для каждой версии." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Nur einmal pro Version." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Une seule fois par version." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "每个版本只通知一次。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "バージョンごとに一度だけ。" } }
+    } },
+    "Open App Store" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "App Store’u aç" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Открыть App Store" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "App Store öffnen" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ouvrir l’App Store" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "打开 App Store" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "App Store を開く" } }
+    } },
+    "Open when the Mac starts" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Mac açılınca başlat" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Запускать при входе в систему" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Beim Start des Macs öffnen" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ouvrir au démarrage du Mac" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Mac 启动时打开" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "Mac の起動時に開く" } }
+    } },
+    "Opens a GitHub form with this item’s name, versions and source filled in. You decide whether to post it." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bu öğenin adı, sürümleri ve kaynağı doldurulmuş bir GitHub formu açar. Göndermeye sen karar verirsin." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Открывает форму GitHub с заполненными названием, версиями и источником. Публиковать ли её, решаете вы." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Öffnet ein GitHub-Formular mit Name, Versionen und Quelle dieses Eintrags. Du entscheidest, ob du es absendest." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ouvre un formulaire GitHub prérempli avec le nom, les versions et la source de cet élément. Vous décidez de l’envoyer ou non." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "打开已填好此项目名称、版本和来源的 GitHub 表单。是否提交由你决定。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "この項目の名前、バージョン、提供元を入力済みの GitHub フォームを開きます。投稿するかどうかは自分で決められます。" } }
+    } },
+    "Other" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Diğer" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Другое" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Andere" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Autres" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "其他" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "その他" } }
+    } },
+    "Packages" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Paketler" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Пакеты" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Pakete" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Paquets" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "软件包" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "パッケージ" } }
+    } },
+    "Proves every update" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Güncellemeyi kanıtlar" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Подтверждает каждое обновление" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Belegt jedes Update" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Prouve chaque mise à jour" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "证实每个更新" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "アップデートを根拠で示します" } }
+    } },
+    "Read from %@" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "%@ kaydından okundu" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Прочитано из %@" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Aus %@ gelesen" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Lue depuis %@" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "读取自 %@" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "%@ から読み取り" } }
+    } },
+    "Read from the app" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Uygulamadan okundu" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Прочитано из приложения" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Aus der App gelesen" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Lue depuis l’app" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "从应用读取" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "アプリから読み取り" } }
+    } },
+    "Read from the installation" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Kurulumdan okundu" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Прочитано из установленных файлов" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Aus der Installation gelesen" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Lue depuis l’installation" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "从安装内容读取" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "インストール内容から読み取り" } }
+    } },
+    "Release notes" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Sürüm notları" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Описание версии" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Versionshinweise" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Notes de version" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "版本说明" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "リリースノート" } }
+    } },
+    "Report a false update" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Yanlış güncelleme bildir" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Сообщить о ложном обновлении" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Falsches Update melden" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Signaler une fausse mise à jour" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "报告错误的更新" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "誤ったアップデートを報告" } }
+    } },
+    "Right for this Mac?" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bu Mac’e uygun mu?" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Подходит для этого Mac?" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Passend für diesen Mac?" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Adaptée à ce Mac ?" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "适合此 Mac 吗？" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "この Mac に対応？" } }
+    } },
+    "Run the command in Terminal. Update Atlas does not run it for you." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Komutu Terminal’de çalıştır. Update Atlas senin yerine çalıştırmaz." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Выполните команду в Терминале. Update Atlas не запускает её за вас." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Führe den Befehl im Terminal aus. Update Atlas führt ihn nicht für dich aus." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Exécutez la commande dans Terminal. Update Atlas ne l’exécute pas pour vous." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "请在“终端”中运行该命令。Update Atlas 不会替你运行。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "ターミナルでコマンドを実行してください。Update Atlas は代わりに実行しません。" } }
+    } },
+    "Scan" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Tara" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Сканировать" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Scannen" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Analyser" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "扫描" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "スキャン" } }
+    } },
+    "Scan progress" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Tarama ilerlemesi" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Ход сканирования" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Scan-Fortschritt" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Progression de l’analyse" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "扫描进度" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "スキャンの進行状況" } }
+    } },
+    "Search" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Ara" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Поиск" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Suchen" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Rechercher" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "搜索" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "検索" } }
+    } },
+    "Sections" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bölümler" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Разделы" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Bereiche" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Sections" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "栏目" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "セクション" } }
+    } },
+    "Send notifications" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bildirim gönder" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Отправлять уведомления" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Mitteilungen senden" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Envoyer des notifications" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "发送通知" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "通知を送る" } }
+    } },
+    "Show" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Göster" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Показать" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Anzeigen" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Afficher" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "显示" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "表示" } }
+    } },
+    "Show again" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Yeniden göster" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Показывать снова" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Wieder anzeigen" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Afficher à nouveau" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "再次显示" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "再び表示" } }
+    } },
+    "Show beta versions too" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Beta sürümlerini de göster" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Показывать и бета-версии" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Auch Beta-Versionen anzeigen" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Afficher aussi les versions bêta" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "同时显示测试版" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "ベータ版も表示" } }
+    } },
+    "Show new major versions separately" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Ana sürüm geçişlerini ayrı göster" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Показывать новые основные версии отдельно" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Neue Hauptversionen getrennt anzeigen" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Afficher les nouvelles versions majeures à part" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "单独显示新的主要版本" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "新しいメジャーバージョンを別に表示" } }
+    } },
+    "Show the count in the menu bar" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Menü çubuğunda sayı göster" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Показывать число в строке меню" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Anzahl in der Menüleiste anzeigen" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Afficher le nombre dans la barre des menus" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "在菜单栏显示数量" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "メニューバーに件数を表示" } }
+    } },
+    "Show versions seen only on Homebrew" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Yalnızca Homebrew’da görünen sürümleri göster" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Показывать версии, найденные только в Homebrew" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Nur bei Homebrew gefundene Versionen anzeigen" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Afficher les versions vues seulement sur Homebrew" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "显示仅在 Homebrew 上出现的版本" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew にのみあるバージョンを表示" } }
+    } },
+    "Shows the evidence" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Kanıtı gösterir" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Показывает подтверждения" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Zeigt den Nachweis" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Affiche les preuves" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "显示证据" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "根拠を表示します" } }
+    } },
+    "Shows the first page again." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "İlk açılış sayfasını yeniden gösterir." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Снова показывает первую страницу." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Zeigt die erste Seite erneut." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Affiche de nouveau la première page." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "再次显示首页。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "最初のページをもう一度表示します。" } }
+    } },
+    "Skip %@" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "%@ sürümünü atla" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Пропустить %@" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "%@ überspringen" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ignorer %@" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "跳过 %@" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "%@ をスキップ" } }
+    } },
+    "Skip this version" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bu sürümü atla" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Пропустить эту версию" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Diese Version überspringen" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ignorer cette version" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "跳过此版本" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "このバージョンをスキップ" } }
+    } },
+    "Skipped" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Atlandı" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Пропущено" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Übersprungen" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ignorée" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已跳过" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "スキップ済み" } }
+    } },
+    "Skipped versions" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Atlanan sürümler" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Пропущенные версии" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Übersprungene Versionen" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Versions ignorées" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已跳过的版本" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "スキップしたバージョン" } }
+    } },
+    "Sources" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Kaynaklar" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Источники" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Quellen" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Sources" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "来源" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "提供元" } }
+    } },
+    "Starts without opening the window." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Pencere açılmadan başlar." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Запускается без открытия окна." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Startet, ohne das Fenster zu öffnen." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Démarre sans ouvrir la fenêtre." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "启动时不打开窗口。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "ウインドウを開かずに起動します。" } }
+    } },
+    "Stop" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Durdur" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Остановить" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Stoppen" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Arrêter" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "停止" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "停止" } }
+    } },
+    "Such as 25 to 26. They are not counted and send no notification." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "25’ten 26’ya gibi. Sayıya ve bildirime katılmaz." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Например, с 25 на 26. Они не учитываются и не вызывают уведомлений." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Etwa von 25 auf 26. Sie werden nicht gezählt und lösen keine Mitteilung aus." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Par exemple de 25 à 26. Elles ne sont pas comptées et n’envoient pas de notification." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "例如从 25 到 26。不计入数量，也不发送通知。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "25 から 26 など。件数にも通知にも含みません。" } }
+    } },
+    "The App Store installs this update." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bu güncellemeyi App Store kurar." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Это обновление устанавливает App Store." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Der App Store installiert dieses Update." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "L’App Store installe cette mise à jour." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "此更新由 App Store 安装。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "このアップデートは App Store がインストールします。" } }
+    } },
+    "The app downloaded this version and runs it" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Uygulama bu sürümü indirdi ve onu çalıştırıyor" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Приложение загрузило эту версию и работает на ней" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Die App hat diese Version geladen und führt sie aus" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "L’app a téléchargé cette version et l’exécute" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "应用已下载并正在运行此版本" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "アプリがこのバージョンをダウンロードして使用しています" } }
+    } },
+    "The number macOS shows" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "macOS’in gösterdiği numara" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Номер, который показывает macOS" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Die Nummer, die macOS anzeigt" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Le numéro affiché par macOS" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "macOS 显示的版本号" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "macOS が表示する番号" } }
+    } },
+    "The publisher offers this update on its website." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Üretici bu güncellemeyi kendi sitesinde sunuyor." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Издатель предлагает это обновление на своём сайте." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Der Hersteller bietet dieses Update auf seiner Website an." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "L’éditeur propose cette mise à jour sur son site web." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "开发者在其网站上提供此更新。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "提供元がウェブサイトでこのアップデートを公開しています。" } }
+    } },
+    "The source names no system requirement." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Kaynak bir sistem gereksinimi yazmıyor." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Источник не указывает системные требования." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Die Quelle nennt keine Systemanforderung." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "La source n’indique aucune configuration requise." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "来源未说明系统要求。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "提供元はシステム要件を記載していません。" } }
+    } },
+    "There is no account, and your list is not uploaded." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Hesap yok, listen hiçbir yere yüklenmez." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Учётная запись не нужна, ваш список никуда не загружается." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Es gibt kein Konto, und deine Liste wird nicht hochgeladen." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Aucun compte, et votre liste n’est pas envoyée." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无需账户，你的列表不会被上传。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "アカウントは不要で、リストはアップロードされません。" } }
+    } },
+    "They stay in the library and are not counted." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Kitaplıkta kalırlar, sayıya katılmazlar." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Они остаются в библиотеке, но не учитываются." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Sie bleiben in der Bibliothek und werden nicht gezählt." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ils restent dans la bibliothèque sans être comptés." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "它们保留在资料库中，但不计入数量。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "ライブラリには残りますが、件数には含みません。" } }
+    } },
+    "Today" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bugün" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Сегодня" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Heute" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Aujourd’hui" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "今天" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "今日" } }
+    } },
+    "Update Atlas shows the command and runs it only after you confirm." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Update Atlas komutu gösterir ve yalnızca sen onaylayınca çalıştırır." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Update Atlas показывает команду и запускает её только после вашего подтверждения." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Update Atlas zeigt den Befehl und führt ihn erst nach deiner Bestätigung aus." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Update Atlas affiche la commande et ne l’exécute qu’après votre confirmation." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Update Atlas 会显示命令，仅在你确认后运行。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "Update Atlas はコマンドを表示し、確認後にのみ実行します。" } }
+    } },
+    "Update confirmed" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Güncelleme doğrulandı" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Обновление подтверждено" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Update bestätigt" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Mise à jour confirmée" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "更新已确认" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "アップデートを確認済み" } }
+    } },
+    "Updates" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Güncellemeler" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Обновления" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Updates" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Mises à jour" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "更新" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "アップデート" } }
+    } },
+    "Update…" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Güncelle…" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Обновить…" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Aktualisieren…" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Mettre à jour…" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "更新…" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "アップデート…" } }
+    } },
+    "Verified so far" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Şimdiye kadar doğrulanan" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Уже подтверждено" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Bisher bestätigt" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Confirmées jusqu’ici" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "目前已确认" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "確認済み" } }
+    } },
+    "Waiting for your decision" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Kararını bekliyor" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Ждёт вашего решения" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Wartet auf deine Entscheidung" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "En attente de votre décision" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "等待你决定" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "判断待ち" } }
+    } },
+    "Welcome screen" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Karşılama ekranı" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Экран приветствия" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Begrüßungsbildschirm" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Écran de bienvenue" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "欢迎屏幕" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "ようこそ画面" } }
+    } },
+    "What counts as an update?" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Neyi güncelleme sayalım?" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Что считать обновлением?" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Was zählt als Update?" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Qu’est-ce qui compte comme mise à jour ?" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "什么算作更新？" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "何をアップデートとみなすか" } }
+    } },
+    "What it cannot confirm is not shown as an update." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Emin olamadığını güncelleme diye göstermez." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Неподтверждённое не показывается как обновление." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Was nicht bestätigt ist, wird nicht als Update gezeigt." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ce qui n’est pas confirmé n’est pas présenté comme une mise à jour." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法确认的内容不会显示为更新。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "確認できないものはアップデートとして表示しません。" } }
+    } },
+    "When off, only stable versions are compared. Applies to the next scan." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Kapalıyken yalnızca kararlı sürümler karşılaştırılır. Bir sonraki taramada uygulanır." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Если выключено, сравниваются только стабильные версии. Применится при следующем сканировании." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Wenn aus, werden nur stabile Versionen verglichen. Gilt ab dem nächsten Scan." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Si désactivé, seules les versions stables sont comparées. S’applique à la prochaine analyse." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "关闭时仅比较稳定版本。下次扫描时生效。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "オフの場合は安定版だけを比較します。次回のスキャンから適用されます。" } }
+    } },
+    "Written in the package" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Pakette yazan" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Указано в пакете" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Im Paket angegeben" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Inscrite dans le paquet" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "软件包中标注" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "パッケージの記載" } }
+    } },
+    "You can keep using the app during the scan." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Tarama sürerken kullanmaya devam edebilirsin." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Во время сканирования приложением можно пользоваться." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Du kannst die App während des Scans weiter nutzen." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Vous pouvez continuer à utiliser l’app pendant l’analyse." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "扫描期间可以继续使用应用。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "スキャン中もアプリを使い続けられます。" } }
+    } },
+    "could not be checked" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "denetlenemedi" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "не удалось проверить" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "nicht prüfbar" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "non vérifiables" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法检查" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "確認できません" } }
+    } },
+    "macOS %@ or later" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "macOS %@ ve üzeri" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "macOS %@ и новее" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "macOS %@ oder neuer" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "macOS %@ ou version ultérieure" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "macOS %@ 或更高版本" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "macOS %@ 以降" } }
+    } },
+    "managed by another app" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "başka bir uygulamaca yönetiliyor" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "управляются другим приложением" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "von einer anderen App verwaltet" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "gérés par une autre app" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "由其他应用管理" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "別のアプリが管理" } }
+    } },
+    "now %@" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "şimdi %@" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "сейчас %@" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "jetzt %@" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "maintenant %@" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "正在检查 %@" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "現在：%@" } }
+    } },
+    "verified" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "doğrulandı" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "проверено" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "bestätigt" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "vérifiés" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已验证" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "確認済み" } }
+    } },
+    "%lld update ready" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "%lld güncelleme hazır" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Готово %lld обновление" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "%lld Update bereit" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "%lld mise à jour prête" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%lld 项更新可用" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "%lld 件のアップデート" } }
+    } },
+    "%lld item checked" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "%lld yazılım denetlendi" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Проверена %lld программа" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "%lld Programm geprüft" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "%lld logiciel vérifié" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已检查 %lld 项" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "%lld 件を確認" } }
+    } },
+    "%lld candidate rejected" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "%lld aday elendi" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Отклонён %lld кандидат" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "%lld Kandidat verworfen" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "%lld candidate écartée" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已排除 %lld 个候选版本" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "%lld 件の候補を除外" } }
+    } },
     "Already running. The app updated itself from within, so its package still shows the old number." : { "localizations" : {
       "tr" : { "stringUnit" : { "state" : "translated", "value" : "Zaten çalışıyor. Uygulama kendini içeriden güncellemiş, bu yüzden paketinde hâlâ eski numara yazıyor." } },
       "ru" : { "stringUnit" : { "state" : "translated", "value" : "Уже работает. Приложение обновило себя изнутри, поэтому в его пакете указан старый номер." } },
@@ -8716,7 +9655,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arşiv"
+            "value" : "Kitaplık"
           }
         },
         "ru" : {
@@ -8728,7 +9667,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mediathek"
+            "value" : "Bibliothek"
           }
         },
         "fr" : {
@@ -8740,7 +9679,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "库"
+            "value" : "资料库"
           }
         },
         "ja" : {

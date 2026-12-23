@@ -24,8 +24,11 @@ final class AppearanceSettingsTests: XCTestCase {
         XCTAssertNil(application.appearance)
     }
 
-    func testAccentDefaultsToTheSystemAndCustomColorsProvideATint() {
-        XCTAssertEqual(AppearanceSettings.defaultAccentColor, AppAccentColor.system.rawValue)
+    func testAccentDefaultsToTheBrandAndSavedChoicesStayValid() {
+        XCTAssertEqual(AppearanceSettings.defaultAccentColor, AppAccentColor.atlas.rawValue)
+        // Raw values are persisted; a user who picked a colour keeps it.
+        XCTAssertEqual(AppAccentColor(rawValue: "system"), .system)
+        XCTAssertEqual(AppAccentColor(rawValue: "red"), .red)
         XCTAssertNil(AppAccentColor.system.tintColor)
         XCTAssertNotNil(AppAccentColor.blue.tintColor)
         XCTAssertNotNil(AppAccentColor.purple.tintColor)

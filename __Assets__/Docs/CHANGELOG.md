@@ -13,10 +13,21 @@ All notable changes to Update Atlas are documented here. The project follows sem
   - For self-updating apps Homebrew is only a hint. The app's own feed or updater must confirm it.
   - Sparkle releases for another macOS version or processor are skipped.
   - Python packages inside Xcode are left to Xcode.
+- Homebrew names with a version or channel ("python@3.14") get the right update command. Homebrew
+  dependencies offer that command instead of a website link.
 - Homebrew casks with a build suffix ("1.6.1,5833…") are compared by release instead of being skipped.
+
+### Changed
+
+- New interface with three pages: Updates, Library and History. Updates shows confirmed updates only,
+  and results appear while the scan runs.
+- Each result shows its evidence step by step, and rejected versions are listed with the reason.
+- Settings are four pages; the first launch is a single page.
 
 ### Added
 
+- Skip one version of an app; the next version is offered again.
+- Report a wrong update: opens a prefilled public GitHub form in the browser. Nothing is sent by the app.
 - New major versions that may need a new license wait for a decision and stay out of the count.
 - CLI: `candidateVersion`, `holdReason`, `isMajorUpgrade`, and the settings
   `separate-major-upgrades` and `show-homebrew-only`.

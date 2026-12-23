@@ -24,7 +24,7 @@ struct UpdateAtlasApp: App {
                     .tint(selectedAccentColor.effectiveColor)
             }
         }
-        .windowStyle(.automatic)
+        .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1_360, height: 800)
         .commands {
             CommandGroup(replacing: .appInfo) {
@@ -98,6 +98,16 @@ struct UpdateAtlasApp: App {
                         .labelStyle(.titleAndIcon)
                 }
                 .disabled(viewModel.isSearchFieldFocused || viewModel.visibleApplications.isEmpty)
+
+                Divider()
+
+                Button(viewModel.isInspectorPresented
+                       ? String(localized: "Hide Inspector", bundle: AppL10n.bundle, locale: appLocale)
+                       : String(localized: "Show Inspector", bundle: AppL10n.bundle, locale: appLocale)) {
+                    viewModel.isInspectorPresented.toggle()
+                }
+                .keyboardShortcut("i", modifiers: [.option, .command])
+                .disabled(viewModel.selectedApplication == nil)
             }
         }
 
@@ -124,7 +134,7 @@ struct UpdateAtlasApp: App {
     }
 
     private var selectedAccentColor: AppAccentColor {
-        AppAccentColor(rawValue: accentColorRawValue) ?? .system
+        AppAccentColor(rawValue: accentColorRawValue) ?? .atlas
     }
 
     private var appLocale: Locale {

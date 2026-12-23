@@ -38,9 +38,11 @@ struct NativeInventoryTable: NSViewRepresentable {
             scroll.hasHorizontalScroller = true
             scroll.autohidesScrollers = true
             scroll.borderType = .noBorder
+            scroll.drawsBackground = false
 
             let table = NSTableView()
             table.style = .inset
+            table.backgroundColor = .clear
             // Keep AppKit's default header, including its system-defined height.
             table.allowsColumnResizing = true
             table.allowsColumnReordering = false
@@ -58,7 +60,7 @@ struct NativeInventoryTable: NSViewRepresentable {
 
             // Keep all columns alive so hidden columns retain their width. AppKit's native
             // header context menu is available from macOS 14; required columns stay visible.
-            for column in InventoryColumn.allCases {
+            for column in InventoryColumn.displayOrder {
                 let native = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(column.rawValue))
                 native.title = column.title
                 native.minWidth = column.minimumWidth
@@ -155,6 +157,8 @@ struct NativeInventoryTable: NSViewRepresentable {
             return cell
         }
 
+        func tableView(_ tableView: NSTableView, rowViewForRow row: Int) -> NSTableRowView? { InventoryRowView() }
+
         // Clicking the already selected row brings back an inspector the user had hidden.
         @objc func rowClicked(_ sender: NSTableView) {
             let row = sender.clickedRow
@@ -228,18 +232,11 @@ struct NativeInventoryTable: NSViewRepresentable {
                     value = app.isOpenSource.map { $0 ? String(localized: "Yes", bundle: AppL10n.bundle, locale: AppL10n.locale) : String(localized: "No", bundle: AppL10n.bundle, locale: AppL10n.locale) }
                         ?? String(localized: "Unknown", bundle: AppL10n.bundle, locale: AppL10n.locale)
                 case .updateStatus: value = app.updateCheck.availability.title
-                }
-                let inlineButtonWidth: CGFloat
-                if ManagerUpdatePolicy.offersInlineUpdate(for: app)
-                    || ManagerUpdatePolicy.offersInlineAppStore(for: app) {
-                    inlineButtonWidth = 105
-                } else if let action = viewModel.inlineOpenAction(for: app) {
-                    inlineButtonWidth = action == .openReleasePage ? 210 : 150
-                } else {
-                    inlineButtonWidth = 0
+                case .latestVersion: value = app.updateCheck.latestVersion ?? "—"
+                case .checkSource: value = app.updateCheck.source?.title ?? "—"
                 }
                 let padding: CGFloat = kind == .name
-                    ? 80 + inlineButtonWidth + CGFloat(viewModel.hierarchyDepth(of: app)) * 15 : 32
+                    ? 80 + CGFloat(viewModel.hierarchyDepth(of: app)) * 15 : 32
                 width = max(width, (value as NSString).size(withAttributes: [.font: font]).width + padding)
             }
             return min(600, max(kind.minimumWidth, width))
@@ -256,14 +253,22 @@ struct InventoryTableLayout {
     var rowHeight: CGFloat { min(64, max(46, 46 + (availableWidth - 900) / 35)) }
 }
 
+/// Selection in the app's own colour. The text keeps its colours, so states stay readable.
+private final class InventoryRowView: NSTableRowView {
+    override var isEmphasized: Bool { get { false } set {} }
+    override var interiorBackgroundStyle: NSView.BackgroundStyle { .normal }
+
+    override func drawSelection(in dirtyRect: NSRect) {
+        guard selectionHighlightStyle != .none else { return }
+        NSColor(Theme.selection).setFill()
+        NSBezierPath(roundedRect: bounds.insetBy(dx: 10, dy: 1), xRadius: 8, yRadius: 8).fill()
+    }
+}
+
 @MainActor
 private final class InventoryHostingCell: NSTableCellView {
     private var hostingView: NSHostingView<AnyView>?
     private var content: AnyView = AnyView(EmptyView())
-
-    override var backgroundStyle: NSView.BackgroundStyle {
-        didSet { updateContent() }
-    }
 
     func configure(_ content: AnyView) {
         self.content = content
@@ -285,8 +290,6 @@ private final class InventoryHostingCell: NSTableCellView {
     }
 
     private func updateContent() {
-        let color = backgroundStyle == .emphasized
-            ? Color(nsColor: .alternateSelectedControlTextColor) : Color.primary
-        hostingView?.rootView = AnyView(content.foregroundStyle(color))
+        hostingView?.rootView = AnyView(content.foregroundStyle(Theme.text))
     }
 }

@@ -84,6 +84,8 @@ struct InventoryCoverageSummary: Codable, Equatable, Sendable {
     let unverifiedItemCount: Int
     let failedItemCount: Int
     let managerOwnedItemCount: Int
+    /// Neither verified nor owned by another app.
+    var uncheckedItemCount: Int { unverifiedItemCount - managerOwnedItemCount }
     init(_ inventory: [InstalledApplication]) {
         let items = Dictionary(inventory.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }).values
         inventoryItemCount = items.count

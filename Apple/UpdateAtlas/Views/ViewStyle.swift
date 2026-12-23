@@ -1,54 +1,6 @@
 import AppKit
 import SwiftUI
 
-private struct AdaptiveGlassPanelModifier: ViewModifier {
-    let cornerRadius: CGFloat
-
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        #if compiler(>=6.2)
-        if #available(macOS 26.0, *) {
-            content.glassEffect(.regular, in: .rect(cornerRadius: cornerRadius))
-        } else {
-            content.background(
-                .ultraThinMaterial,
-                in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-            )
-        }
-        #else
-        content.background(
-            .ultraThinMaterial,
-            in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-        )
-        #endif
-    }
-}
-
-private struct AdaptiveGlassProminentButtonModifier: ViewModifier {
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        #if compiler(>=6.2)
-        if #available(macOS 26.0, *) {
-            content.buttonStyle(.glassProminent)
-        } else {
-            content.buttonStyle(.borderedProminent)
-        }
-        #else
-        content.buttonStyle(.borderedProminent)
-        #endif
-    }
-}
-
-extension View {
-    func adaptiveGlassPanel(cornerRadius: CGFloat = 16) -> some View {
-        modifier(AdaptiveGlassPanelModifier(cornerRadius: cornerRadius))
-    }
-
-    func adaptiveGlassProminentButtonStyle() -> some View {
-        modifier(AdaptiveGlassProminentButtonModifier())
-    }
-}
-
 extension UpdateSupportStatus {
     var color: Color {
         switch self {
@@ -170,35 +122,6 @@ struct StatusLabel: View {
             .font(.callout)
             .foregroundStyle(status.color)
             .lineLimit(1)
-    }
-}
-
-struct UpdateAvailabilityLabel: View {
-    let result: UpdateCheckResult
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Label(result.availability.title, systemImage: result.availability.symbolName)
-                .font(.callout)
-                .foregroundStyle(result.availability.color)
-                .lineLimit(1)
-            if result.availability == .updateAvailable,
-               let latestVersion = result.latestVersion {
-                HStack(spacing: 5) {
-                    Text(
-                        (result.source == .steamManifest
-                            ? String(localized: "Target Steam build:", bundle: AppL10n.bundle, locale: AppL10n.locale) : String(localized: "Latest:", bundle: AppL10n.bundle, locale: AppL10n.locale))
-                        + " \(latestVersion)"
-                    )
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                    if let releaseChannel = result.releaseChannel {
-                        ChannelBadge(channel: releaseChannel, compact: true)
-                    }
-                }
-            }
-        }
     }
 }
 

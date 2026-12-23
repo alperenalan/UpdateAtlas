@@ -4,7 +4,6 @@ struct InventoryTableCell: View {
     let row: NativeInventoryRow
     let column: InventoryColumn
     let isSpacious: Bool
-    @ObservedObject private var directUpdater = DirectUpdateService.shared
     @ObservedObject var viewModel: AppInventoryViewModel
     @AppStorage(AppearanceSettings.accentColorKey)
     private var accentColorRawValue = AppearanceSettings.defaultAccentColor
@@ -17,7 +16,7 @@ struct InventoryTableCell: View {
                                 managedUpdates: managedUpdates, expanded: expanded)
             }
         }
-        .tint((AppAccentColor(rawValue: accentColorRawValue) ?? .system).effectiveColor)
+        .tint((AppAccentColor(rawValue: accentColorRawValue) ?? .atlas).effectiveColor)
         .font(isSpacious ? .body : .callout)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .padding(.horizontal, isSpacious ? 9 : 5)
@@ -48,56 +47,24 @@ struct InventoryTableCell: View {
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(spacing: 5) {
                         Text(app.name).fontWeight(.medium).lineLimit(1)
-                        if app.inventoryReleaseChannel != "notApplicable" {
+                        if app.inventoryReleaseChannel != "notApplicable", app.releaseChannel.kind != .stable {
                             ChannelBadge(channel: app.releaseChannel, compact: true)
                         }
                     }
                     Text(subtitle(app)).font(isSpacious ? .caption : .caption2)
                         .foregroundStyle(.secondary).lineLimit(1)
                 }
-                // The name claims space first; action buttons collapse to their icon instead.
                 .layoutPriority(1)
                 Spacer(minLength: 4)
-                if ManagerUpdatePolicy.offersInlineUpdate(for: app) {
-                    Button { viewModel.requestUpdate(app) } label: {
-                        if directUpdater.activeApplicationID == app.id {
-                            ProgressView().controlSize(.small).frame(width: 58)
-                        } else if ManagerUpdatePolicy.action(for: app) == .cliUpdateConfirmation {
-                            Text("Check & Update").fontWeight(.semibold)
-                        } else { Text("Update").fontWeight(.semibold) }
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.small)
-                    .fixedSize()
-                    .disabled(viewModel.isScanning || directUpdater.activeApplicationID != nil)
-                    .accessibilityLabel(String(format: String(localized: "Update %@", bundle: AppL10n.bundle, locale: AppL10n.locale), app.name))
-                    .help(app.mechanismName)
-                } else if ManagerUpdatePolicy.offersInlineAppStore(for: app) {
-                    AdaptiveInlineButton(title: "App Store", systemImage: "bag") {
-                        viewModel.openAppStore(for: app)
-                    }
-                    .disabled(viewModel.isScanning)
-                    .accessibilityLabel(String(localized: "Open in App Store:", bundle: AppL10n.bundle, locale: AppL10n.locale) + " " + app.name)
-                    .help(String(localized: "Open this application's page in the Mac App Store", bundle: AppL10n.bundle, locale: AppL10n.locale))
-                } else if let openAction = viewModel.inlineOpenAction(for: app) {
-                    AdaptiveInlineButton(title: inlineActionTitle(openAction), systemImage: inlineActionSymbol(openAction)) {
-                        switch openAction {
-                        case .openManager: viewModel.openManager(for: app)
-                        case .openApplication: viewModel.openApplication(app)
-                        case .openReleasePage:
-                            if let url = MenuBarUpdateAction.releasePageURL(for: app) {
-                                viewModel.openURL(url)
-                            }
-                        case .openWebsite:
-                            if let url = MenuBarUpdateAction.safeWebURL(app.vendorURL) { viewModel.openURL(url) }
-                        default: break
-                        }
-                    }
-                    .disabled(viewModel.isScanning || directUpdater.activeApplicationID != nil)
-                    .accessibilityLabel(inlineActionAccessibilityLabel(openAction, app: app))
-                }
             }
-        case .installedVersion: Text(app.versionLabel).lineLimit(1)
+        case .installedVersion:
+            Text(app.versionLabel).font(.system(size: 13, design: .monospaced)).lineLimit(1).truncationMode(.middle)
+        case .latestVersion:
+            Text(app.updateCheck.latestVersion ?? "—").font(.system(size: 13, design: .monospaced))
+                .foregroundStyle(app.isConfirmedUpdate ? Theme.accent : Theme.muted)
+                .lineLimit(1).truncationMode(.middle)
+        case .checkSource:
+            Text(app.updateCheck.source?.title ?? "—").foregroundStyle(Theme.muted).lineLimit(1)
         case .company:
             if let company = viewModel.companyName(for: app) {
                 Label {
@@ -121,29 +88,20 @@ struct InventoryTableCell: View {
             Text(app.isOpenSource.map { $0 ? String(localized: "Yes", bundle: AppL10n.bundle, locale: AppL10n.locale) : String(localized: "No", bundle: AppL10n.bundle, locale: AppL10n.locale) }
                  ?? String(localized: "Unknown", bundle: AppL10n.bundle, locale: AppL10n.locale))
         case .updateStatus:
-            if managedUpdates > 0 && app.updateCheck.availability != .updateAvailable {
-                VStack(alignment: .leading, spacing: 2) {
-                    Label(AppL10n.plural("%lld managed updates", singular: "%lld managed update", count: managedUpdates), systemImage: "arrow.down.circle.fill")
-                        .foregroundStyle(.tint).lineLimit(1)
-                    Text(app.updateCheck.availability.title).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            VStack(alignment: .leading, spacing: 2) {
+                if managedUpdates > 0 && !app.isConfirmedUpdate {
+                    Label(AppL10n.plural("%lld managed updates", singular: "%lld managed update", count: managedUpdates),
+                          systemImage: "arrow.down.circle")
+                        .foregroundStyle(Theme.accent).lineLimit(1)
+                } else {
+                    let status = ItemStatus(app)
+                    HStack(spacing: 6) {
+                        if let symbol = status.symbolName { Image(systemName: symbol).imageScale(.small) }
+                        Text(status.title).lineLimit(1)
+                    }
+                    .foregroundStyle(status.tone.color)
                 }
-            } else { UpdateAvailabilityLabel(result: app.updateCheck) }
-        }
-    }
-
-    private func inlineActionTitle(_ action: MenuBarUpdateAction) -> LocalizedStringKey {
-        switch action {
-        case .openReleasePage: "View Version Changelog"
-        case .openWebsite: "Open Website"
-        default: "Open Application"
-        }
-    }
-
-    private func inlineActionSymbol(_ action: MenuBarUpdateAction) -> String {
-        switch action {
-        case .openReleasePage: "doc.text"
-        case .openWebsite: "safari"
-        default: "arrow.up.forward.app"
+            }
         }
     }
 
@@ -152,36 +110,5 @@ struct InventoryTableCell: View {
         if let manager = app.parentManagerName { parts.append(String(localized: "Managed by", bundle: AppL10n.bundle, locale: AppL10n.locale) + " " + manager) }
         if let environment = app.packageProvenance?.environmentLabel { parts.append(environment) }
         return parts.joined(separator: " · ")
-    }
-
-    private func inlineActionAccessibilityLabel(_ action: MenuBarUpdateAction, app: InstalledApplication) -> String {
-        let title: String
-        switch action {
-        case .openReleasePage: title = String(localized: "View Version Changelog", bundle: AppL10n.bundle, locale: AppL10n.locale)
-        case .openWebsite: title = String(localized: "Open Website", bundle: AppL10n.bundle, locale: AppL10n.locale)
-        default: title = String(localized: "Open Application", bundle: AppL10n.bundle, locale: AppL10n.locale)
-        }
-        let name = action == .openManager ? app.parentManagerName ?? app.name : app.name
-        return String(format: String(localized: "%@: %@", bundle: AppL10n.bundle, locale: AppL10n.locale), title, name)
-    }
-}
-
-/// A bordered row action that shows its title when the row has room and only its symbol
-/// (with the title as a tooltip) when the software name would otherwise be cut off.
-private struct AdaptiveInlineButton: View {
-    let title: LocalizedStringKey
-    let systemImage: String
-    let action: () -> Void
-
-    var body: some View {
-        ViewThatFits(in: .horizontal) {
-            Button(action: action) { Label(title, systemImage: systemImage).fontWeight(.medium) }
-                .fixedSize()
-            Button(action: action) { Label(title, systemImage: systemImage).labelStyle(.iconOnly) }
-                .fixedSize()
-                .help(Text(title))
-        }
-        .buttonStyle(.bordered)
-        .controlSize(.small)
     }
 }

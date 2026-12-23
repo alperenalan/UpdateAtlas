@@ -26,18 +26,18 @@ Detailed behaviour notes for contributors. The overview is the root [README](../
 - Shows release-channel badges in the inventory and inspector, and carries channel metadata through Sparkle, GitHub, manager, and catalog checks.
 - Suppresses false updates when the provider returns the same installed and latest version.
 - Uses an AppKit table for native column headers, drag resizing, double-click width fitting, sort indicators, column visibility controls, row selection and Up/Down keyboard navigation. Column widths persist; narrow windows scroll horizontally instead of redistributing widths.
-- Places update status and software first in the sidebar, with collapsible game/client and package-manager categories. A compact support link uses the shared support URL.
+- The sidebar has three pages: **Updates**, **Library** and **History**, with Settings and a compact support link below. A footer reports a partial scan and lists what could not be checked.
 - Groups the inventory by provider support, update status, or update source.
 - Offers a Company menu and column for installed software whose publisher can be identified from the catalog or specific local identities. The Company filter combines with search and retains owner rows needed for hierarchy; it does not alter update matching. Apple uses the system-provided symbol; known company symbols and the fallback behavior are listed in [Company filter notes](__Assets__/Docs/Brand-Filters.md).
-- Splits the sidebar into All in One, regular Applications, Command-line Tools, Games, Package Managers and discovered Containers; All in One includes every scanned source.
-- Keeps Update Status separate from mechanism coverage, with Update Available and Up to Date available directly in the sidebar. Update Available is the default launch view and can be changed in Settings.
+- Updates lists only confirmed updates, one card each with the version change and one recommended action. New major versions wait in their own section. Rejected candidates are listed with the reason. While a scan runs, confirmed results appear as they arrive.
+- The Library holds every scanned source. Buttons above the table narrow it to apps, games, command-line tools, packages, extensions and mods, or everything else; company and mechanism filters are in the menu beside them.
+- Keeps update status separate from mechanism coverage. Updates is the default launch page and can be changed in Settings.
 - Lives in the macOS menu bar by default when the main window is closed, preserving existing saved preferences. The menu lists confirmed app/game/package updates with local application icons (kind symbols for non-app items); choosing one reopens its detail. The badge and menu bar presence remain configurable. Quit explicitly exits the app.
-- Update Status views span the complete inventory, including games, game clients and manager-owned packages. Update Available and its count use the same confirmed results as the menu bar.
-- The Applications category and mechanism coverage retain their regular-app scope; separate game and package-manager categories remain available.
-- Shows the evidence and confidence behind every classification.
+- Updates and its count span the complete inventory, including games, game clients and manager-owned packages, and use the same confirmed results as the menu bar.
+- Shows the evidence behind every result as steps: installed version, source, fit for this Mac, comparison. **Report a wrong update** opens a prefilled public GitHub form in the browser; the app sends nothing itself.
 - Excludes applications managed by macOS by default; the standard tabbed Settings window can opt them in.
-- Uses a seven-language String Catalog while preserving vendor names and technical identifiers, plus native Liquid Glass controls on macOS 26 with a macOS 14 material fallback.
-- Introduces its read-only and network-check behavior on first launch, then lets users choose the initial view and scan defaults.
+- Uses a seven-language String Catalog while preserving vendor names and technical identifiers.
+- Introduces its read-only behavior on one first-launch page, with the language and the optional daily check.
 - Labels the active catalog source and distinguishes empty searches from genuinely confirmed no-update results.
 - Checks the fixed official HTTPS catalog at launch, before online checks, and every six hours while running, including menu-bar-only operation. Conditional requests, integrity validation and a bundled fallback protect offline use; no inventory is uploaded.
 - Ships a first verified catalog rule for signed Google Chrome Stable installations and resolves versions through Google's public Version History API.
@@ -101,7 +101,7 @@ Schema-v1 output adds a `summary` object: `inventoryItemCount`, `availableUpdate
 
 The CLI supports a real offline mode, allowlisted shared settings, folder preferences and catalog matching/rule management. The official catalog source is fixed. Watch mode remains deferred; background checks belong to the running GUI app. `scan` and `check` return JSON to the local caller; the CLI has no catalog-coverage report command or submission action. New discovery, classification, version checks and status fields must be supported and regression-tested in both GUI and CLI before an iteration is considered complete; visual-only features do not need a terminal equivalent.
 
-The first release includes the read-only CLI and an optional Agent Skill. Onboarding explains the link and PATH, then its Install CLI button installs directly; the app menu and Settings offer a separate explanation window. Copy `SKILL.md` from onboarding or Settings, or print it with `update-atlas skill`. The skill instructs an AI coding assistant to use local CLI commands; MCP integration is deferred.
+The first release includes the read-only CLI and an optional Agent Skill. The app menu and Settings explain the link and PATH and install it. Copy `SKILL.md` from Settings, or print it with `update-atlas skill`. The skill instructs an AI coding assistant to use local CLI commands; MCP integration is deferred.
 
 For direct distribution, use an Xcode archive and Developer ID export with [`Apple/exportOptions.plist`](../../Apple/exportOptions.plist), then notarize the exported app, staple its ticket, and create the ZIP. A plain `xcodebuild build` can leave Sparkle helpers ad-hoc signed and is not a distribution artifact. Verified ZIPs and DMGs are published as this repository's versioned GitHub Releases assets. The app's stable client-facing signed feed and catalog URLs live on `updateatlas.alperenalan.com`; publication copies are staged and checked against those URLs.
 

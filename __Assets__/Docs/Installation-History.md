@@ -9,7 +9,7 @@ availability: a newer version offered by a publisher is not an installed update.
 
 The timestamp is when Update Atlas observed the item or version. It is not the time an installer ran, and earlier
 installation times cannot be reconstructed. Incomplete and cancelled scans do not modify the log. The main window
-shows all events under **Activity → Installation & Update History**; each item's inspector shows that item's events.
+shows all events under **History**; each item's inspector shows that item's events.
 The history includes apps, games and other versioned software in the inventory, but excludes containers and virtual
 machines. The app does not upload this file. A missing file starts a fresh baseline; an unreadable or unsupported
 file is preserved and history writes stop with an in-app warning.

@@ -5,7 +5,7 @@ enum AppearanceSettings {
     static let appearanceKey = "appearance.mode"
     static let accentColorKey = "appearance.accentColor"
     static let defaultAppearance = AppAppearance.system.rawValue
-    static let defaultAccentColor = AppAccentColor.system.rawValue
+    static let defaultAccentColor = AppAccentColor.atlas.rawValue
 
     @MainActor
     static func apply(_ rawValue: String?) {
@@ -39,6 +39,7 @@ enum AppAppearance: String, CaseIterable, Identifiable {
 }
 
 enum AppAccentColor: String, CaseIterable, Identifiable {
+    case atlas
     case system
     case blue
     case purple
@@ -56,6 +57,7 @@ enum AppAccentColor: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
+        case .atlas: "Update Atlas"
         case .system: String(localized: "System", bundle: AppL10n.bundle, locale: AppL10n.locale)
         case .blue: String(localized: "Blue", bundle: AppL10n.bundle, locale: AppL10n.locale)
         case .purple: String(localized: "Purple", bundle: AppL10n.bundle, locale: AppL10n.locale)
@@ -73,6 +75,7 @@ enum AppAccentColor: String, CaseIterable, Identifiable {
 
     var tintColor: Color? {
         switch self {
+        case .atlas: Theme.accent
         case .system: nil
         case .blue: .blue
         case .purple: .purple
@@ -94,6 +97,11 @@ enum AppAccentColor: String, CaseIterable, Identifiable {
 
     var effectiveColor: Color {
         previewColor
+    }
+
+    /// Filled buttons carry white text, so the brand colour has a darker variant for them.
+    var buttonColor: Color {
+        self == .atlas ? Theme.button : previewColor
     }
 
     var prefersDarkCheckmark: Bool {

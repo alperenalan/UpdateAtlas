@@ -61,7 +61,8 @@ enum ManagerUpdatePolicy {
 
     static func validToken(_ value: String) -> Bool {
         // Tokens, including fully qualified taps, are operands, never paths/URLs/options.
-        value.range(of: "^[a-z0-9][a-z0-9+._-]*(/[a-z0-9][a-z0-9+._-]*){0,2}$", options: .regularExpression) != nil
+        // "@" separates versioned names such as python@3.14 and claude-code@latest.
+        value.range(of: "^[a-z0-9][a-z0-9+._@-]*(/[a-z0-9][a-z0-9+._@-]*){0,2}$", options: .regularExpression) != nil
             && !value.split(separator: "/").contains(where: { $0 == "." || $0 == ".." })
     }
     static func validBrewPath(_ value: String) -> Bool {
@@ -76,6 +77,32 @@ enum ManagerUpdatePolicy {
                 arguments: ["info", "--json=v2", provenance.manager == .homebrewCask ? "--cask" : "--formula", provenance.identifier],
                 environment: brewEnvironment)
     }
+    /// A command the user can run in Terminal for managers the app never runs itself. The manager's own
+    /// path is included, because a Mac often has several Node or Python installations.
+    static func copyableCommand(for item: InstalledApplication) -> String? {
+        guard item.updateCheck.availability == .updateAvailable, let package = item.packageProvenance else { return nil }
+        if [.homebrewCask, .homebrewFormula].contains(package.manager) {
+            // Dependencies reach this point: the app itself only upgrades what the user installed by name.
+            guard validToken(package.identifier), validBrewPath(package.managerExecutablePath),
+                  !hasStoreReceipt(at: item.path) else { return nil }
+            return "\(package.managerExecutablePath) upgrade \(package.manager == .homebrewCask ? "--cask" : "--formula") \(package.identifier)"
+        }
+        guard package.identifier.range(of: #"^(@[a-z0-9][a-z0-9._-]*/)?[A-Za-z0-9][A-Za-z0-9._-]*$"#, options: .regularExpression) != nil,
+              package.managerExecutablePath.range(of: #"^/[A-Za-z0-9._+@/ -]+$"#, options: .regularExpression) != nil
+        else { return nil }
+        let arguments: String
+        switch package.manager {
+        case .npm: arguments = "install --global \(package.identifier)@latest"
+        case .pythonPip: arguments = "-m pip install --upgrade \(package.identifier)"
+        case .pipx: arguments = "upgrade \(package.identifier)"
+        case .uvTool: arguments = "tool upgrade \(package.identifier)"
+        case .cargo: arguments = "install \(package.identifier)"
+        case .homebrewCask, .homebrewFormula: return nil
+        }
+        let path = package.managerExecutablePath
+        return (path.contains(" ") ? "\"\(path)\"" : path) + " " + arguments
+    }
+
     static func installCommand(for item: InstalledApplication, action: Action) -> Command? {
         switch action {
         case .homebrewConfirmation:

@@ -2,88 +2,119 @@ import SwiftUI
 
 struct InstallationHistoryView: View {
     @ObservedObject var viewModel: AppInventoryViewModel
-    @Environment(\.locale) private var locale
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 5) {
-                Text("Installation & Update History")
-                    .font(.title2.bold())
-                Text("Dates show when Update Atlas observed a new item or installed version. Earlier installations cannot be reconstructed.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                if let historyError = viewModel.historyError {
-                    Label(historyError, systemImage: "exclamationmark.triangle")
-                        .font(.caption)
-                        .foregroundStyle(.orange)
+        let applications = Dictionary(viewModel.applications.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 22) {
+                PageHeader(title: AppL10n.text("History"),
+                           subtitle: AppL10n.text("Installations and version changes seen on this Mac")) { EmptyView() }
+                if let error = viewModel.historyError {
+                    Label(error, systemImage: "exclamationmark.triangle")
+                        .font(.system(size: 13)).foregroundStyle(Theme.attention)
+                }
+                if viewModel.historyEvents.isEmpty {
+                    ContentUnavailableView(
+                        "No History Yet",
+                        systemImage: "clock.arrow.circlepath",
+                        description: Text("The first complete scan creates a baseline. Later scans record newly detected software and installed version changes.")
+                    )
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 90)
+                }
+                ForEach(HistoryDay.groups(of: viewModel.historyEvents)) { group in
+                    VStack(alignment: .leading, spacing: 11) {
+                        Text(group.title).font(.system(size: 15, weight: .semibold))
+                            .accessibilityAddTraits(.isHeader)
+                        VStack(spacing: 0) {
+                            ForEach(group.events) { event in
+                                if event.id != group.events.first?.id { Theme.line.frame(height: 1) }
+                                HistoryEventRow(event: event, application: applications[event.itemID],
+                                                showsTime: group.isToday) {
+                                    viewModel.revealApplication(id: event.itemID)
+                                }
+                            }
+                        }
+                        .cardSurface()
+                    }
                 }
             }
-            .padding(20)
-            Divider()
-            if viewModel.historyEvents.isEmpty {
-                ContentUnavailableView(
-                    "No History Yet",
-                    systemImage: "clock.arrow.circlepath",
-                    description: Text("The first complete scan creates a baseline. Later scans record newly detected software and installed version changes.")
-                )
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(.horizontal, 32)
+            .padding(.vertical, 28)
+            .frame(maxWidth: 960, alignment: .leading)
+            .frame(maxWidth: .infinity)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+    }
+}
+
+/// Today's events together, everything older by month.
+struct HistoryDay: Identifiable {
+    let id: String
+    let title: String
+    let isToday: Bool
+    var events: [InstallationHistoryEvent]
+
+    static func groups(of events: [InstallationHistoryEvent], now: Date = Date(),
+                       calendar: Calendar = .current) -> [HistoryDay] {
+        var result: [HistoryDay] = []
+        for event in events.sorted(by: { $0.observedAt > $1.observedAt }) {
+            let isToday = calendar.isDate(event.observedAt, inSameDayAs: now)
+            let month = calendar.dateComponents([.year, .month], from: event.observedAt)
+            let id = isToday ? "today" : "\(month.year ?? 0)-\(month.month ?? 0)"
+            if result.last?.id == id {
+                result[result.count - 1].events.append(event)
             } else {
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 0) {
-                        ForEach(viewModel.historyEvents) { event in
-                            HistoryEventRow(event: event, locale: locale) {
-                                viewModel.revealApplication(id: event.itemID)
-                            }
-                            .disabled(!viewModel.applications.contains { $0.id == event.itemID })
-                            Divider()
-                        }
-                    }
-                    .padding(.horizontal, 20)
-                }
+                let title = isToday ? AppL10n.text("Today")
+                    : event.observedAt.formatted(.dateTime.month(.wide).year().locale(AppL10n.locale))
+                result.append(HistoryDay(id: id, title: title, isToday: isToday, events: [event]))
             }
         }
-        .background(Color(nsColor: .textBackgroundColor))
+        return result
     }
 }
 
 struct HistoryEventRow: View {
     let event: InstallationHistoryEvent
-    let locale: Locale
+    let application: InstalledApplication?
+    let showsTime: Bool
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: event.kind == .versionChanged ? "arrow.up.circle.fill" : "plus.circle.fill")
-                    .foregroundStyle(event.kind == .versionChanged ? Color.blue : Color.green)
-                    .frame(width: 20)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(event.name).font(.callout.weight(.semibold))
-                    Text(summary).font(.caption).foregroundStyle(.secondary)
+            HStack(spacing: 12) {
+                if let application {
+                    ApplicationIcon(application: application, size: 32)
+                } else {
+                    Image(systemName: "shippingbox").foregroundStyle(Theme.muted).frame(width: 32, height: 32)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(event.name).font(.system(size: 14, weight: .medium)).lineLimit(1)
+                    Text(Self.summary(event)).font(.system(size: 13)).foregroundStyle(Theme.muted).lineLimit(1)
                 }
                 Spacer(minLength: 8)
-                Text(event.observedAt.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(locale)))
-                    .font(.caption.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                Text(showsTime ? event.observedAt.formatted(.dateTime.hour().minute().locale(AppL10n.locale))
+                     : event.observedAt.formatted(.dateTime.day().month(.wide).locale(AppL10n.locale)))
+                    .font(.system(size: 13).monospacedDigit()).foregroundStyle(Theme.muted)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, 11)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .disabled(application == nil)
+        .accessibilityElement(children: .combine)
     }
 
-    private var summary: String {
+    static func summary(_ event: InstallationHistoryEvent) -> String {
+        let version = event.version ?? "?"
         switch event.kind {
-        case .newlyDetected:
-            return String(localized: "New software detected", bundle: AppL10n.bundle, locale: locale)
-                + (event.version.map { " · \($0)" } ?? "")
-        case .reappeared:
-            return String(localized: "Software detected again", bundle: AppL10n.bundle, locale: locale)
-                + (event.version.map { " · \($0)" } ?? "")
         case .versionChanged:
-            return String(localized: "Installed version changed", bundle: AppL10n.bundle, locale: locale)
-                + " · \(event.previousVersion ?? "?") → \(event.version ?? "?")"
+            return String(format: AppL10n.text("Moved from %@ to %@"), event.previousVersion ?? "?", version)
+        case .newlyDetected:
+            return event.version.map { String(format: AppL10n.text("%@ installed"), $0) } ?? AppL10n.text("New software detected")
+        case .reappeared:
+            return AppL10n.text("Software detected again") + (event.version.map { " · \($0)" } ?? "")
         }
     }
 }
