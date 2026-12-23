@@ -42,7 +42,7 @@ final class UpdateCheckTests: XCTestCase {
             catalogEntryID: nil, notes: "", kind: .application, packageProvenance: nil)
         XCTAssertEqual(ManagerUpdatePolicy.action(for: item)?.rawValue, "appStorePage")
         let checker = UpdateCheckService(session: session)
-        ProviderFallbackURLProtocol.responses = [url.absoluteString: (200, Data(#"{"results":[{"bundleId":"wrong.app","version":"99","trackViewUrl":"https://apps.apple.com/app/id999"},{"bundleId":"fixture.store","version":"2","trackViewUrl":"https://apps.apple.com/tr/app/fixture/id123"}]}"#.utf8))]
+        ProviderFallbackURLProtocol.responses = [url.absoluteString: (200, Data(#"{"results":[{"bundleId":"wrong.app","version":"99","trackViewUrl":"https://apps.apple.com/app/id999"},{"bundleId":"fixture.store","kind":"mac-software","version":"2","trackViewUrl":"https://apps.apple.com/tr/app/fixture/id123"}]}"#.utf8))]
         let checked = await checker.check([item])
         XCTAssertEqual(checked.first?.updateCheck.latestVersion, "2")
         let page = try await checker.appStorePage(for: item)

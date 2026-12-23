@@ -32,6 +32,14 @@ Success/partial inventory has `schemaVersion: 1`, `ok: true`, `networkPolicy`, `
 expected offline omissions alone do not mark partial. Source-pending alone is not an error.
 JSON is emitted after completion; dynamic progress remains on stderr, not streamed JSON.
 
+An item is `updateAvailable` only when the release fits this installation. When a higher number
+was found and rejected, `candidateVersion` carries it and `holdReason` says why: `alreadyRunning`,
+`repackaged`, `otherPlatform` (App Store iPhone/iPad version), `homebrewOnly` (Homebrew lists it, a
+self-updating app has not confirmed it), `vendorNotOffering` or `incompatibleSystem`.
+`isMajorUpgrade: true` marks an available new major version that may need a new license; the
+app lists it separately and leaves it out of its count, while the CLI keeps it in
+`availableUpdateCount` so scripts lose nothing.
+
 ## Settings and catalog
 
 ```sh
@@ -49,7 +57,8 @@ update-atlas catalog enable ENTRY_ID
 ```
 
 Settings allowlist: `include-system`, `allow-prerelease`, `docker`, `menu-bar`,
-`background-checks`, `notifications`, `notification-sound` accept only `true`/`false`;
+`background-checks`, `notifications`, `notification-sound`, `separate-major-upgrades`,
+`show-homebrew-only` accept only `true`/`false`;
 `check-interval-hours` accepts 1, 6, 12 or 24. Reset removes only that saved preference.
 Folders are canonical absolute directories, deduplicated and capped at 16; unrelated settings
 and persisted identifiers are preserved. A running GUI may require reopening or its next scan

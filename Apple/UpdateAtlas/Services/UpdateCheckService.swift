@@ -5,15 +5,22 @@ struct UpdateCheckService: Sendable {
     private let session: URLSession
 
     private let releasePolicyOverride: Bool?
-    init(session: URLSession? = nil, allowPrereleaseForStable: Bool? = nil) {
+    private let evidenceOverride: UpdateEvidenceSettings?
+    private let vendorOffer: @Sendable (String) -> String?
+    init(session: URLSession? = nil, allowPrereleaseForStable: Bool? = nil, evidence: UpdateEvidenceSettings? = nil,
+         vendorOffer: @escaping @Sendable (String) -> String? = { VendorUpdaterStatus.offeredVersion(bundleIdentifier: $0) }) {
         self.session = session ?? Self.makeSession()
         self.releasePolicyOverride = allowPrereleaseForStable
+        self.evidenceOverride = evidence
+        self.vendorOffer = vendorOffer
     }
 
     func check(_ applications: [InstalledApplication], control: ScanControl = ScanControl(),
-               progress: @escaping @Sendable (Int, Int) -> Void = { _, _ in }) async -> [InstalledApplication] {
+               progress: @escaping @Sendable (Int, Int) -> Void = { _, _ in },
+               checked: @escaping @Sendable (String, UpdateCheckResult) -> Void = { _, _ in }) async -> [InstalledApplication] {
         // Snapshot policy once for the whole scan; the CLI supplies the GUI suite value.
-        let checker = UpdateCheckService(session: session, allowPrereleaseForStable: allowPrereleaseForStable)
+        let checker = UpdateCheckService(session: session, allowPrereleaseForStable: allowPrereleaseForStable,
+                                         evidence: evidence, vendorOffer: vendorOffer)
         progress(0, applications.count)
         let task = Task {
             await withTaskGroup(of: (String, UpdateCheckResult).self) { group in
@@ -33,6 +40,7 @@ struct UpdateCheckService: Sendable {
                 for await (id, result) in group {
                     results[id] = result
                     completed += 1
+                    checked(id, result)
                     progress(completed, applications.count)
                     if next < applications.count { enqueue(applications[next]); next += 1 }
                 }
@@ -53,6 +61,10 @@ struct UpdateCheckService: Sendable {
     }
 
     private func check(_ application: InstalledApplication) async -> UpdateCheckResult {
+        UpdateEvidencePolicy.review(await findLatest(application), for: application)
+    }
+
+    private func findLatest(_ application: InstalledApplication) async -> UpdateCheckResult {
         if application.bundleIdentifier.hasPrefix("android-plugin:") {
             return await checkAndroidPlugin(application)
         }
@@ -125,8 +137,13 @@ struct UpdateCheckService: Sendable {
 
         if !application.versionProviders.isEmpty {
             var failures: [UpdateCheckResult] = []
+            var unconfirmed: UpdateCheckResult?
             for (index, provider) in application.versionProviders.enumerated() {
                 let result = await check(application, with: provider)
+                if result.holdReason == .homebrewOnly {
+                    unconfirmed = unconfirmed ?? result
+                    continue
+                }
                 if result.availability != .checkFailed {
                     guard index > 0 else { return result }
                     return result.withDetail(
@@ -136,6 +153,7 @@ struct UpdateCheckService: Sendable {
                 failures.append(result)
             }
 
+            if let unconfirmed { return unconfirmed }
             let summary = failures.map(\.detail).joined(separator: " ")
             return failure(
                 application,
@@ -318,6 +336,12 @@ struct UpdateCheckService: Sendable {
         provenance: PackageProvenance
     ) -> UpdateCheckResult {
         let now = Date()
+        if provenance.isPartOfAppleToolchain {
+            return .managedExternally(
+                installedVersion: application.displayVersion,
+                detail: String(localized: "This package ships inside Apple’s developer tools and changes only when Xcode is updated.", bundle: AppL10n.bundle, locale: AppL10n.locale)
+            )
+        }
         guard let isOutdated = provenance.isOutdated else {
             return .sourcePending(
                 installedVersion: application.displayVersion,
@@ -408,6 +432,19 @@ struct UpdateCheckService: Sendable {
             let base = isFormula
                 ? (root["versions"] as? [String: Any])?["stable"] as? String
                 : root["version"] as? String
+            // "1.6.1,5833254750781440" has no safe ordering, but the same text is the same release.
+            if let base, base == installed, (root["revision"] as? Int ?? 0) == 0 {
+                return UpdateCheckResult(availability: .upToDate, installedVersion: installed,
+                    latestVersion: base, checkedAt: Date(), source: source,
+                    detail: String(localized: "The installed package matches Homebrew's official catalog release.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+            }
+            // With the same suffix style, a higher release number still decides; the suffix alone never does.
+            if !isFormula, let base, let new = Self.suffixedCaskRelease(base), let old = Self.suffixedCaskRelease(installed),
+               new.separator == old.separator, VersionComparator.isNewer(new.release, than: old.release) {
+                return UpdateCheckResult(availability: .updateAvailable, installedVersion: installed,
+                    latestVersion: base, checkedAt: Date(), source: source,
+                    detail: String(localized: "Homebrew's official catalog lists a newer package release.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+            }
             guard let base,
                   base.range(of: #"^[0-9]+(?:\.[0-9]+)*(?:_[0-9]+)?$"#, options: .regularExpression) != nil,
                   installed.range(of: #"^[0-9]+(?:\.[0-9]+)*(?:_[0-9]+)?$"#, options: .regularExpression) != nil else {
@@ -436,6 +473,12 @@ struct UpdateCheckService: Sendable {
             return failure(application, source: source,
                 detail: String(localized: "The official Homebrew package catalog could not be checked:", bundle: AppL10n.bundle, locale: AppL10n.locale) + " \(error.localizedDescription)")
         }
+    }
+
+    /// Splits "1.6.1,5833254750781440" and "1.5.1-R11278.1" into the release and its separator.
+    private static func suffixedCaskRelease(_ version: String) -> (release: String, separator: Character)? {
+        guard let range = version.range(of: #"^[0-9]+(?:\.[0-9]+)+(?=[,-])"#, options: .regularExpression) else { return nil }
+        return (String(version[range]), version[range.upperBound])
     }
 
     private static func homebrewGenerationDate(_ value: String) -> Date? {
@@ -468,6 +511,11 @@ struct UpdateCheckService: Sendable {
                 )
             }
             guard let release = appcast?.latestRelease else {
+                if let incompatible = appcast?.incompatibleRelease {
+                    return UpdateCheckResult(availability: .sourcePending, installedVersion: application.displayVersion,
+                        latestVersion: nil, checkedAt: Date(), source: .sparkleAppcast, detail: "")
+                        .held(candidate: incompatible.displayVersion, reason: .incompatibleSystem)
+                }
                 return failure(
                     application,
                     source: .sparkleAppcast,
@@ -489,7 +537,7 @@ struct UpdateCheckService: Sendable {
                 release.buildVersion,
                 than: application.buildVersion
             )
-            return UpdateCheckResult(
+            var result = UpdateCheckResult(
                 availability: available ? .updateAvailable : .upToDate,
                 installedVersion: application.displayVersion,
                 latestVersion: release.displayVersion,
@@ -498,8 +546,17 @@ struct UpdateCheckService: Sendable {
                 detail: available
                     ? String(localized: "The Sparkle appcast contains a newer build.", bundle: AppL10n.bundle, locale: AppL10n.locale)
                     : String(localized: "The installed build matches or exceeds the latest Sparkle release.", bundle: AppL10n.bundle, locale: AppL10n.locale),
+                releaseNotesURL: release.releaseNotesURL ?? application.releaseNotesURL,
                 releaseChannel: release.channel
             )
+            var facts = release.facts ?? ReleaseFacts()
+            facts.build = release.buildVersion
+            result.facts = facts
+            if !available, let incompatible = appcast?.incompatibleRelease,
+               VersionComparator.isNewer(incompatible.buildVersion, than: application.buildVersion) {
+                return result.held(candidate: incompatible.displayVersion, reason: .incompatibleSystem)
+            }
+            return result
         } catch {
             return failure(
                 application,
@@ -863,6 +920,10 @@ struct UpdateCheckService: Sendable {
                     detail: String(localized: "The installed version is newer than the latest release the package manager offers; no update is shown.", bundle: AppL10n.bundle, locale: AppL10n.locale)
                 )
             }
+            if response.updatesItself == true || application.componentInfo["SUFeedURL"] != nil,
+               let confirmed = await vendorAnswer(application, homebrewVersion: latest) {
+                return confirmed
+            }
             return versionResult(
                 application,
                 latestVersion: latest,
@@ -878,6 +939,38 @@ struct UpdateCheckService: Sendable {
                 detail: String(localized: "Homebrew cask catalog check failed:", bundle: AppL10n.bundle, locale: AppL10n.locale) + " \(error.localizedDescription)"
             )
         }
+    }
+
+    /// Homebrew follows a vendor's download page. For an app that updates itself, its own updater knows
+    /// whether this Mac is offered the release, so Homebrew alone is a candidate and not an update.
+    /// Returns nil when Homebrew's answer may be used as it is.
+    private func vendorAnswer(_ application: InstalledApplication, homebrewVersion: String) async -> UpdateCheckResult? {
+        guard Self.hasComparableVersion(application.displayVersion) else { return nil }
+        let homebrewIsNewer = VersionComparator.isNewer(homebrewVersion, than: application.displayVersion)
+        if let feed = application.componentInfo["SUFeedURL"].flatMap(URL.init(string:)), feed.scheme?.lowercased() == "https" {
+            let result = await checkSparkle(application, feedURL: feed)
+            if [.updateAvailable, .upToDate].contains(result.availability) {
+                return result.availability == .upToDate && result.holdReason == nil && homebrewIsNewer
+                    ? result.held(candidate: homebrewVersion, reason: .vendorNotOffering) : result
+            }
+        }
+        guard homebrewIsNewer else { return nil }
+        if let offered = vendorOffer(application.bundleIdentifier) {
+            let available = VersionComparator.isNewer(offered, than: application.displayVersion)
+            let result = UpdateCheckResult(
+                availability: available ? .updateAvailable : .upToDate,
+                installedVersion: application.displayVersion,
+                latestVersion: available ? offered : application.displayVersion,
+                checkedAt: Date(), source: .vendorUpdater,
+                detail: String(localized: "The app’s own updater offers this version.", bundle: AppL10n.bundle, locale: AppL10n.locale),
+                releaseNotesURL: application.releaseNotesURL)
+            return available ? result : result.held(candidate: homebrewVersion, reason: .vendorNotOffering)
+        }
+        guard !evidence.showHomebrewOnlyReleases else { return nil }
+        return UpdateCheckResult(availability: .sourcePending, installedVersion: application.displayVersion,
+            latestVersion: nil, checkedAt: Date(), source: .homebrewCaskCatalog, detail: "",
+            releaseNotesURL: application.releaseNotesURL)
+            .held(candidate: homebrewVersion, reason: .homebrewOnly)
     }
 
     private func checkAndroidStudioReleasePage(
@@ -1056,6 +1149,11 @@ struct UpdateCheckService: Sendable {
                     detail: String(localized: "The App Store lookup returned no matching application release.", bundle: AppL10n.bundle, locale: AppL10n.locale)
                 )
             }
+            // Only a Mac-only product, or an iPad app running on this Mac, is described by the lookup.
+            if release?.kind != "mac-software", !Self.isWrappedMobileApplication(at: application.path) {
+                return await checkAppStoreMacPage(application, productPage: release?.trackViewURL,
+                                                  mobileVersion: latest, provider: provider)
+            }
             return versionResult(
                 application,
                 latestVersion: latest,
@@ -1073,6 +1171,31 @@ struct UpdateCheckService: Sendable {
                 detail: String(localized: "App Store version check failed:", bundle: AppL10n.bundle, locale: AppL10n.locale) + " \(error.localizedDescription)"
             )
         }
+    }
+
+    private func checkAppStoreMacPage(_ application: InstalledApplication, productPage: URL?, mobileVersion: String,
+                                      provider: CatalogVersionProvider) async -> UpdateCheckResult {
+        let page = AppStoreDestination.validatedPage(productPage)
+        let mobileIsNewer = VersionComparator.isNewer(mobileVersion, than: application.displayVersion)
+        guard let url = AppStoreMacPage.url(for: page), let data = try? await fetch(url),
+              let release = AppStoreMacPage.release(in: data) else {
+            let result = UpdateCheckResult(availability: .sourcePending, installedVersion: application.displayVersion,
+                latestVersion: nil, checkedAt: Date(), source: .appStore,
+                detail: String(localized: "The App Store did not confirm a Mac version, so no comparison was made.", bundle: AppL10n.bundle, locale: AppL10n.locale),
+                releaseNotesURL: page)
+            return mobileIsNewer ? result.held(candidate: mobileVersion, reason: .otherPlatform) : result
+        }
+        let result = versionResult(
+            application, latestVersion: release.version, source: .appStore,
+            newerDetail: String(localized: "The App Store storefront reports a newer release.", bundle: AppL10n.bundle, locale: AppL10n.locale),
+            currentDetail: String(localized: "The installed version matches or exceeds the App Store storefront release.", bundle: AppL10n.bundle, locale: AppL10n.locale),
+            releaseNotesURL: page, releaseNotesSummary: release.notes, releaseChannel: provider.releaseChannel ?? .stable)
+        return result.availability == .upToDate && mobileIsNewer
+            ? result.held(candidate: mobileVersion, reason: .otherPlatform) : result
+    }
+
+    private static func isWrappedMobileApplication(at path: String) -> Bool {
+        ["/Wrapper", "/WrappedBundle"].contains { FileManager.default.fileExists(atPath: path + $0) }
     }
 
     private func checkJSONVersion(
@@ -1250,6 +1373,8 @@ struct UpdateCheckService: Sendable {
     private var allowPrereleaseForStable: Bool {
         releasePolicyOverride ?? ReleaseChannelSettings.current(from: .standard)
     }
+
+    private var evidence: UpdateEvidenceSettings { evidenceOverride ?? .current() }
 
     private func releaseChannel(
         for release: GitHubLatestRelease,
@@ -1550,15 +1675,56 @@ struct SparkleRelease: Equatable, Sendable {
     let buildVersion: String
     let displayVersion: String
     let channel: ReleaseChannel
+    let requirements: SparkleRequirements
+    let releaseNotesURL: URL?
+    let facts: ReleaseFacts?
 
     init(
         buildVersion: String,
         displayVersion: String,
-        channel: ReleaseChannel = .stable
+        channel: ReleaseChannel = .stable,
+        requirements: SparkleRequirements = SparkleRequirements(),
+        releaseNotesURL: URL? = nil,
+        facts: ReleaseFacts? = nil
     ) {
         self.buildVersion = buildVersion
         self.displayVersion = displayVersion
         self.channel = channel
+        self.requirements = requirements
+        self.releaseNotesURL = releaseNotesURL
+        self.facts = facts
+    }
+}
+
+/// What the publisher states a release needs. Sparkle hides unsuitable releases, so we do too.
+struct SparkleRequirements: Equatable, Sendable {
+    var minimumSystem: String?
+    var maximumSystem: String?
+    var hardware: String?
+    var platform: String?
+
+    func allow(_ mac: MacEnvironment) -> Bool {
+        if let platform, !["macos", "osx", "mac"].contains(platform.lowercased()) { return false }
+        if let minimumSystem, VersionComparator.compare(mac.system, minimumSystem) == .orderedAscending { return false }
+        if let maximumSystem, VersionComparator.compare(mac.system, maximumSystem) == .orderedDescending { return false }
+        if let hardware, hardware.lowercased().contains("arm64"), !mac.isAppleSilicon { return false }
+        return true
+    }
+}
+
+struct MacEnvironment: Equatable, Sendable {
+    let system: String
+    let isAppleSilicon: Bool
+
+    static var current: MacEnvironment {
+        let version = ProcessInfo.processInfo.operatingSystemVersion
+        #if arch(arm64)
+        let silicon = true
+        #else
+        let silicon = false
+        #endif
+        return MacEnvironment(system: "\(version.majorVersion).\(version.minorVersion).\(version.patchVersion)",
+                              isAppleSilicon: silicon)
     }
 }
 
@@ -1566,6 +1732,8 @@ final class SparkleAppcastParser: NSObject, XMLParserDelegate {
     struct ParsedAppcast {
         let itemCount: Int
         let latestRelease: SparkleRelease?
+        /// A release in the accepted channel that is newer than `latestRelease` but not for this Mac.
+        let incompatibleRelease: SparkleRelease?
     }
 
     private var releases: [SparkleRelease] = []
@@ -1578,6 +1746,10 @@ final class SparkleAppcastParser: NSObject, XMLParserDelegate {
     private var buildVersion: String?
     private var displayVersion: String?
     private var channel: String?
+    private var requirements = SparkleRequirements()
+    private var facts = ReleaseFacts()
+    private var notesURL: URL?
+    private var insideDeltas = false
 
     static func latestRelease(
         in data: Data,
@@ -1594,22 +1766,28 @@ final class SparkleAppcastParser: NSObject, XMLParserDelegate {
     static func parse(
         in data: Data,
         desiredChannel: ReleaseChannel = .stable,
-        allowPrereleaseForStable: Bool = false
+        allowPrereleaseForStable: Bool = false,
+        mac: MacEnvironment = .current
     ) -> ParsedAppcast? {
         let delegate = SparkleAppcastParser()
         let parser = XMLParser(data: data)
         parser.delegate = delegate
         guard parser.parse(), delegate.sawRSS, delegate.sawChannel else { return nil }
-        let latestRelease = delegate.releases.filter {
+        let accepted = delegate.releases.filter {
             ReleaseChannelPolicy.allows(
                 candidate: $0.channel,
                 for: desiredChannel,
                 allowPrereleaseForStable: allowPrereleaseForStable
             )
-        }.max {
+        }
+        let isOlder: (SparkleRelease, SparkleRelease) -> Bool = {
             VersionComparator.compare($0.buildVersion, $1.buildVersion) == .orderedAscending
         }
-        return ParsedAppcast(itemCount: delegate.itemCount, latestRelease: latestRelease)
+        let latestRelease = accepted.filter { $0.requirements.allow(mac) }.max(by: isOlder)
+        let blocked = accepted.filter { !$0.requirements.allow(mac) }.max(by: isOlder)
+        let isBlockedNewer = blocked.map { blocked in latestRelease.map { isOlder($0, blocked) } ?? true } ?? false
+        return ParsedAppcast(itemCount: delegate.itemCount, latestRelease: latestRelease,
+                             incompatibleRelease: isBlockedNewer ? blocked : nil)
     }
 
     func parser(
@@ -1630,7 +1808,15 @@ final class SparkleAppcastParser: NSObject, XMLParserDelegate {
             buildVersion = nil
             displayVersion = nil
             channel = nil
-        } else if insideItem, localName(elementName) == "enclosure" {
+            requirements = SparkleRequirements()
+            facts = ReleaseFacts()
+            notesURL = nil
+            insideDeltas = false
+        } else if insideItem, localName(elementName) == "deltas" {
+            insideDeltas = true
+        } else if insideItem, !insideDeltas, localName(elementName) == "enclosure" {
+            requirements.platform = attributeDict["sparkle:os"] ?? requirements.platform
+            facts.downloadBytes = attributeDict["length"].flatMap { Int64($0) }.flatMap { $0 > 0 ? $0 : nil }
             buildVersion = attributeDict["sparkle:version"]
                 ?? attributeDict.first(where: { localName($0.key) == "version" })?.value
                 ?? buildVersion
@@ -1659,6 +1845,19 @@ final class SparkleAppcastParser: NSObject, XMLParserDelegate {
             displayVersion = value
         case "channel" where !value.isEmpty:
             channel = value
+        case "deltas":
+            insideDeltas = false
+        case "minimumSystemVersion" where !value.isEmpty:
+            requirements.minimumSystem = value
+            facts.minimumSystem = value
+        case "maximumSystemVersion" where !value.isEmpty:
+            requirements.maximumSystem = value
+        case "hardwareRequirements" where !value.isEmpty:
+            requirements.hardware = value
+        case "releaseNotesLink" where value.hasPrefix("https://"):
+            notesURL = URL(string: value)
+        case "pubDate" where !value.isEmpty:
+            facts.publishedAt = Self.publicationDate(value)
         case "item":
             if let buildVersion,
                !buildVersion.isEmpty {
@@ -1666,7 +1865,10 @@ final class SparkleAppcastParser: NSObject, XMLParserDelegate {
                     SparkleRelease(
                         buildVersion: buildVersion,
                         displayVersion: displayVersion ?? buildVersion,
-                        channel: ReleaseChannel(rawValue: channel ?? "stable")
+                        channel: ReleaseChannel(rawValue: channel ?? "stable"),
+                        requirements: requirements,
+                        releaseNotesURL: notesURL,
+                        facts: facts.isEmpty ? nil : facts
                     )
                 )
             }
@@ -1675,6 +1877,16 @@ final class SparkleAppcastParser: NSObject, XMLParserDelegate {
             break
         }
         currentText = ""
+    }
+
+    private static func publicationDate(_ value: String) -> Date? {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        for format in ["EEE, dd MMM yyyy HH:mm:ss Z", "EEE, dd MMM yyyy HH:mm:ss zzz", "dd MMM yyyy HH:mm:ss Z"] {
+            formatter.dateFormat = format
+            if let date = formatter.date(from: value) { return date }
+        }
+        return nil
     }
 
     private func localName(_ value: String) -> String {
@@ -1716,6 +1928,12 @@ private struct VisualStudioCodeRelease: Decodable {
 
 private struct HomebrewCaskRelease: Decodable {
     let version: String
+    let updatesItself: Bool?
+
+    enum CodingKeys: String, CodingKey {
+        case version
+        case updatesItself = "auto_updates"
+    }
 }
 
 private struct AppStoreLookupResponse: Decodable {
@@ -1724,8 +1942,10 @@ private struct AppStoreLookupResponse: Decodable {
         let version: String?
         let releaseNotes: String?
         let trackViewURL: URL?
+        let kind: String?
 
         enum CodingKeys: String, CodingKey {
+            case kind
             case bundleIdentifier = "bundleId"
             case version
             case releaseNotes

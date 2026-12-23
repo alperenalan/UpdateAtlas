@@ -325,7 +325,7 @@ final class AppInventoryViewModel: ObservableObject {
             guard visiting.insert(id).inserted else { return 0 }
             var count = 0
             for child in childrenByParentID[id] ?? [] {
-                if child.updateCheck.availability == .updateAvailable { count += 1 }
+                if child.isConfirmedUpdate { count += 1 }
                 count += countUpdates(child.id, visiting: &visiting)
             }
             visiting.remove(id)
@@ -551,7 +551,7 @@ final class AppInventoryViewModel: ObservableObject {
     private func matchesUpdateAvailability(_ application: InstalledApplication,
                                            _ availability: UpdateAvailability) -> Bool {
         guard application.updateCheck.availability == availability else { return false }
-        if availability == .updateAvailable { return !application.isExcludedFromMainUpdateList }
+        if availability == .updateAvailable { return application.isConfirmedUpdate }
         if availability == .upToDate { return managedUpdateCount(for: application) == 0 }
         return true
     }
@@ -940,13 +940,13 @@ final class AppInventoryViewModel: ObservableObject {
         selectedApplicationID = nil
         let notified = Set(ids)
         for item in applications where notified.contains(CLIInventoryQuery.opaqueID(item.id))
-            || (ids.isEmpty && item.updateCheck.availability == .updateAvailable) {
+            || (ids.isEmpty && item.isConfirmedUpdate) {
             expandAncestors(of: item)
         }
         if applications.isEmpty {
             pendingNotificationIDs = ids
         } else if ids.count == 1, let item = applications.first(where: {
-            CLIInventoryQuery.opaqueID($0.id) == ids[0] && $0.updateCheck.availability == .updateAvailable
+            CLIInventoryQuery.opaqueID($0.id) == ids[0] && $0.isConfirmedUpdate
         }) {
             revealApplication(id: item.id)
         }

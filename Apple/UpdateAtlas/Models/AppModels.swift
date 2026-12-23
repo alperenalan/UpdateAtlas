@@ -420,6 +420,8 @@ struct PackageProvenance: Hashable, Codable, Sendable {
     let installedVersion: String?
     let sourceTap: String?
     let isPinned: Bool
+    /// Where this one package lives, when that differs from its environment. Not part of its identity.
+    var packageLocation: String?
 
     init(
         identifier: String,
@@ -451,7 +453,7 @@ struct PackageProvenance: Hashable, Codable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         case identifier, manager, managerExecutablePath, installLocation, explicitlyInstalled
-        case homepage, summary, isOutdated, latestVersion, installedVersion, sourceTap, isPinned
+        case homepage, summary, isOutdated, latestVersion, installedVersion, sourceTap, isPinned, packageLocation
     }
 
     init(from decoder: Decoder) throws {
@@ -470,6 +472,18 @@ struct PackageProvenance: Hashable, Codable, Sendable {
             sourceTap: values.decodeIfPresent(String.self, forKey: .sourceTap),
             isPinned: values.decodeIfPresent(Bool.self, forKey: .isPinned) ?? false
         )
+        packageLocation = try values.decodeIfPresent(String.self, forKey: .packageLocation)
+    }
+
+    static func isAppleToolchainPath(_ path: String) -> Bool {
+        path.hasPrefix("/usr/bin/") || path.hasPrefix("/Library/Developer/") || path.hasPrefix("/System/")
+            || path.contains("Xcode.app") || path.contains("Xcode-beta.app")
+    }
+
+    /// Xcode and the Command Line Tools ship these packages and replace them as a whole. Packages the
+    /// user installed with the same Python live in the home folder and are not included.
+    var isPartOfAppleToolchain: Bool {
+        manager == .pythonPip && packageLocation.map(Self.isAppleToolchainPath) == true
     }
 
     var environmentLabel: String? {
@@ -480,7 +494,7 @@ struct PackageProvenance: Hashable, Codable, Sendable {
             if path.contains("miniconda") || path.contains("anaconda") || path.contains("miniforge") { return String(localized: "Conda Python", bundle: AppL10n.bundle, locale: AppL10n.locale) }
             if path.hasPrefix("/opt/homebrew/") { return String(localized: "Homebrew Python", bundle: AppL10n.bundle, locale: AppL10n.locale) }
             if path.hasPrefix("/usr/local/") { return String(localized: "Local Python", bundle: AppL10n.bundle, locale: AppL10n.locale) }
-            if path.hasPrefix("/usr/bin/") || path.hasPrefix("/Library/Developer/") || path.hasPrefix("/System/") || path.contains("Xcode.app") {
+            if Self.isAppleToolchainPath(path) {
                 return String(localized: "System Python", bundle: AppL10n.bundle, locale: AppL10n.locale)
             }
             return URL(fileURLWithPath: path).deletingLastPathComponent().lastPathComponent
@@ -578,6 +592,7 @@ enum UpdateCheckSource: String, Codable, Sendable {
     case jsonDocument
     case ideMarketplace
     case minecraftVersionManifest
+    case vendorUpdater
 
     var title: String {
         switch self {
@@ -599,20 +614,26 @@ enum UpdateCheckSource: String, Codable, Sendable {
         case .jsonDocument: String(localized: "Vendor Release Document", bundle: AppL10n.bundle, locale: AppL10n.locale)
         case .ideMarketplace: String(localized: "IDE Extension Marketplace", bundle: AppL10n.bundle, locale: AppL10n.locale)
         case .minecraftVersionManifest: String(localized: "Minecraft Version Manifest", bundle: AppL10n.bundle, locale: AppL10n.locale)
+        case .vendorUpdater: String(localized: "The app’s own updater", bundle: AppL10n.bundle, locale: AppL10n.locale)
         }
     }
 }
 
 struct UpdateCheckResult: Hashable, Codable, Sendable {
-    let availability: UpdateAvailability
+    private(set) var availability: UpdateAvailability
     let installedVersion: String
-    let latestVersion: String?
+    private(set) var latestVersion: String?
     let checkedAt: Date?
     let source: UpdateCheckSource?
-    let detail: String
+    private(set) var detail: String
     let releaseNotesURL: URL?
     let releaseNotesSummary: String?
     let releaseChannel: ReleaseChannel?
+    /// A higher number that was found and deliberately not reported, with the reason.
+    private(set) var candidateVersion: String?
+    private(set) var holdReason: UpdateHoldReason?
+    var isMajorUpgrade: Bool?
+    var facts: ReleaseFacts?
 
     init(
         availability: UpdateAvailability,
@@ -670,17 +691,44 @@ struct UpdateCheckResult: Hashable, Codable, Sendable {
     }
 
     func withDetail(_ detail: String) -> UpdateCheckResult {
-        UpdateCheckResult(
-            availability: availability,
-            installedVersion: installedVersion,
-            latestVersion: latestVersion,
-            checkedAt: checkedAt,
-            source: source,
-            detail: detail,
-            releaseNotesURL: releaseNotesURL,
-            releaseNotesSummary: releaseNotesSummary,
-            releaseChannel: releaseChannel
-        )
+        var copy = self
+        copy.detail = detail
+        return copy
+    }
+
+    func held(candidate: String, reason: UpdateHoldReason, availability: UpdateAvailability? = nil,
+              latestVersion: String? = nil) -> UpdateCheckResult {
+        var copy = self
+        copy.candidateVersion = candidate
+        copy.holdReason = reason
+        copy.isMajorUpgrade = nil
+        if let availability { copy.availability = availability }
+        if let latestVersion { copy.latestVersion = latestVersion }
+        copy.detail = copy.holdExplanation ?? copy.detail
+        return copy
+    }
+
+    /// Plain words for the list of rejected candidates.
+    var holdExplanation: String? {
+        switch holdReason {
+        case nil: nil
+        case .alreadyRunning:
+            String(localized: "Already running. The app updated itself from within, so its package still shows the old number.", bundle: AppL10n.bundle, locale: AppL10n.locale)
+        case .repackaged:
+            String(localized: "Only the packaging number changed. The app itself is the version you have.", bundle: AppL10n.bundle, locale: AppL10n.locale)
+        case .otherPlatform:
+            if let latestVersion {
+                String(localized: "This is the iPhone and iPad version. The latest Mac version is \(latestVersion).", bundle: AppL10n.bundle, locale: AppL10n.locale)
+            } else {
+                String(localized: "This may be the iPhone and iPad version. The App Store did not confirm a Mac version.", bundle: AppL10n.bundle, locale: AppL10n.locale)
+            }
+        case .homebrewOnly:
+            String(localized: "Listed by Homebrew, but the app’s own updater has not confirmed it.", bundle: AppL10n.bundle, locale: AppL10n.locale)
+        case .vendorNotOffering:
+            String(localized: "Listed by Homebrew, but the app’s own updater does not offer it yet.", bundle: AppL10n.bundle, locale: AppL10n.locale)
+        case .incompatibleSystem:
+            String(localized: "The publisher does not offer this release for this Mac or this macOS version.", bundle: AppL10n.bundle, locale: AppL10n.locale)
+        }
     }
 }
 
@@ -1014,6 +1062,17 @@ struct InstalledApplication: Identifiable, Hashable, Sendable {
     var isExcludedFromMainUpdateList: Bool {
         isSystemPythonPackage && InventorySettings.hideSystemPythonUpdates()
     }
+    /// The one definition of "you have an update", shared by the list, counts, menu bar and notifications.
+    var isConfirmedUpdate: Bool {
+        updateCheck.availability == .updateAvailable && !isExcludedFromMainUpdateList
+            && !isAwaitingDecision && !SkippedVersions.contains(self)
+    }
+    /// A new major version that may cost money; shown apart and never counted.
+    var isAwaitingDecision: Bool {
+        updateCheck.availability == .updateAvailable && updateCheck.isMajorUpgrade == true
+            && !isExcludedFromMainUpdateList && UpdateEvidenceSettings.current().separateMajorUpgrades
+            && !SkippedVersions.contains(self)
+    }
     var supportsAutoOrDirectUpdate: Bool {
         if bundleIdentifier == HomebrewIdentity.bundleIdentifier
             || bundleIdentifier == NPMIdentity.bundleIdentifier { return false }
@@ -1155,8 +1214,7 @@ enum UpdateStatKind: String, CaseIterable, Hashable, Sendable {
     }
 
     func includes(_ application: InstalledApplication) -> Bool {
-        guard application.updateCheck.availability == .updateAvailable,
-              !application.isExcludedFromMainUpdateList else { return false }
+        guard application.isConfirmedUpdate else { return false }
         return switch self {
         case .applications: application.participatesInPrimaryApplicationViews
         case .autoUpdateReady: application.supportsAutoOrDirectUpdate

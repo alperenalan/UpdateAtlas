@@ -24,6 +24,8 @@ struct CLIPreferences {
         "include-system": .init(key: InventorySettings.includeSystemApplicationsKey, fallback: .bool(false)),
         "hide-system-python": .init(key: InventorySettings.hideSystemPythonUpdatesKey, fallback: .bool(true)),
         "allow-prerelease": .init(key: ReleaseChannelSettings.allowPrereleaseForStableKey, fallback: .bool(false)),
+        "separate-major-upgrades": .init(key: UpdateEvidenceSettings.separateMajorUpgradesKey, fallback: .bool(true)),
+        "show-homebrew-only": .init(key: UpdateEvidenceSettings.showHomebrewOnlyKey, fallback: .bool(false)),
         "docker": .init(key: DiscoveryConfiguration.dockerKey, fallback: .bool(false)),
         "menu-bar": .init(key: MenuBarSettings.enabledKey, fallback: .bool(MenuBarSettings.defaultEnabled)),
         "menu-bar-icons": .init(key: MenuBarSettings.showAppIconsKey, fallback: .bool(MenuBarSettings.defaultShowAppIcons)),

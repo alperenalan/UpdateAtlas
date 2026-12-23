@@ -162,8 +162,7 @@ final class UpdateAtlasMenuBarController: NSObject, NSMenuDelegate {
     @objc private func openUpdate(_ sender: NSMenuItem) {
         guard let id = sender.representedObject as? String, let viewModel,
               let application = viewModel.applications.first(where: {
-                  $0.id == id && $0.updateCheck.availability == .updateAvailable
-                      && !$0.isExcludedFromMainUpdateList
+                  $0.id == id && $0.isConfirmedUpdate
               }) else { return }
         if viewModel.isScanning || DirectUpdateService.shared.activeApplicationID != nil {
             viewModel.revealApplication(id: id)

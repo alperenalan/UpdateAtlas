@@ -89,8 +89,7 @@ struct UpdateNotificationLedger {
         let allowPackages = UpdateNotificationSettings.notifyPackages(in: defaults)
         var seen = Set<String>()
         return items.compactMap { item in
-            guard item.updateCheck.availability == .updateAvailable,
-                  !item.isExcludedFromMainUpdateList,
+            guard item.isConfirmedUpdate,
                   let version = item.updateCheck.latestVersion?.trimmingCharacters(in: .whitespacesAndNewlines),
                   !version.isEmpty, seen.insert(item.id).inserted else { return nil }
             if item.isPackageManagerItem {

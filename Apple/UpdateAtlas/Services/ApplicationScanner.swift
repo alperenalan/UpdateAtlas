@@ -1028,6 +1028,13 @@ struct ApplicationScanner: Sendable {
             displayVersion = runtimeVersion
             buildVersion = runtimeVersion
         }
+        if let payload = RunningVersionMetadata.payload(
+            bundleIdentifier: bundleIdentifier, bundleVersion: displayVersion) {
+            stringInfo[RunningVersionMetadata.bundleVersionKey] = displayVersion
+            stringInfo[RunningVersionMetadata.evidenceKey] = payload.file
+            displayVersion = payload.version
+            buildVersion = payload.version
+        }
         if let storeMetadata = ApplicationBundleMetadataReader.appStoreMetadata(at: url) {
             if let itemID = storeMetadata["itemId"] as? NSNumber {
                 stringInfo["AppStoreItemID"] = itemID.stringValue

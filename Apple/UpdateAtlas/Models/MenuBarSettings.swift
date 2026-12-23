@@ -31,7 +31,7 @@ struct MenuBarUpdateSummary: Equatable {
         var games = 0
         var packages = 0
 
-        for item in installed where item.updateCheck.availability == .updateAvailable && !item.isExcludedFromMainUpdateList {
+        for item in installed where item.isConfirmedUpdate {
             guard seenIDs.insert(item.id).inserted else { continue }
             if item.isPackageManagerItem {
                 packages += 1
@@ -51,9 +51,7 @@ enum MenuBarUpdateList {
     static func items(in installed: [InstalledApplication]) -> [InstalledApplication] {
         var seen = Set<String>()
         return installed.filter {
-            $0.updateCheck.availability == .updateAvailable
-                && !$0.isExcludedFromMainUpdateList
-                && seen.insert($0.id).inserted
+            $0.isConfirmedUpdate && seen.insert($0.id).inserted
         }.sorted {
             let order = $0.name.localizedStandardCompare($1.name)
             return order == .orderedSame ? $0.id < $1.id : order == .orderedAscending

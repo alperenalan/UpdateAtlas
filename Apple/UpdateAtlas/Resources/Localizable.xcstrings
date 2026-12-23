@@ -1,6 +1,94 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Already running. The app updated itself from within, so its package still shows the old number." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Zaten çalışıyor. Uygulama kendini içeriden güncellemiş, bu yüzden paketinde hâlâ eski numara yazıyor." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Уже работает. Приложение обновило себя изнутри, поэтому в его пакете указан старый номер." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Läuft bereits. Die App hat sich intern aktualisiert, daher zeigt ihr Paket noch die alte Nummer." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Déjà active. L’app s’est mise à jour de l’intérieur ; son paquet affiche donc encore l’ancien numéro." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已在运行。该 App 已在内部自行更新，因此其软件包仍显示旧版本号。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "すでに動作中です。アプリが内部で自身を更新したため、パッケージには古い番号が残っています。" } }
+    } },
+    "Only the packaging number changed. The app itself is the version you have." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Yalnızca paketleme numarası değişmiş. Uygulamanın kendisi sendeki sürümle aynı." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Изменился только номер сборки пакета. Само приложение той же версии, что и у вас." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Nur die Paketnummer hat sich geändert. Die App selbst ist die Version, die du hast." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Seul le numéro d’empaquetage a changé. L’app est bien la version que vous avez." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "仅打包编号发生了变化。App 本身就是你当前的版本。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "変わったのはパッケージ番号だけです。アプリ自体はお使いのバージョンと同じです。" } }
+    } },
+    "This is the iPhone and iPad version. The latest Mac version is %@." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bu, iPhone ve iPad sürümü. Mac’teki son sürüm %@." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Это версия для iPhone и iPad. Последняя версия для Mac: %@." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Das ist die Version für iPhone und iPad. Die neueste Mac-Version ist %@." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Il s’agit de la version iPhone et iPad. La dernière version Mac est %@." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "这是 iPhone 和 iPad 版本。最新的 Mac 版本为 %@。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "これはiPhoneとiPad用のバージョンです。Mac用の最新バージョンは%@です。" } }
+    } },
+    "This may be the iPhone and iPad version. The App Store did not confirm a Mac version." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bu, iPhone ve iPad sürümü olabilir. App Store bir Mac sürümü doğrulamadı." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Возможно, это версия для iPhone и iPad. App Store не подтвердил версию для Mac." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Das könnte die Version für iPhone und iPad sein. Der App Store hat keine Mac-Version bestätigt." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Il s’agit peut-être de la version iPhone et iPad. L’App Store n’a pas confirmé de version Mac." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "这可能是 iPhone 和 iPad 版本。App Store 未确认 Mac 版本。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "iPhoneとiPad用のバージョンの可能性があります。App StoreではMac用バージョンを確認できませんでした。" } }
+    } },
+    "Listed by Homebrew, but the app’s own updater has not confirmed it." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew’da görünüyor ama uygulamanın kendi güncelleyicisi doğrulamadı." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Есть в Homebrew, но собственное средство обновления приложения это не подтвердило." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Bei Homebrew gelistet, aber vom eigenen Updater der App nicht bestätigt." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Répertoriée par Homebrew, mais non confirmée par l’outil de mise à jour de l’app." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew 已列出，但 App 自带的更新程序尚未确认。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "Homebrewには掲載されていますが、アプリ自身のアップデータでは確認できていません。" } }
+    } },
+    "Listed by Homebrew, but the app’s own updater does not offer it yet." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew’da görünüyor ama uygulamanın kendi güncelleyicisi henüz sunmuyor." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Есть в Homebrew, но собственное средство обновления приложения пока его не предлагает." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Bei Homebrew gelistet, aber der eigene Updater der App bietet sie noch nicht an." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Répertoriée par Homebrew, mais l’outil de mise à jour de l’app ne la propose pas encore." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew 已列出，但 App 自带的更新程序尚未提供。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "Homebrewには掲載されていますが、アプリ自身のアップデータはまだ提供していません。" } }
+    } },
+    "The publisher does not offer this release for this Mac or this macOS version." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Yayıncı bu sürümü bu Mac ya da bu macOS sürümü için sunmuyor." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Издатель не предлагает этот выпуск для этого Mac или этой версии macOS." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Der Herausgeber bietet diese Version nicht für diesen Mac oder diese macOS-Version an." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "L’éditeur ne propose pas cette version pour ce Mac ou cette version de macOS." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "发布者未针对此 Mac 或此 macOS 版本提供该版本。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "提供元はこのリリースをこのMacまたはこのmacOSバージョン向けに提供していません。" } }
+    } },
+    "This package ships inside Apple’s developer tools and changes only when Xcode is updated." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bu paket Apple’ın geliştirici araçlarının içinde gelir ve yalnızca Xcode güncellenince değişir." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Этот пакет входит в инструменты разработчика Apple и меняется только при обновлении Xcode." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Dieses Paket ist Teil der Entwicklerwerkzeuge von Apple und ändert sich nur mit einem Xcode-Update." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ce paquet fait partie des outils de développement d’Apple et ne change qu’avec une mise à jour de Xcode." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "此软件包内置于 Apple 开发者工具中，仅在更新 Xcode 时才会变化。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "このパッケージはAppleのデベロッパツールに含まれており、Xcodeのアップデート時にのみ変わります。" } }
+    } },
+    "The app’s own updater offers this version." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Uygulamanın kendi güncelleyicisi bu sürümü sunuyor." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Собственное средство обновления приложения предлагает эту версию." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Der eigene Updater der App bietet diese Version an." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "L’outil de mise à jour de l’app propose cette version." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "App 自带的更新程序提供此版本。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "アプリ自身のアップデータがこのバージョンを提供しています。" } }
+    } },
+    "The App Store did not confirm a Mac version, so no comparison was made." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "App Store bir Mac sürümü doğrulamadı, bu yüzden karşılaştırma yapılmadı." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "App Store не подтвердил версию для Mac, поэтому сравнение не выполнялось." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Der App Store hat keine Mac-Version bestätigt, daher wurde nichts verglichen." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "L’App Store n’a pas confirmé de version Mac ; aucune comparaison n’a été effectuée." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "App Store 未确认 Mac 版本，因此未进行比较。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "App StoreでMac用バージョンを確認できなかったため、比較は行いませんでした。" } }
+    } },
+    "The app’s own updater" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Uygulamanın kendi güncelleyicisi" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Собственное средство обновления" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Eigener Updater der App" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Outil de mise à jour de l’app" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "App 自带的更新程序" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "アプリ自身のアップデータ" } }
+    } },
     "Homebrew Formula Catalog" : { "localizations" : {
       "tr" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew Formül Kataloğu" } },
       "ru" : { "stringUnit" : { "state" : "translated", "value" : "Каталог формул Homebrew" } },

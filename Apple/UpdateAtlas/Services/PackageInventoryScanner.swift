@@ -153,7 +153,7 @@ struct PackageInventoryScanner: Sendable {
             if let runtime { candidates.append(runtime) }
             guard let result = run(
                 executable: python,
-                arguments: ["-m", "pip", "list", "--format=json"], timeout: 5
+                arguments: ["-m", "pip", "list", "--format=json", "-v"], timeout: 5
             ) else { continue }
             let outdated = run(
                 executable: python,
@@ -567,7 +567,7 @@ struct PackageInventoryScanner: Sendable {
             else { return nil }
             let version = package["version"] as? String ?? "Unknown"
             let latestVersion = outdated?[name.lowercased()]
-            let provenance = PackageProvenance(
+            var provenance = PackageProvenance(
                 identifier: name,
                 manager: .pythonPip,
                 managerExecutablePath: executablePath,
@@ -578,6 +578,7 @@ struct PackageInventoryScanner: Sendable {
                 isOutdated: outdated.map { $0[name.lowercased()] != nil },
                 latestVersion: latestVersion
             )
+            provenance.packageLocation = package["location"] as? String
             return packageCandidate(
                 provenance: provenance,
                 name: name,

@@ -47,6 +47,8 @@ enum UpdateAtlasCLI {
             inventory commands may still contact their configured registries.
             check refreshes the catalog and checks available update sources over the network.
             Both commands print schema-versioned JSON to stdout. No updates are installed.
+            candidateVersion with holdReason names a higher number that was found and rejected.
+            isMajorUpgrade marks a new major version that may need a new license.
             Optional updateAction describes a GUI confirmation or App Store page action,
             never an installation performed by this command.
             Live progress goes to stderr in terminals; pipes remain quiet by default.
@@ -134,7 +136,8 @@ enum UpdateAtlasCLI {
         )
         progress.update("Classifying \(inventory.candidates.count) discovered items…")
         let detected = UpdateDetectionEngine().classify(inventory.candidates, catalog: catalog)
-        let items = command == .check && !query.offline ? await UpdateCheckService(allowPrereleaseForStable: ReleaseChannelSettings.current(from: preferences)).check(
+        let items = command == .check && !query.offline ? await UpdateCheckService(allowPrereleaseForStable: ReleaseChannelSettings.current(from: preferences),
+            evidence: .current(from: preferences)).check(
             detected, control: control,
             progress: { done, total in progress.update("Checking update sources · \(done)/\(total) items") }
         ) : detected
@@ -315,6 +318,9 @@ enum UpdateAtlasCLI {
         let releaseChannel: String
         let checkSource: String?
         let checkDetail: String?
+        let isMajorUpgrade: Bool?
+        let candidateVersion: String?
+        let holdReason: String?
         let path: String?
         let discovery: DiscoveryFacts?
 
@@ -343,6 +349,9 @@ enum UpdateAtlasCLI {
             checkSource = item.updateCheck.source?.rawValue
             // Provider diagnostics may contain local paths; keep the default JSON path-free.
             checkDetail = includePath ? item.updateCheck.detail : nil
+            isMajorUpgrade = item.updateCheck.isMajorUpgrade
+            candidateVersion = item.updateCheck.candidateVersion
+            holdReason = item.updateCheck.holdReason?.rawValue
             path = includePath ? item.path : nil
             discovery = item.discovery
         }

@@ -4,6 +4,23 @@ All notable changes to Update Atlas are documented here. The project follows sem
 
 ## Unreleased
 
+### Fixed
+
+- False updates. A higher version number is reported only when it belongs to this installation:
+  - Apps that update themselves from within (Obsidian) are compared by the version that runs.
+  - A packaging suffix alone ("5.0.9" and "5.0.9-2") is not an update.
+  - The App Store's iPhone and iPad version is no longer offered to a Mac app; the Mac page decides.
+  - For self-updating apps Homebrew is only a hint. The app's own feed or updater must confirm it.
+  - Sparkle releases for another macOS version or processor are skipped.
+  - Python packages inside Xcode are left to Xcode.
+- Homebrew casks with a build suffix ("1.6.1,5833…") are compared by release instead of being skipped.
+
+### Added
+
+- New major versions that may need a new license wait for a decision and stay out of the count.
+- CLI: `candidateVersion`, `holdReason`, `isMajorUpgrade`, and the settings
+  `separate-major-upgrades` and `show-homebrew-only`.
+
 ## 0.1.0 — 2026-10-25
 
 First public release: signed and notarized for Apple silicon Macs running macOS 14 or later,

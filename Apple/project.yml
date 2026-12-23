@@ -104,6 +104,7 @@ targets:
       - UpdateAtlas/Models/DirectUpdatePolicy.swift
       - UpdateAtlas/Models/ManagerUpdatePolicy.swift
       - UpdateAtlas/Models/ReleaseChannels.swift
+      - UpdateAtlas/Models/UpdateEvidence.swift
       - UpdateAtlas/Models/RemoteCatalog.swift
       - UpdateAtlas/Services/CLIScanProgress.swift
       - UpdateAtlas/Services/ApplicationScanner.swift

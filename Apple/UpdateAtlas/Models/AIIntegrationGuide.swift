@@ -43,6 +43,11 @@ enum AIIntegrationGuide {
           `~/.local/bin/update-atlas scan --kind virtualMachine --no-progress`
         - Inspect children of a manager or Wine bottle (use the opaque `id` from a previous scan):
           `~/.local/bin/update-atlas scan --children-of <OPAQUE_ID> --no-progress`
+
+        ## Reading Update Results
+
+        - `updateStatus: updateAvailable` is a confirmed update. With `isMajorUpgrade: true` it may need a new license; ask the user first.
+        - `candidateVersion` with `holdReason` is a higher number that was found and rejected. Do not present it as an update.
         """
     }
 }
