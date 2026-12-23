@@ -808,14 +808,13 @@ final class AppInventoryViewModel: ObservableObject {
         guard !Task.isCancelled, !control.shouldStop else { finishInterruptedScan(control); return }
 
         let scanDate = Date()
-        if scanResult.diagnostics.isEmpty {
-            do {
-                try historyStore.recordScan(checked, at: scanDate, isComplete: true)
-                historyEvents = historyStore.events
-                historyError = nil
-            } catch {
-                historyError = String(localized: "History could not be read or saved.", bundle: AppL10n.bundle, locale: AppL10n.locale)
-            }
+        do {
+            try historyStore.recordScan(checked, at: scanDate,
+                                        unreadSources: Set(scanResult.diagnostics.map(\.source)))
+            historyEvents = historyStore.events
+            historyError = nil
+        } catch {
+            historyError = String(localized: "History could not be read or saved.", bundle: AppL10n.bundle, locale: AppL10n.locale)
         }
         catalogSnapshot = snapshot
         applications = checked

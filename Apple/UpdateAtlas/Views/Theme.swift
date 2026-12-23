@@ -43,8 +43,10 @@ struct AtlasButtonStyle: ButtonStyle {
         let accent = AppAccentColor(rawValue: accentRawValue) ?? .atlas
         configuration.label
             .font(.system(size: 13, weight: .medium))
-            .lineLimit(1)
+            .lineLimit(fillsWidth ? 2 : 1)
+            .multilineTextAlignment(.center)
             .padding(.horizontal, 14)
+            .padding(.vertical, fillsWidth ? 6 : 0)
             .frame(maxWidth: fillsWidth ? .infinity : nil, minHeight: 34)
             .foregroundStyle(role == .primary ? (accent.prefersDarkCheckmark ? Color.black : .white) : Theme.text)
             .background(role == .primary ? accent.buttonColor : Theme.secondaryButton,

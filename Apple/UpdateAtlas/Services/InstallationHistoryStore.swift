@@ -26,6 +26,10 @@ struct InstallationHistoryStore {
         var hasBaseline = false
         var observations: [String: Observation] = [:]
         var events: [InstallationHistoryEvent] = []
+        /// Sources the last recorded scan could not read. True: the known items were recorded
+        /// without this source. False: it failed for the first time and nothing was recorded.
+        /// Optional because files written before this field exist.
+        var unreadSources: [String: Bool]?
     }
 
     static var defaultURL: URL {
@@ -72,16 +76,32 @@ struct InstallationHistoryStore {
         events.filter { $0.itemID == itemID }
     }
 
-    mutating func recordScan(_ items: [InstalledApplication], at date: Date, isComplete: Bool) throws {
+    /// A source that cannot be read hides its items and can make another source list them under
+    /// a different identity. So nothing is marked absent while a source is unread, and unknown
+    /// items count as new only when the same sources were unread in the scan before.
+    mutating func recordScan(_ items: [InstalledApplication], at date: Date, unreadSources: Set<String> = []) throws {
         if let loadError { throw loadError }
-        guard isComplete, !items.isEmpty else { return }
+        guard !items.isEmpty else { return }
         var next = document
+        let before = next.unreadSources ?? [:]
+        let firstFailures = next.hasBaseline ? unreadSources.filter { before[$0] == nil } : []
+        guard firstFailures.isEmpty else {
+            // Probably a passing failure: leave everything to the next scan.
+            next.unreadSources = before.merging(firstFailures.map { ($0, false) }) { old, _ in old }
+            try save(next)
+            document = next
+            return
+        }
+        let reportsNewItems = next.hasBaseline
+            && before.filter(\.value).allSatisfy { unreadSources.contains($0.key) }
+            && unreadSources.allSatisfy { before[$0] == true }
+        next.unreadSources = Dictionary(uniqueKeysWithValues: unreadSources.map { ($0, true) })
         let tracked = items.filter(Self.isTracked).reduce(into: [String: InstalledApplication]()) {
             $0[$1.id] = $1
         }
         for id in tracked.keys.sorted() {
             guard let item = tracked[id] else { continue }
-            let version = Self.knownVersion(item)
+            let version = Self.knownVersion(item) ?? next.observations[id]?.version
             if let old = next.observations[id] {
                 if !old.isPresent {
                     next.events.append(.init(id: UUID(), itemID: id, name: item.name,
@@ -90,14 +110,16 @@ struct InstallationHistoryStore {
                     next.events.append(.init(id: UUID(), itemID: id, name: item.name,
                         kind: .versionChanged, observedAt: date, previousVersion: prior, version: version))
                 }
-            } else if next.hasBaseline {
+            } else if reportsNewItems {
                 next.events.append(.init(id: UUID(), itemID: id, name: item.name,
                     kind: .newlyDetected, observedAt: date, previousVersion: nil, version: version))
             }
             next.observations[id] = Observation(name: item.name, version: version, isPresent: true)
         }
-        for id in Array(next.observations.keys) where tracked[id] == nil {
-            next.observations[id]?.isPresent = false
+        if unreadSources.isEmpty {
+            for id in Array(next.observations.keys) where tracked[id] == nil {
+                next.observations[id]?.isPresent = false
+            }
         }
         next.hasBaseline = true
         try save(next)

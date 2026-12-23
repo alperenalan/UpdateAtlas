@@ -96,7 +96,11 @@ struct LocalDiscoveryProvider: Sendable {
                     support.appendingPathComponent("GOG.com/Galaxy/Storage/galaxy-2.0.db")] {
             guard FileManager.default.fileExists(atPath: url.path), !control.shouldStop else { continue }
             do {
-                let response = try run("/usr/bin/sqlite3", ["-readonly", "-json", url.path,
+                // Galaxy uses write-ahead logging. While it is closed the log files are gone and a
+                // read-only connection may not create them, so the resting file is read as immutable.
+                let isResting = !FileManager.default.fileExists(atPath: url.path + "-wal")
+                let database = isResting ? url.absoluteString + "?immutable=1" : url.path
+                let response = try run("/usr/bin/sqlite3", ["-readonly", "-json", database,
                     "SELECT productId, installationPath FROM InstalledBaseProducts LIMIT 2001;"], control)
                 guard response.terminationStatus == 0 else { throw PackageCommandError.failed(.commandFailed) }
                 result.candidates += try Self.galaxyGames(data: response.output.isEmpty ? Data("[]".utf8) : response.output)

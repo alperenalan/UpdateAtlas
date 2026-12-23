@@ -16,6 +16,10 @@ All notable changes to Update Atlas are documented here. The project follows sem
 - Homebrew names with a version or channel ("python@3.14") get the right update command. Homebrew
   dependencies offer that command instead of a website link.
 - Homebrew casks with a build suffix ("1.6.1,5833…") are compared by release instead of being skipped.
+- History works when a source cannot be read, such as a folder that macOS protects. Before, one unreadable
+  source kept it empty.
+- GOG Galaxy games are found while Galaxy is closed.
+- In a narrow window the buttons of an update move below its text instead of cutting the name and version.
 
 ### Changed
 

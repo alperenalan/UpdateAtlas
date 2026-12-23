@@ -35,15 +35,17 @@ struct OnboardingView: View {
             }
             HStack(spacing: 14) {
                 Toggle(AppL10n.text("Check every day on its own"), isOn: $checksDaily).toggleStyle(.checkbox)
+                    .layoutPriority(1)
                 Spacer(minLength: 12)
                 Picker(AppL10n.text("Language"), selection: $preferences.languageCode) {
                     ForEach(LanguageSettings.primaryLanguages) { Text($0.displayTitle).tag($0.id) }
                 }
-                .labelsHidden().fixedSize()
+                .labelsHidden().frame(minWidth: 140, maxWidth: 170)
                 Button(AppL10n.text("Start Scanning")) {
                     do { try onStart(preferences, checksDaily) } catch { startError = error.localizedDescription }
                 }
                 .atlasButton(.primary)
+                .fixedSize()
                 .keyboardShortcut(.defaultAction)
             }
             .font(.system(size: 14))

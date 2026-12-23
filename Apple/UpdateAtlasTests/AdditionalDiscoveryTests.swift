@@ -121,6 +121,26 @@ struct AdditionalDiscoveryTests {
         #expect(failure?.operation == .gogInstalledTable)
     }
 
+    @Test func galaxyDatabaseInWriteAheadModeIsReadWhileGalaxyIsClosed() throws {
+        let root = try fixture(); defer { try? FileManager.default.removeItem(at: root) }
+        let shared = root.appendingPathComponent("Shared #1 files")
+        let db = shared.appendingPathComponent("GOG.com/Galaxy/Storage/galaxy-2.0.db")
+        try FileManager.default.createDirectory(at: db.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let game = root.appendingPathComponent("Game")
+        try write("binary", game.appendingPathComponent("Game.exe"))
+        let path = game.path.replacingOccurrences(of: "'", with: "''")
+        let created = try PackageCommandRunner.run(executable: "/usr/bin/sqlite3", arguments: [db.path,
+            "PRAGMA journal_mode=WAL; CREATE TABLE InstalledBaseProducts(productId INTEGER, installationPath TEXT); INSERT INTO InstalledBaseProducts VALUES(123, '\(path)'); PRAGMA wal_checkpoint(TRUNCATE);"], control: ScanControl())
+        #expect(created.terminationStatus == 0)
+        // Galaxy removes both files when it quits; Apple's sqlite3 keeps them.
+        for suffix in ["-wal", "-shm"] { try? FileManager.default.removeItem(atPath: db.path + suffix) }
+        let result = LocalDiscoveryProvider(home: root, shared: shared, applicationRoots: [])
+            .scan(configuration: .init(), control: ScanControl())
+        #expect(result.diagnostics.isEmpty)
+        #expect(result.candidates.count == 1)
+        #expect(!FileManager.default.fileExists(atPath: db.path + "-wal"))
+    }
+
     @Test func selectedFoldersIgnoreNestedBundlesSymlinksAndCapTraversal() throws {
         let root = try fixture(); defer { try? FileManager.default.removeItem(at: root) }
         try bundle(root.appendingPathComponent("Main.app"), id: "test.main")

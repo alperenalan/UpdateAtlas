@@ -177,36 +177,15 @@ struct UpdateCard: View {
 
     var body: some View {
         let isSelected = viewModel.selectedApplicationID == application.id
-        HStack(spacing: 12) {
-            Button { viewModel.selectedApplicationID = application.id } label: {
-                HStack(spacing: 14) {
-                    ApplicationIcon(application: application, size: 44)
-                    VStack(alignment: .leading, spacing: 3) {
-                        // The name must stay readable beside the open inspector in a narrow window.
-                        ViewThatFits(in: .horizontal) {
-                            HStack(alignment: .firstTextBaseline, spacing: 12) { name; versionChange }
-                            VStack(alignment: .leading, spacing: 3) { name; versionChange }
-                        }
-                        Text(detail).font(.system(size: 13)).foregroundStyle(Theme.muted)
-                            .lineLimit(isDecision ? 2 : 1)
-                    }
-                    Spacer(minLength: 0)
-                }
-                .contentShape(Rectangle())
+        // Beside the open inspector the buttons move below the text instead of cutting it.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                summary
+                if showsActions { actions }
             }
-            .buttonStyle(.plain)
-            .allowsHitTesting(showsActions)
-            .accessibilityElement(children: .combine)
-            .accessibilityHint(AppL10n.text("Shows the evidence"))
-            if showsActions {
-                if isDecision {
-                    if let url = MenuBarUpdateAction.releasePageURL(for: application) {
-                        Button(AppL10n.text("Release notes")) { viewModel.openURL(url) }.atlasButton()
-                    }
-                    Button(skipTitle) { viewModel.skipVersion(of: application) }.atlasButton()
-                } else {
-                    UpdateActionButton(application: application, viewModel: viewModel)
-                }
+            VStack(alignment: .leading, spacing: 10) {
+                summary
+                if showsActions { HStack(spacing: 12) { actions }.padding(.leading, 58) }
             }
         }
         .padding(.horizontal, 16)
@@ -216,6 +195,41 @@ struct UpdateCard: View {
         .contextMenu {
             Button(AppL10n.text("Skip this version")) { viewModel.skipVersion(of: application) }
             Button("Show in Finder") { viewModel.showInFinder(application) }
+        }
+    }
+
+    private var summary: some View {
+        Button { viewModel.selectedApplicationID = application.id } label: {
+            HStack(spacing: 14) {
+                ApplicationIcon(application: application, size: 44)
+                VStack(alignment: .leading, spacing: 3) {
+                    // The name must stay readable beside the open inspector in a narrow window.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: 12) { name; versionChange }
+                        VStack(alignment: .leading, spacing: 3) { name; versionChange }
+                    }
+                    Text(detail).font(.system(size: 13)).foregroundStyle(Theme.muted)
+                        .lineLimit(isDecision ? 2 : 1)
+                }
+                // The ideal width decides when the buttons move: enough for a long version pair.
+                .frame(idealWidth: 190, maxWidth: .infinity, alignment: .leading)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .allowsHitTesting(showsActions)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(AppL10n.text("Shows the evidence"))
+    }
+
+    @ViewBuilder private var actions: some View {
+        if isDecision {
+            if let url = MenuBarUpdateAction.releasePageURL(for: application) {
+                Button(AppL10n.text("Release notes")) { viewModel.openURL(url) }.atlasButton()
+            }
+            Button(skipTitle) { viewModel.skipVersion(of: application) }.atlasButton()
+        } else {
+            UpdateActionButton(application: application, viewModel: viewModel)
         }
     }
 
