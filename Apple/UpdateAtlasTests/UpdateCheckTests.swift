@@ -295,6 +295,114 @@ final class UpdateCheckTests: XCTestCase {
         XCTAssertEqual(checked.updateCheck.latestVersion, "0.22.2")
     }
 
+    func testStandaloneClaudeAndCodexRefreshAgainstPublisherStableReleases() async throws {
+        let catalog = RemoteCatalog(schemaVersion: 1, catalogID: "fixture", revision: 1,
+            generatedAt: Date(), expiresAt: nil, entries: [])
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [ProviderFallbackURLProtocol.self]
+        let session = URLSession(configuration: configuration)
+        defer { session.invalidateAndCancel(); ProviderFallbackURLProtocol.responses = [:] }
+
+        let cases: [(id: String, owner: String, binary: String, installed: String,
+                     latest: String, url: String, response: String, source: UpdateCheckSource)] = [
+            ("claude-code", "Claude Code", "claude", "2.1.313", "2.1.314",
+             "https://downloads.claude.ai/claude-code-releases/latest", "2.1.314", .jsonDocument),
+            ("codex-cli", "Codex", "codex", "0.165.0", "0.166.0",
+             "https://api.github.com/repos/openai/codex/releases/latest",
+             #"{"tag_name":"rust-v0.166.0","name":"0.166.0","draft":false,"prerelease":false}"#,
+             .githubReleases)
+        ]
+        let checker = UpdateCheckService(session: session)
+        for item in cases {
+            ProviderFallbackURLProtocol.responses = [item.url: (200, Data(item.response.utf8))]
+            func candidate(_ version: String, proven: Bool = true) -> ApplicationCandidate {
+                ApplicationCandidate(path: "/Users/fixture/.local/bin/\(item.binary)",
+                    name: item.owner, bundleIdentifier: "direct-cli:\(item.id)",
+                    displayVersion: version, buildVersion: "", teamIdentifier: nil,
+                    parentManagerBundleIdentifier: nil, isSystemApplication: false,
+                    info: ["DirectInstallSource": "https://example.com/install",
+                           "DirectInstallOwner": item.owner,
+                           "DirectInstallUpdateChannel": item.id == "claude-code" ? "latest" : "",
+                           "DirectInstallVersionProven": proven ? "true" : "false"],
+                    kind: .commandLineTool)
+            }
+
+            let before = try XCTUnwrap(UpdateDetectionEngine().classify([candidate(item.installed)], catalog: catalog).first)
+            XCTAssertEqual(before.status, .supported)
+            XCTAssertEqual(before.mechanism, .publisherCLIInstaller)
+            XCTAssertEqual(before.versionProvider?.url.absoluteString, item.url)
+            let beforeCheck = await checker.check([before])
+            let available = try XCTUnwrap(beforeCheck.first)
+            XCTAssertEqual(available.updateCheck.availability, .updateAvailable)
+            XCTAssertEqual(available.updateCheck.latestVersion, item.latest)
+            XCTAssertEqual(available.updateCheck.source, item.source)
+
+            let after = try XCTUnwrap(UpdateDetectionEngine().classify([candidate(item.latest)], catalog: catalog).first)
+            let afterCheck = await checker.check([after])
+            let current = try XCTUnwrap(afterCheck.first)
+            XCTAssertEqual(current.updateCheck.availability, .upToDate)
+            XCTAssertEqual(current.updateCheck.latestVersion, item.latest)
+
+            let unproven = try XCTUnwrap(UpdateDetectionEngine().classify([candidate(item.latest, proven: false)], catalog: catalog).first)
+            XCTAssertEqual(unproven.status, .needsCatalog)
+            XCTAssertNil(unproven.versionProvider)
+        }
+
+        let stableURL = "https://downloads.claude.ai/claude-code-releases/stable"
+        ProviderFallbackURLProtocol.responses = [stableURL: (200, Data("2.1.308\n".utf8))]
+        let stableCandidate = ApplicationCandidate(path: "/Users/fixture/.local/bin/claude",
+            name: "Claude Code", bundleIdentifier: "direct-cli:claude-code",
+            displayVersion: "2.1.308", buildVersion: "", teamIdentifier: nil,
+            parentManagerBundleIdentifier: nil, isSystemApplication: false,
+            info: ["DirectInstallSource": "https://code.claude.com/docs/en/setup",
+                   "DirectInstallOwner": "Claude Code", "DirectInstallVersionProven": "true",
+                   "DirectInstallUpdateChannel": "stable"], kind: .commandLineTool)
+        let stable = try XCTUnwrap(UpdateDetectionEngine().classify([stableCandidate], catalog: catalog).first)
+        let stableCheck = await checker.check([stable])
+        XCTAssertEqual(stable.versionProvider?.url.absoluteString, stableURL)
+        XCTAssertEqual(stableCheck.first?.updateCheck.availability, .upToDate)
+        XCTAssertEqual(stableCheck.first?.updateCheck.latestVersion, "2.1.308")
+    }
+
+    func testAntigravityCLIManifestResolvesAfterObservedVersion() async throws {
+        let url = try XCTUnwrap(URL(string:
+            "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/darwin_arm64.json"))
+        ProviderFallbackURLProtocol.responses = [url.absoluteString: (200, Data(#"{"version":"1.4.10"}"#.utf8))]
+        defer { ProviderFallbackURLProtocol.responses = [:] }
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [ProviderFallbackURLProtocol.self]
+        let session = URLSession(configuration: configuration)
+        defer { session.invalidateAndCancel() }
+        let catalog = RemoteCatalog(schemaVersion: 1, catalogID: "fixture", revision: 1,
+            generatedAt: Date(), expiresAt: nil, entries: [])
+        func candidate(version: String, proven: Bool) -> ApplicationCandidate {
+            ApplicationCandidate(path: "/Users/fixture/.local/bin/agy", name: "Antigravity CLI",
+                bundleIdentifier: "direct-cli:antigravity-cli", displayVersion: version,
+                buildVersion: "", teamIdentifier: nil, parentManagerBundleIdentifier: nil,
+                isSystemApplication: false,
+                info: ["DirectInstallSource": "https://antigravity.google/docs/getting-started",
+                       "DirectInstallOwner": "Antigravity CLI",
+                       "DirectInstallVersionProven": proven ? "true" : "false"],
+                kind: .commandLineTool)
+        }
+        let unknown = try XCTUnwrap(UpdateDetectionEngine().classify(
+            [candidate(version: "Unknown", proven: false)], catalog: catalog).first)
+        XCTAssertEqual(unknown.status, .needsCatalog)
+        XCTAssertNil(unknown.versionProvider)
+
+        let observed = try XCTUnwrap(UpdateDetectionEngine().classify(
+            [candidate(version: "1.4.9", proven: true)], catalog: catalog).first)
+        XCTAssertEqual(observed.versionProvider?.url, url)
+        let older = await UpdateCheckService(session: session).check([observed])
+        XCTAssertEqual(older.first?.updateCheck.availability, .updateAvailable)
+        XCTAssertEqual(older.first?.updateCheck.latestVersion, "1.4.10")
+
+        let refreshed = try XCTUnwrap(UpdateDetectionEngine().classify(
+            [candidate(version: "1.4.10", proven: true)], catalog: catalog).first)
+        let current = await UpdateCheckService(session: session).check([refreshed])
+        XCTAssertEqual(current.first?.updateCheck.availability, .upToDate)
+    }
+
     func testGitHubReleaseCanExtractProductVersionFromReleaseName() async throws {
         let url = try XCTUnwrap(URL(string: "https://api.github.com/repos/example/hermes/releases?per_page=100"))
         let response = #"""

@@ -4,6 +4,10 @@ options:
   deploymentTarget:
     macOS: "14.0"
   xcodeVersion: "27.0"
+configs:
+  Debug: debug
+  Release: release
+  Dev: release
 packages:
   Sparkle:
     url: https://github.com/sparkle-project/Sparkle
@@ -14,10 +18,12 @@ settings:
     MACOSX_DEPLOYMENT_TARGET: "14.0"
     GENERATE_INFOPLIST_FILE: NO
     MARKETING_VERSION: "0.1.0"
-    CURRENT_PROJECT_VERSION: "41"
+    CURRENT_PROJECT_VERSION: "43"
     UASOURCE_REVISION: local-development
     ARCHS: arm64
     ENABLE_HARDENED_RUNTIME: YES
+    UPDATE_ATLAS_SPARKLE_FEED_URL: https://updateatlas.alperenalan.com/appcast.xml
+    UPDATE_ATLAS_SPARKLE_PUBLIC_KEY: 1ckmV/xO043m/akIVdWxFXoODdka+37cN4KOv/THLMo=
 targets:
   UpdateAtlas:
     type: application
@@ -38,22 +44,35 @@ targets:
         INFOPLIST_FILE: UpdateAtlas/Info.plist
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ENABLE_APP_SANDBOX: NO
+      configs:
+        # Local builds are ad-hoc signed. With the hardened runtime on, library validation
+        # refuses Sparkle ("different Team IDs") and the app dies before main(). Release keeps it.
+        Debug:
+          ENABLE_HARDENED_RUNTIME: NO
+        Dev:
+          ENABLE_HARDENED_RUNTIME: NO
+          PRODUCT_BUNDLE_IDENTIFIER: com.alperenalan.updateatlas.dev
+          PRODUCT_NAME: Update Atlas Dev
+          ASSETCATALOG_COMPILER_APPICON_NAME: AppIconDev
+          UPDATE_ATLAS_SPARKLE_FEED_URL: ""
+          UPDATE_ATLAS_SPARKLE_PUBLIC_KEY: ""
+          ENABLE_TESTABILITY: YES
     info:
       path: UpdateAtlas/Info.plist
       properties:
-        CFBundleDisplayName: Update Atlas
+        CFBundleDisplayName: $(PRODUCT_NAME)
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSApplicationCategoryType: public.app-category.utilities
         NSHighResolutionCapable: true
-        SUFeedURL: "https://updateatlas.alperenalan.com/appcast.xml"
+        SUFeedURL: $(UPDATE_ATLAS_SPARKLE_FEED_URL)
         SURequireSignedFeed: true
         SUVerifyUpdateBeforeExtraction: true
         SUSignedFeedFailureExpirationInterval: 0
         SUEnableSystemProfiling: false
         UASourceRevision: $(UASOURCE_REVISION)
         UASupportURL: "https://updateatlas.alperenalan.com/#support"
-        SUPublicEDKey: 1ckmV/xO043m/akIVdWxFXoODdka+37cN4KOv/THLMo=
+        SUPublicEDKey: $(UPDATE_ATLAS_SPARKLE_PUBLIC_KEY)
         SUAutomaticallyUpdate: false
     dependencies:
       - sdk: Security.framework
@@ -88,9 +107,13 @@ targets:
       - UpdateAtlas/Models/RemoteCatalog.swift
       - UpdateAtlas/Services/CLIScanProgress.swift
       - UpdateAtlas/Services/ApplicationScanner.swift
+      - UpdateAtlas/Services/AndroidStudioComponentScanner.swift
       - UpdateAtlas/Services/LocalDiscoveryProvider.swift
       - UpdateAtlas/Services/DockerDiscoveryProvider.swift
       - UpdateAtlas/Services/DirectInstallScanner.swift
+      - UpdateAtlas/Services/AgentSkillScanner.swift
+      - UpdateAtlas/Services/NodeRuntimeScanner.swift
+      - UpdateAtlas/Services/CondaEnvironmentScanner.swift
       - UpdateAtlas/Services/PackageCommandRunner.swift
       - UpdateAtlas/Services/PackageInventoryScanner.swift
       - UpdateAtlas/Services/OfflinePackageInventory.swift
@@ -105,6 +128,9 @@ targets:
         SKIP_INSTALL: YES
         PRODUCT_BUNDLE_IDENTIFIER: com.alperenalan.updateatlas.cli
         ENABLE_APP_SANDBOX: NO
+      configs:
+        Dev:
+          PRODUCT_BUNDLE_IDENTIFIER: com.alperenalan.updateatlas.dev.cli
     dependencies:
       - sdk: Security.framework
   UpdateAtlasTests:
@@ -119,6 +145,9 @@ targets:
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Update Atlas.app/Contents/MacOS/Update Atlas"
         BUNDLE_LOADER: "$(TEST_HOST)"
         GENERATE_INFOPLIST_FILE: YES
+      configs:
+        Dev:
+          TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Update Atlas Dev.app/Contents/MacOS/Update Atlas Dev"
 schemes:
   UpdateAtlas:
     build:
@@ -128,3 +157,16 @@ schemes:
     test:
       targets:
         - UpdateAtlasTests
+  UpdateAtlasDev:
+    build:
+      targets:
+        UpdateAtlas: all
+        UpdateAtlasTests: [test]
+    run:
+      config: Dev
+    test:
+      config: Dev
+      targets:
+        - UpdateAtlasTests
+    archive:
+      config: Dev

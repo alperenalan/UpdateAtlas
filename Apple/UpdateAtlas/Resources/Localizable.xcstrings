@@ -1,6 +1,458 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Homebrew Formula Catalog" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew Formül Kataloğu" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Каталог формул Homebrew" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew-Formelkatalog" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Catalogue des formules Homebrew" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew 配方目录" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew Formula カタログ" } }
+    } },
+    "Homebrew's official stable releases provide the manager version." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew yöneticisinin sürümü resmî kararlı sürümlerden alınır." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Версия Homebrew определяется по официальным стабильным выпускам." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Die Homebrew-Version stammt aus den offiziellen stabilen Releases." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "La version de Homebrew provient des versions stables officielles." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew 管理器版本来自官方稳定版。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew 本体のバージョンは公式の安定版リリースから取得します。" } }
+    } },
+    "This Homebrew package belongs to a third-party or unresolved tap; its source must be checked separately." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bu Homebrew paketi üçüncü taraf veya çözümlenemeyen bir tap kaynağına ait; kaynağı ayrıca denetlenmeli." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Этот пакет Homebrew относится к стороннему или неопределённому tap; его источник нужно проверить отдельно." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Dieses Homebrew-Paket stammt aus einem Drittanbieter-Tap oder einem ungeklärten Tap; die Quelle muss separat geprüft werden." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ce paquet Homebrew provient d’un tap tiers ou non identifié ; sa source doit être vérifiée séparément." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "此 Homebrew 软件包来自第三方或未识别的 tap，需要单独核查其来源。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "この Homebrew パッケージはサードパーティ製または未特定の tap に属するため、入手元を別途確認する必要があります。" } }
+    } },
+    "This Homebrew package is pinned; Update Atlas does not offer an upgrade." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bu Homebrew paketi sabitlenmiş; Update Atlas yükseltme sunmaz." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Этот пакет Homebrew закреплён; Update Atlas не предлагает обновление." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Dieses Homebrew-Paket ist fixiert; Update Atlas bietet kein Upgrade an." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ce paquet Homebrew est épinglé ; Update Atlas ne propose pas de mise à niveau." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "此 Homebrew 软件包已固定版本；Update Atlas 不提供升级。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "この Homebrew パッケージはバージョンが固定されているため、Update Atlas は更新を提案しません。" } }
+    } },
+    "The installed Homebrew item has an unresolved catalog token." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Kurulu Homebrew öğesinin katalog belirteci çözümlenemedi." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Не удалось определить токен каталога установленного элемента Homebrew." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Das Katalog-Token des installierten Homebrew-Eintrags konnte nicht ermittelt werden." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Le jeton de catalogue de l’élément Homebrew installé n’a pas pu être déterminé." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法解析已安装 Homebrew 项目的目录标识。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "インストール済み Homebrew 項目のカタログトークンを特定できませんでした。" } }
+    } },
+    "Homebrew did not return recent, matching official metadata for this item." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew bu öğe için güncel ve eşleşen resmî meta veri döndürmedi." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew не вернул свежие официальные метаданные, соответствующие этому элементу." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew lieferte für diesen Eintrag keine aktuellen, passenden offiziellen Metadaten." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew n’a renvoyé aucune métadonnée officielle récente correspondant à cet élément." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew 未返回与此项目匹配的最新官方元数据。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "この項目に一致する新しい公式メタデータを Homebrew から取得できませんでした。" } }
+    } },
+    "The Homebrew package versions cannot be compared safely." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew paket sürümleri güvenle karşılaştırılamıyor." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Версии пакета Homebrew нельзя надёжно сравнить." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Die Homebrew-Paketversionen können nicht zuverlässig verglichen werden." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Les versions du paquet Homebrew ne peuvent pas être comparées de manière fiable." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法可靠地比较 Homebrew 软件包版本。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew パッケージのバージョンを安全に比較できません。" } }
+    } },
+    "The Homebrew formula revision is invalid." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew formül revizyonu geçersiz." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Недопустимая ревизия формулы Homebrew." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Die Revision der Homebrew-Formel ist ungültig." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "La révision de la formule Homebrew est invalide." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew 配方修订号无效。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew の formula リビジョンが無効です。" } }
+    } },
+    "The installed Homebrew package is newer than the official catalog record." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Kurulu Homebrew paketi resmî katalog kaydından daha yeni." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Установленный пакет Homebrew новее записи в официальном каталоге." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Das installierte Homebrew-Paket ist neuer als der Eintrag im offiziellen Katalog." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Le paquet Homebrew installé est plus récent que l’entrée du catalogue officiel." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已安装的 Homebrew 软件包比官方目录记录更新。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "インストール済みの Homebrew パッケージは公式カタログの記録より新しいバージョンです。" } }
+    } },
+    "Homebrew's official catalog lists a newer package release." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew’ün resmî kataloğunda daha yeni bir paket sürümü var." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "В официальном каталоге Homebrew доступна более новая версия пакета." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Der offizielle Homebrew-Katalog enthält eine neuere Paketversion." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Le catalogue officiel de Homebrew répertorie une version plus récente du paquet." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew 官方目录列出了更新的软件包版本。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew の公式カタログに新しいパッケージ版があります。" } }
+    } },
+    "The installed package matches Homebrew's official catalog release." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Kurulu paket Homebrew’ün resmî katalog sürümüyle eşleşiyor." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Установленный пакет соответствует версии в официальном каталоге Homebrew." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Das installierte Paket entspricht der Version im offiziellen Homebrew-Katalog." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Le paquet installé correspond à la version du catalogue officiel de Homebrew." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已安装的软件包与 Homebrew 官方目录版本一致。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "インストール済みパッケージは Homebrew 公式カタログのバージョンと一致します。" } }
+    } },
+    "The official Homebrew package catalog could not be checked:" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew’ün resmî paket kataloğu denetlenemedi:" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Не удалось проверить официальный каталог пакетов Homebrew:" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Der offizielle Homebrew-Paketkatalog konnte nicht geprüft werden:" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Le catalogue officiel des paquets Homebrew n’a pas pu être vérifié :" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法检查 Homebrew 官方软件包目录：" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew の公式パッケージカタログを確認できませんでした：" } }
+    } },
+    "Hermes Agent · Stable Releases" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Hermes Agent · Kararlı Sürümler" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Hermes Agent · Стабильные выпуски" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Hermes Agent · Stabile Versionen" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Hermes Agent · Versions stables" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Hermes Agent · 稳定版本" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "Hermes Agent · 安定版" } }
+    } },
+    "Release tag" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Sürüm etiketi" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Тег выпуска" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Release-Tag" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Étiquette de version" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "发布标签" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "リリースタグ" } }
+    } },
+    "Hermes CLI runs from the installed Agent checkout and updates with it through hermes update." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Hermes CLI, kurulu Agent kaynak ağacından çalışır ve onunla birlikte hermes update komutuyla güncellenir." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Hermes CLI запускается из установленного исходного дерева Agent и обновляется вместе с ним командой hermes update." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Hermes CLI läuft aus dem installierten Agent-Checkout und wird mit ihm über hermes update aktualisiert." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Hermes CLI s’exécute depuis le dépôt Agent installé et se met à jour avec lui via hermes update." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Hermes CLI 从已安装的 Agent 源码目录运行，并通过 hermes update 与其一同更新。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "Hermes CLI はインストール済みの Agent チェックアウトから実行され、hermes update で一緒に更新されます。" } }
+    } },
+    "This official Hermes source checkout follows published stable releases. Hermes CLI uses the same checkout; hermes update applies the update." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bu resmî Hermes kaynak kurulumu yayımlanmış kararlı sürümleri izler. Hermes CLI aynı kaynak ağacını kullanır; güncellemeyi hermes update uygular." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Эта официальная исходная установка Hermes отслеживает опубликованные стабильные выпуски. Hermes CLI использует тот же исходный каталог; обновление применяет hermes update." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Dieser offizielle Hermes-Quellcheckout folgt veröffentlichten stabilen Versionen. Hermes CLI nutzt denselben Checkout; hermes update wendet die Aktualisierung an." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Cette installation source officielle de Hermes suit les versions stables publiées. Hermes CLI utilise le même dépôt ; hermes update applique la mise à jour." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "此官方 Hermes 源码安装跟踪已发布的稳定版本。Hermes CLI 使用同一源码目录；hermes update 负责应用更新。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "この公式 Hermes ソースインストールは公開された安定版を追跡します。Hermes CLI は同じチェックアウトを使用し、hermes update が更新を適用します。" } }
+    } },
+    "The Hermes checkout's official origin, update channel or installed stable tag could not be verified; no update verdict is shown." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Hermes kaynak ağacının resmî deposu, güncelleme kanalı veya kurulu kararlı etiketi doğrulanamadı; güncelleme sonucu gösterilmiyor." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Не удалось проверить официальный источник, канал обновления или установленный стабильный тег Hermes; статус обновления не показывается." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Offizieller Ursprung, Updatekanal oder installiertes stabiles Tag des Hermes-Checkouts konnten nicht bestätigt werden; kein Updateergebnis wird angezeigt." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "L’origine officielle, le canal de mise à jour ou l’étiquette stable installée de Hermes n’a pas pu être vérifiée ; aucun résultat de mise à jour n’est affiché." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法验证 Hermes 源码目录的官方来源、更新渠道或已安装的稳定版标签；因此不显示更新结论。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "Hermes チェックアウトの公式の取得元、更新チャネル、またはインストール済み安定版タグを確認できなかったため、更新結果は表示しません。" } }
+    } },
+    "Homebrew's outdated flag conflicts with the recorded installed and latest versions." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew’ün eski sürüm işareti, kayıtlı yüklü ve son sürüm bilgileriyle çelişiyor." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Признак устаревшей версии Homebrew противоречит записанным установленной и последней версиям." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Die Homebrew-Markierung für veraltete Versionen widerspricht den erfassten installierten und neuesten Versionen." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "L’indicateur de mise à jour Homebrew contredit les versions installée et récente enregistrées." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew 的过期标记与记录的已安装版本和最新版本相矛盾。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew の更新フラグが、記録されたインストール済みバージョンと最新バージョンに矛盾しています。" } }
+    } },
+    "Android CLI did not return a verified installed-package listing for this SDK root." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Android CLI bu SDK kökü için doğrulanmış bir yüklü paket listesi döndürmedi." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Android CLI не вернул подтверждённый список установленных пакетов для этого SDK." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Android CLI hat für dieses SDK-Verzeichnis keine bestätigte Liste installierter Pakete zurückgegeben." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Android CLI n’a pas renvoyé de liste vérifiée des paquets installés pour ce SDK." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Android CLI 未返回此 SDK 根目录中已安装软件包的已验证列表。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "Android CLI はこの SDK ルートのインストール済みパッケージ一覧を確認できませんでした。" } }
+    } },
+    "The installed plugin ID or Android Studio build could not be verified." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Yüklü eklentinin kimliği veya Android Studio derlemesi doğrulanamadı." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Не удалось проверить идентификатор плагина или сборку Android Studio." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Plugin-ID oder Android-Studio-Build konnten nicht bestätigt werden." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "L’identifiant du module ou la version d’Android Studio n’a pas pu être vérifié." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法验证已安装插件的 ID 或 Android Studio 构建版本。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "インストール済みプラグインの ID または Android Studio のビルドを確認できませんでした。" } }
+    } },
+    "JetBrains Marketplace returned an unrecognized response." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "JetBrains Marketplace tanınmayan bir yanıt döndürdü." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "JetBrains Marketplace вернул нераспознанный ответ." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "JetBrains Marketplace hat eine unbekannte Antwort zurückgegeben." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "JetBrains Marketplace a renvoyé une réponse non reconnue." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "JetBrains Marketplace 返回了无法识别的响应。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "JetBrains Marketplace から認識できない応答が返されました。" } }
+    } },
+    "No compatible stable Marketplace version was confirmed for this Android Studio build." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bu Android Studio derlemesiyle uyumlu kararlı bir Marketplace sürümü doğrulanamadı." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Для этой сборки Android Studio не подтверждена совместимая стабильная версия Marketplace." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Für diesen Android-Studio-Build wurde keine kompatible stabile Marketplace-Version bestätigt." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Aucune version stable compatible du Marketplace n’a été confirmée pour cette version d’Android Studio." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "未能确认与此 Android Studio 构建版本兼容的稳定版 Marketplace 插件。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "この Android Studio ビルドに対応する安定版 Marketplace バージョンを確認できませんでした。" } }
+    } },
+    "JetBrains Marketplace could not be checked for this plugin." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bu eklenti için JetBrains Marketplace denetlenemedi." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Не удалось проверить JetBrains Marketplace для этого плагина." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "JetBrains Marketplace konnte für dieses Plugin nicht geprüft werden." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "JetBrains Marketplace n’a pas pu être vérifié pour ce module." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法为此插件检查 JetBrains Marketplace。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "このプラグインの JetBrains Marketplace を確認できませんでした。" } }
+    } },
+    "Collapse All" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Tümünü Daralt" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Свернуть все" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Alle einklappen" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Tout réduire" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "全部折叠" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "すべて折りたたむ" } }
+    } },
+    "Expand All" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Tümünü Genişlet" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Развернуть все" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Alle ausklappen" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Tout développer" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "全部展开" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "すべて展開" } }
+    } },
+    "About Update Atlas Dev" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Update Atlas Dev Hakkında" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "О программе Update Atlas Dev" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Über Update Atlas Dev" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "À propos d’Update Atlas Dev" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "关于 Update Atlas Dev" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "Update Atlas Dev について" } }
+    } },
+    "Uninstall Update Atlas Dev…" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Update Atlas Dev’i Kaldır…" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Удалить Update Atlas Dev…" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Update Atlas Dev deinstallieren…" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Désinstaller Update Atlas Dev…" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "卸载 Update Atlas Dev…" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "Update Atlas Dev をアンインストール…" } }
+    } },
+    "Uninstall Update Atlas Dev?" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Update Atlas Dev kaldırılsın mı?" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Удалить Update Atlas Dev?" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Update Atlas Dev deinstallieren?" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Désinstaller Update Atlas Dev ?" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "要卸载 Update Atlas Dev 吗？" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "Update Atlas Dev をアンインストールしますか？" } }
+    } },
+    "Open Update Atlas Dev" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Update Atlas Dev’i Aç" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Открыть Update Atlas Dev" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Update Atlas Dev öffnen" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ouvrir Update Atlas Dev" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "打开 Update Atlas Dev" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "Update Atlas Dev を開く" } }
+    } },
+    "Quit Update Atlas Dev" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Update Atlas Dev’den Çık" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Выйти из Update Atlas Dev" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Update Atlas Dev beenden" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Quitter Update Atlas Dev" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "退出 Update Atlas Dev" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "Update Atlas Dev を終了" } }
+    } },
+    "Welcome to Update Atlas Dev" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Update Atlas Dev’e Hoş Geldiniz" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Добро пожаловать в Update Atlas Dev" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Willkommen bei Update Atlas Dev" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Bienvenue dans Update Atlas Dev" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "欢迎使用 Update Atlas Dev" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "Update Atlas Dev へようこそ" } }
+    } },
+    "Development build" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Geliştirme sürümü" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Сборка для разработки" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Entwicklungsversion" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Version de développement" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "开发版本" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "開発ビルド" } }
+    } },
+    "Update Atlas Dev keeps its settings and scan history separate. Its bundled CLI stays inside the app; the installed update-atlas command belongs to the production app." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Update Atlas Dev, ayarlarını ve tarama geçmişini ayrı tutar. İçindeki CLI uygulama paketinde kalır; yüklü update-atlas komutu üretim uygulamasına aittir." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Update Atlas Dev хранит настройки и историю сканирования отдельно. Встроенный CLI остаётся внутри приложения; установленная команда update-atlas принадлежит основной версии." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Update Atlas Dev speichert Einstellungen und Scanverlauf getrennt. Das enthaltene CLI bleibt in der App; der installierte Befehl update-atlas gehört zur Produktionsversion." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Update Atlas Dev conserve ses réglages et son historique d’analyse séparément. Sa CLI intégrée reste dans l’app ; la commande update-atlas installée appartient à la version de production." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Update Atlas Dev 单独保存设置和扫描历史。内置 CLI 保留在应用内；已安装的 update-atlas 命令属于正式版应用。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "Update Atlas Dev は設定とスキャン履歴を別に保存します。同梱 CLI はアプリ内に保持され、インストール済みの update-atlas コマンドは製品版アプリに属します。" } }
+    } },
+    "Company" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Şirket" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Компания" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Unternehmen" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Entreprise" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "公司" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "会社" } }
+    } },
+    "All Companies" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Tüm Şirketler" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Все компании" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Alle Unternehmen" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Toutes les entreprises" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "所有公司" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "すべての会社" } }
+    } },
+    "Installed software associated with %@." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "%@ ile ilişkili yüklü yazılımlar." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Установленные программы, связанные с %@." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Installierte Software von %@." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Logiciels installés associés à %@." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "与 %@ 相关的已安装软件。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "%@ に関連するインストール済みソフトウェア。" } }
+    } },
+    "is installed in this Python environment." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "bu Python ortamında yüklüdür." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "установлен в этой среде Python." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "ist in dieser Python-Umgebung installiert." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "est installé dans cet environnement Python." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已安装在此 Python 环境中。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "はこの Python 環境にインストールされています。" } }
+    } },
+    "Conda owns this environment. Its package receipts prove installed versions, but do not prove newer releases." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bu ortamı Conda yönetir. Paket kayıtları kurulu sürümleri doğrular, ancak yeni sürüm bulunduğunu kanıtlamaz." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Этой средой управляет Conda. Записи пакетов подтверждают установленные версии, но не наличие новых выпусков." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Conda verwaltet diese Umgebung. Paketbelege bestätigen installierte Versionen, aber keine neueren Veröffentlichungen." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Conda gère cet environnement. Ses reçus de paquets attestent les versions installées, mais pas l’existence de versions plus récentes." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "此环境由 Conda 管理。软件包记录可确认已安装版本，但不能证明存在更新版本。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "この環境は Conda が管理します。パッケージの記録でインストール済みバージョンは確認できますが、新しいリリースの有無は確認できません。" } }
+    } },
+    "Conda records this package in its environment. Update availability has not been verified." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Conda bu paketi ortamında kayıtlı tutuyor. Güncelleme bulunup bulunmadığı doğrulanmadı." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Conda зарегистрировала этот пакет в своей среде. Наличие обновления не проверено." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Conda erfasst dieses Paket in seiner Umgebung. Die Verfügbarkeit eines Updates wurde nicht überprüft." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Conda enregistre ce paquet dans son environnement. La disponibilité d’une mise à jour n’a pas été vérifiée." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Conda 在其环境中记录了此软件包。尚未验证是否有可用更新。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "Conda はこのパッケージを環境内に記録しています。更新の有無は未確認です。" } }
+    } },
+    "This Python environment has its own installed packages. Its runtime update is owned by the named manager." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bu Python ortamının kendine ait yüklü paketleri vardır. Çalışma ortamının güncellemesini belirtilen yönetici yapar." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "В этой среде Python установлены собственные пакеты. Обновлением самой среды управляет указанный менеджер." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Diese Python-Umgebung hat eigene installierte Pakete. Die Laufzeit wird vom angegebenen Manager aktualisiert." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Cet environnement Python possède ses propres paquets installés. Le gestionnaire indiqué est responsable de la mise à jour de l’environnement d’exécution." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "此 Python 环境有独立安装的软件包。其运行时更新由所示管理器负责。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "この Python 環境には独自のインストール済みパッケージがあります。ランタイムの更新は表示された管理ツールが担当します。" } }
+    } },
+    "This Node.js runtime is bundled with Hermes; Hermes owns its updates." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bu Node.js çalışma ortamı Hermes ile birlikte gelir; güncellemelerini Hermes yönetir." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Эта среда Node.js поставляется вместе с Hermes; её обновлениями управляет Hermes." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Diese Node.js-Laufzeit wird mit Hermes geliefert; Hermes verwaltet ihre Updates." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Cet environnement Node.js est fourni avec Hermes ; Hermes gère ses mises à jour." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "此 Node.js 运行时随 Hermes 提供，由 Hermes 管理其更新。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "この Node.js ランタイムは Hermes に同梱されており、更新は Hermes が管理します。" } }
+    } },
+    "npm and npx come from the same installation. Global packages belong to this npm environment; the Node distribution owns npm itself." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "npm ve npx aynı kurulumun parçasıdır. Global paketler bu npm ortamına aittir; npm'nin kendisini Node dağıtımı yönetir." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "npm и npx входят в одну установку. Глобальные пакеты относятся к этой среде npm; самим npm управляет дистрибутив Node." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "npm und npx gehören zur selben Installation. Globale Pakete gehören zu dieser npm-Umgebung; npm selbst wird von der Node-Distribution verwaltet." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "npm et npx font partie de la même installation. Les paquets globaux appartiennent à cet environnement npm ; la distribution Node gère npm lui-même." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "npm 和 npx 属于同一安装。全局软件包属于此 npm 环境；npm 本身由 Node 发行版管理。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "npm と npx は同じインストールに含まれます。グローバルパッケージはこの npm 環境に属し、npm 自体は Node ディストリビューションが管理します。" } }
+    } },
+    "Installed skill file" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Yüklü skill dosyası" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Файл установленного навыка" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Installierte Skill-Datei" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Fichier de skill installé" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已安装的技能文件" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "インストール済みスキルファイル" } }
+    } },
+    "Skill installation record" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Skill kurulum kaydı" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Запись об установке навыка" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Skill-Installationsnachweis" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Enregistrement d’installation du skill" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "技能安装记录" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "スキルのインストール記録" } }
+    } },
+    "The skills CLI records this installed skill. Its upstream version and update status have not been verified." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "skills CLI bu yüklü skill'i kaydediyor. Kaynaktaki sürümü ve güncelleme durumu doğrulanmadı." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "CLI skills зарегистрировал этот установленный навык. Версия источника и состояние обновления не проверены." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Die skills-CLI erfasst diesen installierten Skill. Quellversion und Updatestatus wurden nicht überprüft." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "La CLI skills enregistre ce skill installé. Sa version en amont et son état de mise à jour ne sont pas vérifiés." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "skills CLI 记录了这个已安装的技能。尚未验证其上游版本和更新状态。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "skills CLI にこのインストール済みスキルの記録があります。配布元のバージョンと更新状態は未確認です。" } }
+    } },
+    "Installed before" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Önceki kurulu sürüm" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Установлено до обновления" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Zuvor installiert" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Version installée avant" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "更新前已安装" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "更新前のインストール済みバージョン" } }
+    } },
+    "Installed after" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Sonraki kurulu sürüm" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Установлено после обновления" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Danach installiert" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Version installée après" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "更新后已安装" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "更新後のインストール済みバージョン" } }
+    } },
+    "Terminal Output" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Terminal Çıktısı" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Вывод терминала" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Terminalausgabe" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Sortie du terminal" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "终端输出" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "ターミナル出力" } }
+    } },
+    "Check & Update" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Denetle ve Güncelle" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Проверить и обновить" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Prüfen und aktualisieren" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Vérifier et mettre à jour" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "检查并更新" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "確認して更新" } }
+    } },
+    "Check and Update CLI…" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "CLI'yi Denetle ve Güncelle…" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Проверить и обновить CLI…" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "CLI prüfen und aktualisieren…" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Vérifier et mettre à jour le CLI…" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "检查并更新 CLI…" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "CLI を確認して更新…" } }
+    } },
+    "Running CLI update…" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "CLI güncellemesi çalışıyor…" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Выполняется обновление CLI…" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "CLI-Update läuft…" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Mise à jour du CLI en cours…" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "正在更新 CLI…" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "CLI を更新中…" } }
+    } },
+    "The CLI may download and replace its executable. Update Atlas will show the command output below the inventory and verify the installed version afterward. Continue?" : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "CLI, yürütülebilir dosyasını indirip değiştirebilir. Update Atlas komut çıktısını envanterin altında gösterecek ve ardından kurulu sürümü doğrulayacak. Devam edilsin mi?" } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "CLI может загрузить и заменить свой исполняемый файл. Update Atlas покажет вывод команды под списком и затем проверит установленную версию. Продолжить?" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Die CLI kann ihre ausführbare Datei herunterladen und ersetzen. Update Atlas zeigt die Befehlsausgabe unter der Liste an und prüft danach die installierte Version. Fortfahren?" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Le CLI peut télécharger et remplacer son exécutable. Update Atlas affichera la sortie de la commande sous l’inventaire, puis vérifiera la version installée. Continuer ?" } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "CLI 可能下载并替换其可执行文件。Update Atlas 会在清单下方显示命令输出，然后核实已安装版本。继续吗？" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "CLI が実行ファイルをダウンロードして置き換える場合があります。Update Atlas は一覧の下にコマンド出力を表示し、その後インストール済みバージョンを確認します。続けますか？" } }
+    } },
+    "The installed CLI version could not be verified. Review the command output and scan again." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Kurulu CLI sürümü doğrulanamadı. Komut çıktısını inceleyip yeniden tarayın." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Не удалось проверить установленную версию CLI. Изучите вывод команды и повторите сканирование." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Die installierte CLI-Version konnte nicht überprüft werden. Prüfe die Befehlsausgabe und starte den Scan erneut." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "La version installée du CLI n’a pas pu être vérifiée. Consultez la sortie de la commande et relancez l’analyse." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法核实已安装的 CLI 版本。请查看命令输出并重新扫描。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "インストール済みの CLI バージョンを確認できませんでした。コマンド出力を確認して再スキャンしてください。" } }
+    } },
+    "The CLI update command failed. Review the command output and scan again." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "CLI güncelleme komutu başarısız oldu. Komut çıktısını inceleyip yeniden tarayın." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Команда обновления CLI завершилась с ошибкой. Изучите вывод команды и повторите сканирование." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Der CLI-Updatebefehl ist fehlgeschlagen. Prüfe die Befehlsausgabe und starte den Scan erneut." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "La commande de mise à jour du CLI a échoué. Consultez sa sortie et relancez l’analyse." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "CLI 更新命令失败。请查看命令输出并重新扫描。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "CLI の更新コマンドが失敗しました。コマンド出力を確認して再スキャンしてください。" } }
+    } },
+    "Homebrew Installations" : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew Kurulumları" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Установлено через Homebrew" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew-Installationen" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Installations Homebrew" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew 安装项" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew でインストール" } }
+      }
+    },
+    "Homebrew Dependencies" : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew Bağımlılıkları" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Зависимости Homebrew" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew-Abhängigkeiten" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Dépendances Homebrew" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew 依赖包" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "Homebrew の依存パッケージ" } }
+      }
+    },
     "Software detected again" : {
       "localizations" : {
         "tr" : {
@@ -7521,6 +7973,16 @@
         }
       }
     },
+    "Game Client" : {
+      "localizations" : {
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Oyun İstemcisi" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Игровой клиент" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Spiele-Client" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Client de jeu" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "游戏客户端" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ゲームクライアント" } }
+      }
+    },
     "Game Platform" : {
       "localizations" : {
         "tr" : {
@@ -11681,42 +12143,42 @@
         }
       }
     },
-    "The publisher documents this standalone CLI path. Its update method may vary; Update Atlas does not run it." : {
+    "The publisher documents this standalone CLI path. Its update method may vary." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yayıncı bu bağımsız CLI yolunu belgelendiriyor. Güncelleme yöntemi değişebilir; Update Atlas bunu çalıştırmaz."
+            "value" : "Yayıncı bu bağımsız CLI yolunu belgelendiriyor. Güncelleme yöntemi değişebilir."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Издатель указывает этот путь к автономному CLI в документации. Способ обновления может отличаться; Update Atlas его не запускает."
+            "value" : "Издатель указывает этот путь к автономному CLI в документации. Способ обновления может отличаться."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Hersteller dokumentiert diesen eigenständigen CLI-Pfad. Die Update-Methode kann variieren; Update Atlas führt sie nicht aus."
+            "value" : "Der Hersteller dokumentiert diesen eigenständigen CLI-Pfad. Die Update-Methode kann variieren."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’éditeur documente ce chemin CLI autonome. Sa méthode de mise à jour peut varier ; Update Atlas ne l’exécute pas."
+            "value" : "L’éditeur documente ce chemin CLI autonome. Sa méthode de mise à jour peut varier."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "开发者在文档中说明了此独立 CLI 路径。其更新方式可能有所不同，Update Atlas 不会运行它。"
+            "value" : "开发者在文档中说明了此独立 CLI 路径。其更新方式可能有所不同。"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開発元はこのスタンドアロン CLI パスを文書化しています。アップデート方法は異なる場合があり、Update Atlas はこれを実行しません。"
+            "value" : "開発元はこのスタンドアロン CLI パスを文書化しています。アップデート方法は異なる場合があります。"
           }
         }
       }
@@ -12161,42 +12623,42 @@
         }
       }
     },
-    "Search software" : {
+    "Search name or company" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yazılımlarda ara"
+            "value" : "Ada veya şirkete göre ara"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Поиск ПО"
+            "value" : "Поиск по названию или компании"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Software durchsuchen"
+            "value" : "Nach Name oder Unternehmen suchen"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rechercher un logiciel"
+            "value" : "Rechercher par nom ou entreprise"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "搜索软件"
+            "value" : "搜索名称或公司"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ソフトウェアを検索"
+            "value" : "名前または会社で検索"
           }
         }
       }
@@ -19561,46 +20023,6 @@
         }
       }
     },
-    "is a top-level package in this Python environment." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "bu Python ortamında üst düzey bir pakettir."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "является пакетом верхнего уровня в этом окружении Python."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ist ein Paket der obersten Ebene in dieser Python-Umgebung."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "est un paquet de premier niveau dans cet environnement Python."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "是此 Python 环境中的顶层包。"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "はこの Python 環境のトップレベルパッケージです。"
-          }
-        }
-      }
-    },
     "is present in npm's global top-level package list." : {
       "localizations" : {
         "tr" : {
@@ -21757,46 +22179,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "このインストール済み Hermes Agent ソースのチェックアウトは、Hermes Desktop とは別に確認されます。Update Atlas は Git リビジョンを公式の main ブランチと比較しますが、アップデートの適用は引き続き Hermes が担います。"
-          }
-        }
-      }
-    },
-    "This Hermes Agent checkout is not on the official main branch. Update Atlas will not compare it with main or recommend replacing it." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu Hermes Agent kopyası resmi main dalında değil. Update Atlas bunu main ile karşılaştırmaz veya değiştirilmesini önermez."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Эта рабочая копия Hermes Agent находится не на официальной ветке main. Update Atlas не будет сравнивать её с main или рекомендовать замену."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dieser Checkout von Hermes Agent befindet sich nicht auf dem offiziellen „main“-Branch. Update Atlas vergleicht ihn nicht mit „main“ und empfiehlt kein Ersetzen."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cette copie locale de Hermes Agent n’est pas sur la branche main officielle. Update Atlas ne la comparera pas à main et ne recommandera pas son remplacement."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此 Hermes Agent 检出版本不在官方 main 分支上。Update Atlas 不会将其与 main 分支比对，也不会建议替换它。"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この Hermes Agent のチェックアウトは公式の main ブランチ上にありません。Update Atlas は main との比較や置き換えの推奨を行いません。"
           }
         }
       }
@@ -29317,46 +29699,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "リモートカタログの有効期限が切れています。"
-          }
-        }
-      }
-    },
-    "Top-level package in this Python environment" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu Python ortamındaki üst düzey paket"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Пакет верхнего уровня в этом окружении Python"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paket der obersten Ebene in dieser Python-Umgebung"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paquet de premier niveau dans cet environnement Python"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此 Python 环境中的顶层包"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この Python 環境の最上位パッケージ"
           }
         }
       }

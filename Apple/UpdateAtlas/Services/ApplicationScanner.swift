@@ -1,5 +1,6 @@
 import Foundation
 import Security
+import CryptoKit
 
 struct ApplicationScanner: Sendable {
     private var activeControl: ScanControl?
@@ -89,6 +90,12 @@ struct ApplicationScanner: Sendable {
             }
         }
 
+        for studio in Array(discovered.values.filter({ $0.bundleIdentifier == "com.google.android.studio" })) {
+            for component in AndroidStudioComponentScanner().scan(studio: studio, offline: offline, control: control) {
+                discovered[component.inventoryID] = component
+            }
+        }
+
         let unityHubID = discovered.values.first { $0.bundleIdentifier == "com.unity3d.unityhub" }?.inventoryID
         for candidate in discoverUnityEditors(
             parentInventoryID: unityHubID,
@@ -159,6 +166,9 @@ struct ApplicationScanner: Sendable {
         }?.inventoryID
         if let runtime = HermesRuntimeMetadata.sourceCandidate(parentInventoryID: hermesID) {
             discovered[runtime.inventoryID] = runtime
+            if let cli = HermesRuntimeMetadata.cliCandidate(for: runtime) {
+                discovered[cli.inventoryID] = cli
+            }
         }
 
         for candidate in packageSnapshot.candidates {
@@ -202,6 +212,22 @@ struct ApplicationScanner: Sendable {
             applicationCandidates: Array(discovered.values)
         )
         for candidate in directInstallSnapshot.candidates {
+            discovered[candidate.inventoryID] = candidate
+        }
+        if let hermesNode = NodeRuntimeScanner().scan() {
+            discovered[hermesNode.inventoryID] = hermesNode
+            let hermesRoot = FileManager.default.homeDirectoryForCurrentUser
+                .appendingPathComponent(".hermes/node").path + "/"
+            let hermesNPM = discovered.values.filter {
+                $0.bundleIdentifier == NPMIdentity.bundleIdentifier && $0.parentInventoryID == nil
+                    && URL(fileURLWithPath: $0.path).resolvingSymlinksInPath().path.hasPrefix(hermesRoot)
+            }
+            for npm in hermesNPM {
+                discovered[npm.inventoryID] = Self.withDiscovery(npm, manager: nil,
+                    parentID: hermesNode.inventoryID, info: [:])
+            }
+        }
+        for candidate in AgentSkillScanner().scan() {
             discovered[candidate.inventoryID] = candidate
         }
 
@@ -1027,6 +1053,7 @@ struct ApplicationScanner: Sendable {
             buildVersion: buildVersion,
             teamIdentifier: SigningIdentityReader.teamIdentifier(at: url),
             parentInventoryID: parentInventoryID
+                ?? packageProvenance.map { "package-manager:homebrew:\($0.managerExecutablePath)" }
                 ?? (bundleIdentifier == "com.anthropic.claude-code-url-handler"
                     ? "application:/Applications/Claude.app" : nil),
             parentManagerBundleIdentifier: parentManagerBundleIdentifier,
@@ -1035,7 +1062,9 @@ struct ApplicationScanner: Sendable {
             info: stringInfo,
             kind: bundleIdentifier == "com.anthropic.claude-code-url-handler"
                 ? .helper
-                : ((declaredAsGame || gamePlatform != nil) ? .game : .application),
+                : (Self.isGameClient(bundleIdentifier: bundleIdentifier)
+                    ? .gameClient
+                    : ((declaredAsGame || gamePlatform != nil) ? .game : .application)),
             gamePlatform: resolvedGamePlatform,
             packageProvenance: packageProvenance
         )
@@ -1087,7 +1116,10 @@ enum HermesRuntimeMetadata {
               launcherReferencesExecutable(launcher, executable: executable),
               let revision = sourceRevision(at: root) else { return nil }
 
-        let version = String(revision.prefix(10))
+        let originVerified = officialOrigin(at: root)
+        let channel = originVerified ? selectedChannel(homeDirectory: homeDirectory, root: root) : nil
+        let stableTag = channel == "stable" ? stableTag(at: root, revision: revision) : nil
+        let version = stableTag.map { String($0.dropFirst()) } ?? String(revision.prefix(10))
         return ApplicationCandidate(
             inventoryID: "runtime:hermes-agent:\(root.standardizedFileURL.path)",
             path: root.path,
@@ -1102,10 +1134,106 @@ enum HermesRuntimeMetadata {
             info: [
                 "ManagedComponentType": "hermes-agent-source",
                 "SourceRevision": revision,
-                "SourceBranch": sourceBranch(at: root) ?? "unknown"
+                "SourceBranch": sourceBranch(at: root) ?? "detached",
+                "SourceOriginVerified": originVerified ? "true" : "false",
+                "SourceChannel": channel ?? "unknown",
+                "SourceTag": stableTag ?? ""
             ],
             kind: .runtime
         )
+    }
+
+    static func cliCandidate(for source: ApplicationCandidate,
+                             homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser) -> ApplicationCandidate? {
+        guard source.info["ManagedComponentType"] == "hermes-agent-source" else { return nil }
+        let launcher = homeDirectory.appendingPathComponent(".local/bin/hermes")
+        guard FileManager.default.isExecutableFile(atPath: launcher.path) else { return nil }
+        return ApplicationCandidate(
+            inventoryID: "direct-cli:hermes:\(launcher.path)", path: launcher.path,
+            name: "Hermes CLI", bundleIdentifier: "managed-component:hermes-cli",
+            displayVersion: source.displayVersion, buildVersion: source.buildVersion,
+            teamIdentifier: nil, parentInventoryID: source.inventoryID,
+            parentManagerBundleIdentifier: source.bundleIdentifier, isSystemApplication: false,
+            info: ["ManagedComponentType": "hermes-cli-launcher",
+                   "SourceRevision": source.info["SourceRevision"] ?? ""], kind: .commandLineTool)
+    }
+
+    private static func officialOrigin(at root: URL) -> Bool {
+        let config = root.appendingPathComponent(".git/config")
+        guard let size = (try? config.resourceValues(forKeys: [.fileSizeKey]))?.fileSize,
+              size <= 1_048_576,
+              let text = try? String(contentsOf: config, encoding: .utf8) else { return false }
+        var inOrigin = false
+        for line in text.split(whereSeparator: \.isNewline) {
+            let value = line.trimmingCharacters(in: .whitespaces)
+            if value.hasPrefix("[") { inOrigin = value == #"[remote "origin"]"#; continue }
+            guard inOrigin, value.hasPrefix("url") else { continue }
+            let parts = value.split(separator: "=", maxSplits: 1)
+            guard parts.count == 2, parts[0].trimmingCharacters(in: .whitespaces) == "url" else { continue }
+            let url = parts[1].trimmingCharacters(in: .whitespaces).lowercased()
+            return ["https://github.com/nousresearch/hermes-agent",
+                    "https://github.com/nousresearch/hermes-agent.git",
+                    "git@github.com:nousresearch/hermes-agent",
+                    "git@github.com:nousresearch/hermes-agent.git",
+                    "ssh://git@github.com/nousresearch/hermes-agent",
+                    "ssh://git@github.com/nousresearch/hermes-agent.git"].contains(url)
+        }
+        return false
+    }
+
+    private static func selectedChannel(homeDirectory: URL, root: URL) -> String? {
+        let config = homeDirectory.appendingPathComponent(".hermes/config.yaml")
+        guard FileManager.default.fileExists(atPath: config.path) else { return "stable" }
+        guard let size = (try? config.resourceValues(forKeys: [.fileSizeKey]))?.fileSize,
+              size <= 1_048_576,
+              let text = try? String(contentsOf: config, encoding: .utf8) else { return nil }
+        let canonical = root.resolvingSymlinksInPath().path
+        let key = SHA256.hash(data: Data(canonical.utf8)).map { String(format: "%02x", $0) }
+            .joined().prefix(16)
+        var inUpdate = false
+        var inInstalls = false
+        var inRecord = false
+        var recordPath: String?
+        var recordChannel: String?
+        for line in text.split(whereSeparator: \.isNewline) {
+            let value = line.trimmingCharacters(in: .whitespaces)
+            if value.isEmpty || value.hasPrefix("#") { continue }
+            let indent = line.prefix(while: { $0 == " " }).count
+            if indent == 0 {
+                inUpdate = value == "update:"
+                inInstalls = false
+                inRecord = false
+            } else if inUpdate && indent == 2 {
+                inInstalls = value == "installs:"
+                inRecord = false
+            } else if inInstalls && indent == 4 {
+                inRecord = value == "\(key):"
+            } else if inRecord && indent == 6 {
+                let fields = value.split(separator: ":", maxSplits: 1)
+                guard fields.count == 2 else { continue }
+                let scalar = fields[1].trimmingCharacters(in: .whitespaces)
+                    .trimmingCharacters(in: CharacterSet(charactersIn: "\"'"))
+                if fields[0] == "path" { recordPath = scalar }
+                if fields[0] == "channel" { recordChannel = scalar }
+            }
+        }
+        // An existing config is evidence only when its own installation record was parsed.
+        // Unsupported YAML must stay unknown, never silently choose the stable channel.
+        guard recordPath == canonical, let recordChannel else { return nil }
+        return ["stable", "main"].contains(recordChannel) ? recordChannel : nil
+    }
+
+    private static func stableTag(at root: URL, revision: String) -> String? {
+        guard let result = try? PackageCommandRunner.run(executable: "/usr/bin/git",
+            arguments: ["-C", root.path, "tag", "--points-at", revision], timeout: 3,
+            control: ScanControl(), maximumOutputBytes: 65_536,
+            environmentOverrides: ["GIT_OPTIONAL_LOCKS": "0", "GIT_NO_LAZY_FETCH": "1"]),
+            result.terminationStatus == 0,
+            let output = String(data: result.output, encoding: .utf8) else { return nil }
+        return output.split(whereSeparator: \.isNewline).map(String.init)
+            .filter { $0.range(of: #"^v(?:0|[1-9][0-9]{0,2})\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)$"#,
+                                options: .regularExpression) != nil }
+            .max { VersionComparator.isNewer(String($1.dropFirst()), than: String($0.dropFirst())) }
     }
 
     private static func launcherReferencesExecutable(_ launcher: URL, executable: URL) -> Bool {
@@ -1210,6 +1338,13 @@ enum HermesRuntimeMetadata {
     }
 }
 
+extension ApplicationScanner {
+    static func isGameClient(bundleIdentifier: String) -> Bool {
+        ["com.valvesoftware.steam", "com.gog.galaxy", "org.prismlauncher.PrismLauncher",
+         "com.epicgames.EpicGamesLauncher", "com.nvidia.gfnpc.mall"].contains(bundleIdentifier)
+    }
+}
+
 private extension ApplicationScanner {
     static func unityModuleDisplayName(_ identifier: String) -> String {
         let known = [
@@ -1233,6 +1368,7 @@ private extension ApplicationScanner {
         ]
         return known[uid] ?? uid
     }
+
 
     static func gameManagerPlatform(bundleIdentifier: String) -> GamePlatformKind? {
         switch bundleIdentifier {

@@ -44,6 +44,12 @@ final class SelfMaintenanceTests: XCTestCase {
 
     func testRunningAppUsesTheConfiguredBundleIdentity() {
         XCTAssertEqual(Bundle.main.bundleIdentifier, AppIdentity.bundleIdentifier)
+        XCTAssertEqual(AppIdentity.isDevelopment, Bundle.main.bundleIdentifier == AppIdentity.developmentBundleIdentifier)
+        XCTAssertEqual(AppIdentity.applicationSupportName, AppIdentity.isDevelopment ? "UpdateAtlasDev" : "UpdateAtlas")
+        if AppIdentity.isDevelopment {
+            XCTAssertEqual(AppIdentity.displayName, "Update Atlas Dev")
+            XCTAssertFalse(SelfUpdateService.shared.isAvailable)
+        }
     }
 
     func testUninstallTargetsOnlyExistingAppOwnedPaths() throws {
@@ -52,12 +58,17 @@ final class SelfMaintenanceTests: XCTestCase {
 
         let appCache = home.appendingPathComponent("Library/Caches/\(AppIdentity.bundleIdentifier)")
         let otherCache = home.appendingPathComponent("Library/Caches/com.other.app")
+        let appSupport = home.appendingPathComponent("Library/Application Support/\(AppIdentity.applicationSupportName)")
+        let otherSupport = home.appendingPathComponent("Library/Application Support/\(AppIdentity.isDevelopment ? "UpdateAtlas" : "UpdateAtlasDev")")
         try FileManager.default.createDirectory(at: appCache, withIntermediateDirectories: true)
         try FileManager.default.createDirectory(at: otherCache, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: appSupport, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: otherSupport, withIntermediateDirectories: true)
 
         let targets = SelfUninstallService.shared.ownedDataURLs(home: home)
-        XCTAssertEqual(targets, [appCache.standardizedFileURL])
+        XCTAssertEqual(targets, [appSupport.standardizedFileURL, appCache.standardizedFileURL])
         XCTAssertFalse(targets.contains(otherCache))
+        XCTAssertFalse(targets.contains(otherSupport))
     }
 
     func testCLIUninstallOnlyRemovesLinkToThisApp() throws {

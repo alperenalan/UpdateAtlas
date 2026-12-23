@@ -35,6 +35,10 @@ final class DirectUpdateService: ObservableObject {
             requestManagerUpdate(application, action: action, refresh: refresh)
             return
         }
+        if action == .cliUpdateConfirmation {
+            requestPublisherCLIUpdate(application, refresh: refresh)
+            return
+        }
         guard let configuration = DirectUpdatePolicy.configuration(for: application),
               let bundle = Bundle(url: configuration.bundleURL),
               Self.hasValidSignature(configuration.bundleURL, bundleIdentifier: application.bundleIdentifier,
@@ -103,7 +107,7 @@ final class DirectUpdateService: ObservableObject {
                                 let output = String(decoding: data, as: UTF8.self)
                                 Task { @MainActor [owner] in
                                     guard owner.outputSessionID == outputSession else { return }
-                                    owner.managerOutput = String((owner.managerOutput + output).suffix(4000))
+                                    owner.appendManagerOutput(output)
                                 }
                             })
                     }, validate: { Self.validateManagerTarget(application, action: action) }, installedVersion: {
@@ -123,6 +127,68 @@ final class DirectUpdateService: ObservableObject {
             case .failure(let error): showError(error.localizedDescription + "\n\n" + String(localized: "Installation may be incomplete or still running in the manager. Review its output and scan again.", bundle: AppL10n.bundle, locale: AppL10n.locale))
             }
         }
+    }
+
+    private func requestPublisherCLIUpdate(_ application: InstalledApplication,
+                                           refresh: @escaping @MainActor () async -> Void) {
+        guard let kind = PublisherCLIUpdatePolicy.kind(for: application) else { return }
+        let confirmation = NSAlert()
+        confirmation.messageText = application.name
+        confirmation.informativeText = String(localized: "The CLI may download and replace its executable. Update Atlas will show the command output below the inventory and verify the installed version afterward. Continue?", bundle: AppL10n.bundle, locale: AppL10n.locale)
+        confirmation.addButton(withTitle: String(localized: "Update", bundle: AppL10n.bundle, locale: AppL10n.locale))
+        confirmation.addButton(withTitle: String(localized: "Cancel", bundle: AppL10n.bundle, locale: AppL10n.locale))
+        guard confirmation.runModal() == .alertFirstButtonReturn,
+              PublisherCLIUpdatePolicy.kind(for: application) == kind else { return }
+
+        activeApplicationID = application.id
+        managerApplicationID = application.id
+        managerOutput = ""
+        let outputSession = UUID()
+        outputSessionID = outputSession
+        managerStatus = String(localized: "Preparing update…", bundle: AppL10n.bundle, locale: AppL10n.locale)
+        managerTask = Task {
+            managerStatus = String(localized: "Running CLI update…", bundle: AppL10n.bundle, locale: AppL10n.locale)
+            let owner = self
+            let result = await Task.detached(priority: .userInitiated) { [owner] in
+                Result {
+                    try PublisherCLIUpdateExecutor.execute(application, kind: kind, run: { command, timeout in
+                        try PackageCommandRunner.run(executable: command.executable, arguments: command.arguments,
+                            timeout: timeout, control: ScanControl(timeout: timeout), maximumOutputBytes: 4 * 1_024 * 1_024,
+                            environmentOverrides: command.environment,
+                            mergeStandardError: command.arguments != ["--version"], outputReceived: { data in
+                                let output = String(decoding: data, as: UTF8.self)
+                                Task { @MainActor [owner] in
+                                    guard owner.outputSessionID == outputSession else { return }
+                                    owner.appendManagerOutput(output)
+                                }
+                            })
+                    }, validate: { PublisherCLIUpdatePolicy.kind(for: application) == kind }, report: { event in
+                        Task { @MainActor [owner] in
+                            guard owner.outputSessionID == outputSession else { return }
+                            owner.appendManagerOutput(event)
+                        }
+                    })
+                }
+            }.value
+            managerStatus = nil
+            await refresh()
+            activeApplicationID = nil
+            managerTask = nil
+            switch result {
+            case .success(.verified):
+                showError(String(localized: "The installed version changed successfully.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+            case .success(.noUpdateReported):
+                showError(String(localized: "The manager reports no update for this item.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+            case .success(.unverified):
+                showError(String(localized: "The manager returned, but installation is not yet verified. It may still be pending in the manager. Review its output and scan again.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+            case .failure(let error): showError(error.localizedDescription)
+            }
+        }
+    }
+
+    private func appendManagerOutput(_ value: String) {
+        let withoutANSI = value.replacingOccurrences(of: #"\x1B\[[0-9;]*[A-Za-z]"#, with: "", options: .regularExpression)
+        managerOutput = String((managerOutput + withoutANSI).suffix(12_000))
     }
 
     nonisolated private static func bundleVersion(at path: String) -> String? {

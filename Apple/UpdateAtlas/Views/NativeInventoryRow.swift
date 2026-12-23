@@ -10,8 +10,9 @@ enum NativeInventoryRow: Equatable {
 
     @MainActor
     static func snapshot(from model: AppInventoryViewModel) -> [Self] {
-        let matchingIDs = model.matchingApplicationIDs
-        return model.visibleApplications.map { application in
+        let presentation = model.inventoryPresentation()
+        let matchingIDs = presentation.matchingIDs
+        return presentation.visible.map { application in
             let hasChildren = model.hasManagedChildren(application, among: matchingIDs)
             return .application(application, depth: model.hierarchyDepth(of: application, among: matchingIDs),
                                 hasChildren: hasChildren,

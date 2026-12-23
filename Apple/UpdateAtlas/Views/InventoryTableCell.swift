@@ -62,6 +62,8 @@ struct InventoryTableCell: View {
                     Button { viewModel.requestUpdate(app) } label: {
                         if directUpdater.activeApplicationID == app.id {
                             ProgressView().controlSize(.small).frame(width: 58)
+                        } else if ManagerUpdatePolicy.action(for: app) == .cliUpdateConfirmation {
+                            Text("Check & Update").fontWeight(.semibold)
                         } else { Text("Update").fontWeight(.semibold) }
                     }
                     .buttonStyle(.borderedProminent)
@@ -96,11 +98,23 @@ struct InventoryTableCell: View {
                 }
             }
         case .installedVersion: Text(app.versionLabel).lineLimit(1)
+        case .company:
+            if let company = viewModel.companyName(for: app) {
+                Label {
+                    Text(company).lineLimit(1)
+                } icon: {
+                    CompanyLogo(name: company)
+                }
+            } else {
+                Text(verbatim: "—").foregroundStyle(.secondary)
+            }
         case .type: Text(app.kind.title).lineLimit(1)
         case .parent: Text(app.parentManagerName ?? "—").lineLimit(1)
         case .updateMechanism:
             if app.mechanism == .appStore {
                 Label(app.mechanismName, systemImage: "apple.logo").lineLimit(2)
+            } else if app.mechanism == .homebrew {
+                Label(app.mechanismName, systemImage: app.mechanism.symbolName).lineLimit(2)
             } else { Text(app.mechanismName).lineLimit(2) }
         case .mechanismStatus: StatusLabel(status: app.status)
         case .openSource:

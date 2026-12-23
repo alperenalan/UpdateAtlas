@@ -53,12 +53,21 @@ struct UpdateCheckService: Sendable {
     }
 
     private func check(_ application: InstalledApplication) async -> UpdateCheckResult {
+        if application.bundleIdentifier.hasPrefix("android-plugin:") {
+            return await checkAndroidPlugin(application)
+        }
+        if application.bundleIdentifier.hasPrefix("android-sdk:") {
+            return checkAndroidSDK(application)
+        }
         if application.updateCheck.source == .steamManifest,
            application.updateCheck.availability == .updateAvailable {
             return application.updateCheck
         }
         if let provenance = application.packageProvenance,
            !["com.google.android.studio", "Qisda.DDPM"].contains(application.bundleIdentifier) {
+            if [.homebrewFormula, .homebrewCask].contains(provenance.manager) {
+                return await checkHomebrewPackage(application, provenance: provenance)
+            }
             return packageManagerResult(application: application, provenance: provenance)
         }
 
@@ -157,6 +166,61 @@ struct UpdateCheckService: Sendable {
         }
     }
 
+    private func checkAndroidSDK(_ application: InstalledApplication) -> UpdateCheckResult {
+        guard application.componentInfo["AndroidSDKCheck"] == "verified" else {
+            return .sourcePending(installedVersion: application.displayVersion,
+                detail: String(localized: "Android CLI did not return a verified installed-package listing for this SDK root.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+        }
+        let latest = application.componentInfo["AndroidSDKLatestVersion"]
+        return UpdateCheckResult(availability: latest == nil ? .upToDate : .updateAvailable,
+            installedVersion: application.displayVersion, latestVersion: latest ?? application.displayVersion,
+            checkedAt: Date(), source: .packageManager,
+            detail: latest == nil ? "Android CLI reported no update for this installed SDK package."
+                : "Android CLI reported a newer SDK package; Android Studio SDK Manager owns installation.")
+    }
+
+    private func checkAndroidPlugin(_ application: InstalledApplication) async -> UpdateCheckResult {
+        let metadata = application.componentInfo
+        guard let id = metadata["AndroidPluginID"],
+              id.range(of: #"^[A-Za-z0-9._-]{1,160}$"#, options: .regularExpression) != nil,
+              let build = metadata["AndroidStudioBuild"], !build.isEmpty,
+              build.range(of: #"^[A-Za-z0-9._-]{1,100}$"#, options: .regularExpression) != nil,
+              let url = URL(string: "https://plugins.jetbrains.com/api/search/updates?build=\(build.hasPrefix("AI-") ? build : "AI-" + build)&pluginXMLId=\(id)") else {
+            return .sourcePending(installedVersion: application.displayVersion,
+                detail: String(localized: "The installed plugin ID or Android Studio build could not be verified.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+        }
+        do {
+            let data = try await fetch(url)
+            guard let entries = try JSONSerialization.jsonObject(with: data) as? [[String: Any]] else {
+                return .sourcePending(installedVersion: application.displayVersion,
+                    detail: String(localized: "JetBrains Marketplace returned an unrecognized response.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+            }
+            let versions = entries.compactMap { entry -> String? in
+                guard entry["pluginXmlId"] as? String == id,
+                      [nil, "", "stable"].contains(entry["channel"] as? String) else { return nil }
+                return entry["version"] as? String
+            }
+            guard let latest = versions.first, !latest.isEmpty else {
+                return .sourcePending(installedVersion: application.displayVersion,
+                    detail: String(localized: "No compatible stable Marketplace version was confirmed for this Android Studio build.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+            }
+            let current = application.displayVersion
+            let availability: UpdateAvailability
+            if latest == current { availability = .upToDate }
+            else if Self.hasComparableVersion(latest), Self.hasComparableVersion(current),
+                    VersionComparator.isNewer(latest, than: current) { availability = .updateAvailable }
+            else { availability = .sourcePending }
+            return UpdateCheckResult(availability: availability, installedVersion: current,
+                latestVersion: latest, checkedAt: Date(), source: .ideMarketplace,
+                detail: availability == .updateAvailable
+                    ? "A compatible plugin version is listed by JetBrains Marketplace. Update it in Android Studio's Plugins panel."
+                    : "JetBrains Marketplace's compatible version was compared with the installed plugin; the IDE owns installation.")
+        } catch {
+            return .sourcePending(installedVersion: application.displayVersion,
+                detail: String(localized: "JetBrains Marketplace could not be checked for this plugin.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+        }
+    }
+
     private func check(
         _ application: InstalledApplication,
         with provider: CatalogVersionProvider
@@ -171,6 +235,8 @@ struct UpdateCheckService: Sendable {
             return await checkChrome(application, channel: channel)
         case .githubLatestRelease:
             return await checkGitHubRelease(application, provider: provider)
+        case .claudeNativeChannel:
+            return await checkClaudeNativeChannel(application, provider: provider)
         case .platformDownloadPage:
             return await checkPlatformDownloadPage(application, provider: provider)
         case .githubCommitCompare:
@@ -263,6 +329,10 @@ struct UpdateCheckService: Sendable {
         if isOutdated,
            let latestVersion = provenance.latestVersion,
            VersionComparator.isSame(latestVersion, application.displayVersion) {
+            if [.homebrewFormula, .homebrewCask].contains(provenance.manager) {
+                return .sourcePending(installedVersion: application.displayVersion,
+                    detail: String(localized: "Homebrew's outdated flag conflicts with the recorded installed and latest versions.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+            }
             return UpdateCheckResult(
                 availability: .upToDate,
                 installedVersion: application.displayVersion,
@@ -299,6 +369,81 @@ struct UpdateCheckService: Sendable {
                 ? provenance.manager.title + " " + String(localized: "reports a newer release.", bundle: AppL10n.bundle, locale: AppL10n.locale)
                 : provenance.manager.title + " " + String(localized: "reports this item as current.", bundle: AppL10n.bundle, locale: AppL10n.locale)
         )
+    }
+
+    private func checkHomebrewPackage(_ application: InstalledApplication,
+                                      provenance: PackageProvenance) async -> UpdateCheckResult {
+        let installed = provenance.installedVersion ?? application.displayVersion
+        let isFormula = provenance.manager == .homebrewFormula
+        let source: UpdateCheckSource = isFormula ? .homebrewFormulaCatalog : .homebrewCaskCatalog
+        let token = provenance.identifier
+        // The public API covers only the two official taps. Never resolve a third-party
+        // formula or cask by an unqualified token that happens to have the same name.
+        guard provenance.sourceTap == (isFormula ? "homebrew/core" : "homebrew/cask") else {
+            return .sourcePending(installedVersion: installed,
+                detail: String(localized: "This Homebrew package belongs to a third-party or unresolved tap; its source must be checked separately.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+        }
+        guard !provenance.isPinned else {
+            return .sourcePending(installedVersion: installed,
+                detail: String(localized: "This Homebrew package is pinned; Update Atlas does not offer an upgrade.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+        }
+        guard
+              token.range(of: #"^[a-z0-9][a-z0-9+._@-]*$"#, options: .regularExpression) != nil,
+              let url = URL(string: "https://formulae.brew.sh/api/\(isFormula ? "formula" : "cask")/\(token).json") else {
+            return .sourcePending(installedVersion: installed,
+                detail: String(localized: "The installed Homebrew item has an unresolved catalog token.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+        }
+        do {
+            let data = try await fetch(url)
+            guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  root["tap"] as? String == (isFormula ? "homebrew/core" : "homebrew/cask"),
+                  root[isFormula ? "name" : "token"] as? String == token,
+                  root["disabled"] as? Bool != true,
+                  let generated = root["generated_date"] as? String,
+                  let generatedDate = Self.homebrewGenerationDate(generated),
+                  abs(generatedDate.timeIntervalSinceNow) < 72 * 3_600 else {
+                return .sourcePending(installedVersion: installed,
+                    detail: String(localized: "Homebrew did not return recent, matching official metadata for this item.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+            }
+            let base = isFormula
+                ? (root["versions"] as? [String: Any])?["stable"] as? String
+                : root["version"] as? String
+            guard let base,
+                  base.range(of: #"^[0-9]+(?:\.[0-9]+)*(?:_[0-9]+)?$"#, options: .regularExpression) != nil,
+                  installed.range(of: #"^[0-9]+(?:\.[0-9]+)*(?:_[0-9]+)?$"#, options: .regularExpression) != nil else {
+                return .sourcePending(installedVersion: installed,
+                    detail: String(localized: "The Homebrew package versions cannot be compared safely.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+            }
+            let revision = isFormula ? (root["revision"] as? Int ?? 0) : 0
+            guard revision >= 0 else {
+                return .sourcePending(installedVersion: installed,
+                    detail: String(localized: "The Homebrew formula revision is invalid.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+            }
+            let latest = revision > 0 ? "\(base)_\(revision)" : base
+            let comparison = VersionComparator.compare(latest, installed)
+            guard comparison != .orderedAscending else {
+                return .sourcePending(installedVersion: installed,
+                    detail: String(localized: "The installed Homebrew package is newer than the official catalog record.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+            }
+            let availability: UpdateAvailability = comparison == .orderedDescending
+                ? .updateAvailable : .upToDate
+            return UpdateCheckResult(availability: availability, installedVersion: installed,
+                latestVersion: latest, checkedAt: Date(), source: source,
+                detail: availability == .updateAvailable
+                    ? String(localized: "Homebrew's official catalog lists a newer package release.", bundle: AppL10n.bundle, locale: AppL10n.locale)
+                    : String(localized: "The installed package matches Homebrew's official catalog release.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+        } catch {
+            return failure(application, source: source,
+                detail: String(localized: "The official Homebrew package catalog could not be checked:", bundle: AppL10n.bundle, locale: AppL10n.locale) + " \(error.localizedDescription)")
+        }
+    }
+
+    private static func homebrewGenerationDate(_ value: String) -> Date? {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(secondsFromGMT: 0)
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter.date(from: value)
     }
 
     private func checkSparkle(
@@ -551,6 +696,34 @@ struct UpdateCheckService: Sendable {
                 source: .githubReleases,
                 detail: String(localized: "GitHub release check failed:", bundle: AppL10n.bundle, locale: AppL10n.locale) + " \(error.localizedDescription)"
             )
+        }
+    }
+
+    private func checkClaudeNativeChannel(
+        _ application: InstalledApplication,
+        provider: CatalogVersionProvider
+    ) async -> UpdateCheckResult {
+        guard application.bundleIdentifier == "direct-cli:claude-code",
+              let channel = provider.channel, ["latest", "stable"].contains(channel),
+              provider.url.absoluteString == "https://downloads.claude.ai/claude-code-releases/\(channel)" else {
+            return failure(application, source: .jsonDocument,
+                detail: String(localized: "Vendor release document check failed:", bundle: AppL10n.bundle, locale: AppL10n.locale))
+        }
+        do {
+            let data = try await fetch(provider.url)
+            guard data.count <= 64,
+                  let value = String(data: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines),
+                  value.range(of: #"^[0-9]+(?:\.[0-9]+){2}$"#, options: .regularExpression) != nil else {
+                return failure(application, source: .jsonDocument,
+                    detail: String(localized: "Vendor release document check failed:", bundle: AppL10n.bundle, locale: AppL10n.locale))
+            }
+            return versionResult(application, latestVersion: value, source: .jsonDocument,
+                newerDetail: String(localized: "The vendor release document reports a newer release.", bundle: AppL10n.bundle, locale: AppL10n.locale),
+                currentDetail: String(localized: "The installed version matches or exceeds the vendor release document.", bundle: AppL10n.bundle, locale: AppL10n.locale),
+                releaseChannel: .stable)
+        } catch {
+            return failure(application, source: .jsonDocument,
+                detail: String(localized: "Vendor release document check failed:", bundle: AppL10n.bundle, locale: AppL10n.locale) + " \(error.localizedDescription)")
         }
     }
 

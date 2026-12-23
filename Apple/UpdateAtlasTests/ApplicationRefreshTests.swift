@@ -205,7 +205,7 @@ struct ApplicationRefreshTests {
         #expect(fresh.packageProvenance?.isOutdated == false)
         let checked = await UpdateCheckService().check(UpdateDetectionEngine().classify([fresh],
             catalog: .init(schemaVersion: 1, catalogID: "fixture", revision: 1, generatedAt: Date(), expiresAt: nil, entries: [])))
-        #expect(checked.first?.updateCheck.availability == .upToDate)
+        #expect(checked.first?.updateCheck.availability == .sourcePending)
     }
 
     @Test("Cask refresh rereads bundle and receipt, and rejects a changed artifact owner")

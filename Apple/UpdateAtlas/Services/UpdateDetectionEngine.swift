@@ -12,6 +12,93 @@ struct UpdateDetectionEngine: Sendable {
         _ candidate: ApplicationCandidate,
         catalog: RemoteCatalog
     ) -> InstalledApplication {
+        if let metadata = candidate.info["CondaMetadata"] {
+            return record(candidate, status: .managedExternally, mechanism: .externalManager,
+                mechanismName: "Conda", confidence: .verified,
+                evidence: [.init(title: String(localized: "Package manager provenance", bundle: AppL10n.bundle, locale: AppL10n.locale),
+                                 detail: metadata, level: .confirmed)],
+                notes: String(localized: "Conda owns this environment. Its package receipts prove installed versions, but do not prove newer releases.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+        }
+        if let receipt = candidate.info["CondaReceipt"] {
+            return record(candidate, status: .managedExternally, mechanism: .externalManager,
+                mechanismName: "Conda", confidence: .verified,
+                evidence: [.init(title: String(localized: "Package manager provenance", bundle: AppL10n.bundle, locale: AppL10n.locale),
+                                 detail: receipt, level: .confirmed)],
+                parentManagerName: "Conda",
+                notes: String(localized: "Conda records this package in its environment. Update availability has not been verified.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+        }
+        if let owner = candidate.info["PythonRuntimeOwner"] {
+            return record(candidate, status: .managedExternally, mechanism: .externalManager,
+                mechanismName: owner, confidence: .high,
+                evidence: [.init(title: String(localized: "Manager executable", bundle: AppL10n.bundle, locale: AppL10n.locale),
+                                 detail: candidate.info["PythonInterpreter"] ?? candidate.path, level: .confirmed)],
+                parentManagerName: candidate.parentInventoryID == nil ? nil : owner,
+                notes: String(localized: "This Python environment has its own installed packages. Its runtime update is owned by the named manager.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+        }
+
+        if candidate.bundleIdentifier == NPMIdentity.bundleIdentifier,
+           candidate.info["NPMManager"] == "verified" {
+            var evidence: [DetectionEvidence] = [
+                .init(title: String(localized: "Manager executable", bundle: AppL10n.bundle, locale: AppL10n.locale),
+                      detail: candidate.path, level: .confirmed),
+                .init(title: String(localized: "Package manager provenance", bundle: AppL10n.bundle, locale: AppL10n.locale),
+                      detail: candidate.info["NPMGlobalRoot"] ?? candidate.path, level: .confirmed)
+            ]
+            if let npx = candidate.info["NPXExecutable"] {
+                evidence.append(.init(title: "npx", detail: npx, level: .confirmed))
+            }
+            return record(candidate, status: .managedExternally, mechanism: .externalManager,
+                mechanismName: "npm", confidence: .verified, evidence: evidence,
+                parentManagerName: candidate.parentInventoryID == nil ? nil : "Node.js",
+                notes: String(localized: "npm and npx come from the same installation. Global packages belong to this npm environment; the Node distribution owns npm itself.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+        }
+
+        if candidate.bundleIdentifier == "runtime:hermes-node",
+           candidate.info["ManagedNodeRuntime"] == "hermes" {
+            return record(candidate, status: .managedExternally, mechanism: .externalManager,
+                mechanismName: "Hermes", confidence: .high,
+                evidence: [
+                    .init(title: String(localized: "Manager executable", bundle: AppL10n.bundle, locale: AppL10n.locale),
+                          detail: candidate.path, level: .confirmed),
+                    .init(title: String(localized: "Local version metadata", bundle: AppL10n.bundle, locale: AppL10n.locale),
+                          detail: candidate.info["NodeVersionHeader"] ?? candidate.path, level: .confirmed)
+                ],
+                notes: String(localized: "This Node.js runtime is bundled with Hermes; Hermes owns its updates.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+        }
+
+        if let component = candidate.info["AndroidStudioComponent"] {
+            let mechanismName = component == "plugin" ? "Android Studio Plugins" : "Android SDK Manager"
+            return record(candidate, status: .managedExternally, mechanism: .externalManager,
+                mechanismName: mechanismName, confidence: .verified,
+                evidence: [.init(title: "Installed component metadata", detail: candidate.path, level: .confirmed)],
+                parentManagerName: "Android Studio",
+                notes: component == "plugin"
+                    ? "Android Studio's Plugins panel owns this user plugin. A compatible update has not been checked."
+                    : "Android Studio's SDK Manager owns this SDK package. A current SDK update check has not been run.")
+        }
+
+        if candidate.info["AgentSkillsManager"] == "verified" {
+            return record(candidate, status: .managedExternally, mechanism: .externalManager,
+                mechanismName: "skills CLI", confidence: .high,
+                evidence: [.init(title: "Skill installation record", detail: candidate.info["AgentSkillLockPath"] ?? candidate.path, level: .confirmed)],
+                notes: "Installed skills are grouped under this local skills inventory.")
+        }
+
+        if candidate.info["AgentSkillLockPath"] != nil,
+           candidate.bundleIdentifier.hasPrefix("agent-skill:") {
+            return record(candidate, status: .managedExternally, mechanism: .externalManager,
+                mechanismName: "skills CLI", confidence: .high,
+                evidence: [
+                    .init(title: String(localized: "Installed skill file", bundle: AppL10n.bundle, locale: AppL10n.locale),
+                          detail: candidate.path + "/SKILL.md", level: .confirmed),
+                    .init(title: String(localized: "Skill installation record", bundle: AppL10n.bundle, locale: AppL10n.locale),
+                          detail: candidate.info["AgentSkillLockPath"] ?? "", level: .confirmed),
+                    .init(title: String(localized: "Source", bundle: AppL10n.bundle, locale: AppL10n.locale),
+                          detail: candidate.info["AgentSkillSource"] ?? "", level: .informational)
+                ],
+                notes: String(localized: "The skills CLI records this installed skill. Its upstream version and update status have not been verified.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+        }
+
         if candidate.info["DiscoverySource"] == "Docker" {
             let manager = candidate.parentManagerBundleIdentifier ?? "com.docker.docker"
             return record(candidate, status: .managedExternally, mechanism: .externalManager,
@@ -22,46 +109,61 @@ struct UpdateDetectionEngine: Sendable {
                 notes: String(localized: "This is a local Docker object. Image identity and container state do not establish whether an update exists; Docker owns changes to these objects.", bundle: AppL10n.bundle, locale: AppL10n.locale))
         }
 
-        if candidate.info["ManagedComponentType"] == "hermes-agent-source",
-           let revision = candidate.info["SourceRevision"],
-           candidate.info["SourceBranch"] != "main" {
-            return record(
-                candidate,
-                status: .needsCatalog,
-                mechanism: .githubReleases,
-                mechanismName: String(localized: "Hermes Agent · Git checkout", bundle: AppL10n.bundle, locale: AppL10n.locale),
-                confidence: .verified,
-                evidence: [.init(title: String(localized: "Installed Git revision", bundle: AppL10n.bundle, locale: AppL10n.locale), detail: revision, level: .confirmed)],
+        if candidate.info["ManagedComponentType"] == "hermes-cli-launcher" {
+            return record(candidate, status: .managedExternally, mechanism: .externalManager,
+                mechanismName: "Hermes Agent", confidence: .verified,
+                evidence: [.init(title: String(localized: "Manager executable", bundle: AppL10n.bundle, locale: AppL10n.locale),
+                                 detail: candidate.path, level: .confirmed)],
+                parentManagerName: "Hermes Agent",
                 vendorURL: URL(string: "https://hermes-agent.nousresearch.com/"),
-                isOpenSource: true,
-                sourceCodeURL: URL(string: "https://github.com/NousResearch/hermes-agent"),
-                notes: String(localized: "This Hermes Agent checkout is not on the official main branch. Update Atlas will not compare it with main or recommend replacing it.", bundle: AppL10n.bundle, locale: AppL10n.locale)
-            )
+                isOpenSource: true, sourceCodeURL: URL(string: "https://github.com/NousResearch/hermes-agent"),
+                notes: String(localized: "Hermes CLI runs from the installed Agent checkout and updates with it through hermes update.", bundle: AppL10n.bundle, locale: AppL10n.locale))
         }
 
         if candidate.info["ManagedComponentType"] == "hermes-agent-source",
-           let revision = candidate.info["SourceRevision"],
-           let url = URL(string: "https://api.github.com/repos/NousResearch/hermes-agent/compare/\(revision)...main?per_page=1") {
-            return record(
-                candidate,
-                status: .supported,
-                mechanism: .githubReleases,
-                mechanismName: String(localized: "Hermes Agent · GitHub main", bundle: AppL10n.bundle, locale: AppL10n.locale),
-                confidence: .verified,
-                evidence: [
-                    .init(title: String(localized: "Source checkout", bundle: AppL10n.bundle, locale: AppL10n.locale), detail: candidate.path, level: .confirmed),
-                    .init(title: String(localized: "Installed Git revision", bundle: AppL10n.bundle, locale: AppL10n.locale), detail: revision, level: .confirmed)
-                ],
-                parentManagerBundleIdentifier: candidate.parentInventoryID == nil ? nil : "com.nousresearch.hermes",
-                parentManagerName: candidate.parentInventoryID == nil ? nil : "Hermes",
+           let revision = candidate.info["SourceRevision"] {
+            let evidence: [DetectionEvidence] = [
+                .init(title: String(localized: "Source checkout", bundle: AppL10n.bundle, locale: AppL10n.locale), detail: candidate.path, level: .confirmed),
+                .init(title: String(localized: "Installed Git revision", bundle: AppL10n.bundle, locale: AppL10n.locale), detail: revision, level: .confirmed)
+            ]
+            if candidate.info["SourceOriginVerified"] == "true",
+               candidate.info["SourceChannel"] == "stable",
+               let tag = candidate.info["SourceTag"], !tag.isEmpty,
+               let url = URL(string: "https://api.github.com/repos/NousResearch/hermes-agent/releases/latest") {
+                return record(candidate, status: .supported, mechanism: .githubReleases,
+                    mechanismName: String(localized: "Hermes Agent · Stable Releases", bundle: AppL10n.bundle, locale: AppL10n.locale),
+                    confidence: .verified, evidence: evidence + [
+                        .init(title: String(localized: "Release tag", bundle: AppL10n.bundle, locale: AppL10n.locale), detail: tag, level: .confirmed)
+                    ], parentManagerName: candidate.parentInventoryID == nil ? nil : "Hermes",
+                    vendorURL: URL(string: "https://hermes-agent.nousresearch.com/"),
+                    isOpenSource: true, sourceCodeURL: URL(string: "https://github.com/NousResearch/hermes-agent"),
+                    releaseNotesURL: URL(string: "https://github.com/NousResearch/hermes-agent/releases"),
+                    versionProvider: CatalogVersionProvider(type: .githubLatestRelease, url: url,
+                        channel: "stable", versionPrefix: "v",
+                        versionRegex: #"(?m)^v([0-9]{1,3}\.[0-9]+\.[0-9]+)$"#,
+                        releaseChannel: .stable),
+                    notes: String(localized: "This official Hermes source checkout follows published stable releases. Hermes CLI uses the same checkout; hermes update applies the update.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+            }
+            if candidate.info["SourceOriginVerified"] == "true",
+               candidate.info["SourceChannel"] == "main",
+               let url = URL(string: "https://api.github.com/repos/NousResearch/hermes-agent/compare/\(revision)...main?per_page=1") {
+                return record(candidate, status: .supported, mechanism: .githubReleases,
+                    mechanismName: String(localized: "Hermes Agent · GitHub main", bundle: AppL10n.bundle, locale: AppL10n.locale),
+                    confidence: .verified, evidence: evidence,
+                    parentManagerName: candidate.parentInventoryID == nil ? nil : "Hermes",
+                    vendorURL: URL(string: "https://hermes-agent.nousresearch.com/"),
+                    isOpenSource: true, sourceCodeURL: URL(string: "https://github.com/NousResearch/hermes-agent"),
+                    releaseNotesURL: URL(string: "https://github.com/NousResearch/hermes-agent/commits/main/"),
+                    updateFeedURL: url,
+                    versionProvider: CatalogVersionProvider(type: .githubCommitCompare, url: url, channel: "main"),
+                    notes: String(localized: "This installed Hermes Agent source checkout is checked separately from Hermes Desktop. Update Atlas compares its Git revision with the official main branch; Hermes remains responsible for applying updates.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+            }
+            return record(candidate, status: .needsCatalog, mechanism: .githubReleases,
+                mechanismName: String(localized: "Hermes Agent · Git checkout", bundle: AppL10n.bundle, locale: AppL10n.locale),
+                confidence: .verified, evidence: evidence,
                 vendorURL: URL(string: "https://hermes-agent.nousresearch.com/"),
-                isOpenSource: true,
-                sourceCodeURL: URL(string: "https://github.com/NousResearch/hermes-agent"),
-                releaseNotesURL: URL(string: "https://github.com/NousResearch/hermes-agent/commits/main/"),
-                updateFeedURL: url,
-                versionProvider: CatalogVersionProvider(type: .githubCommitCompare, url: url, channel: "main"),
-                notes: String(localized: "This installed Hermes Agent source checkout is checked separately from Hermes Desktop. Update Atlas compares its Git revision with the official main branch; Hermes remains responsible for applying updates.", bundle: AppL10n.bundle, locale: AppL10n.locale)
-            )
+                isOpenSource: true, sourceCodeURL: URL(string: "https://github.com/NousResearch/hermes-agent"),
+                notes: String(localized: "The Hermes checkout's official origin, update channel or installed stable tag could not be verified; no update verdict is shown.", bundle: AppL10n.bundle, locale: AppL10n.locale))
         }
 
         if ["com.nousresearch.hermes", "com.nousresearch.hermes.setup"].contains(candidate.bundleIdentifier),
@@ -252,6 +354,30 @@ struct UpdateDetectionEngine: Sendable {
             )
         }
 
+        if candidate.bundleIdentifier == HomebrewIdentity.bundleIdentifier,
+           candidate.info["HomebrewManager"] == "verified" {
+            let stableVersion = candidate.displayVersion.range(of: #"^[0-9]+(?:\.[0-9]+){2}$"#, options: .regularExpression) != nil
+            let releaseURL = URL(string: "https://api.github.com/repos/Homebrew/brew/releases/latest")
+            return record(
+                candidate,
+                status: stableVersion ? .supported : .needsCatalog,
+                mechanism: .homebrew,
+                mechanismName: "Homebrew",
+                confidence: .verified,
+                evidence: [.init(
+                    title: String(localized: "Manager executable", bundle: AppL10n.bundle, locale: AppL10n.locale),
+                    detail: candidate.path,
+                    level: .confirmed
+                )],
+                vendorURL: URL(string: "https://brew.sh/"),
+                versionProvider: stableVersion ? releaseURL.map {
+                    CatalogVersionProvider(type: .githubLatestRelease, url: $0, channel: "stable",
+                        versionRegex: #"^([0-9]+\.[0-9]+\.[0-9]+)$"#, releaseChannel: .stable)
+                } : nil,
+                notes: String(localized: "Homebrew's official stable releases provide the manager version.", bundle: AppL10n.bundle, locale: AppL10n.locale)
+            )
+        }
+
         if let provenance = candidate.packageProvenance {
             let guardedVersionEntry = ["com.google.android.studio", "Qisda.DDPM"]
                 .contains(candidate.bundleIdentifier)
@@ -262,14 +388,16 @@ struct UpdateDetectionEngine: Sendable {
                 evidenceDetail = String(localized: "Homebrew Cask declares this exact application target:", bundle: AppL10n.bundle, locale: AppL10n.locale)
                     + " \(provenance.identifier)."
             case .homebrewFormula:
-                evidenceDetail = String(localized: "Homebrew records this requested formula as installed:", bundle: AppL10n.bundle, locale: AppL10n.locale)
-                    + " \(provenance.identifier)."
+                let key = provenance.explicitlyInstalled
+                    ? String(localized: "Homebrew records this requested formula as installed:", bundle: AppL10n.bundle, locale: AppL10n.locale)
+                    : String(localized: "Homebrew Dependencies", bundle: AppL10n.bundle, locale: AppL10n.locale)
+                evidenceDetail = key + " \(provenance.identifier)."
             case .npm:
                 evidenceDetail = provenance.identifier + " "
                     + String(localized: "is present in npm's global top-level package list.", bundle: AppL10n.bundle, locale: AppL10n.locale)
             case .pythonPip:
                 evidenceDetail = provenance.identifier + " "
-                    + String(localized: "is a top-level package in this Python environment.", bundle: AppL10n.bundle, locale: AppL10n.locale)
+                    + String(localized: "is installed in this Python environment.", bundle: AppL10n.bundle, locale: AppL10n.locale)
             case .pipx:
                 evidenceDetail = provenance.identifier + " "
                     + String(localized: "is recorded in a pipx-managed environment.", bundle: AppL10n.bundle, locale: AppL10n.locale)
@@ -305,9 +433,14 @@ struct UpdateDetectionEngine: Sendable {
                 candidate,
                 status: .supported,
                 mechanism: provenance.manager.mechanism,
-                mechanismName: "\(provenance.manager.title) · \(provenance.identifier)",
+                mechanismName: [.homebrewCask, .homebrewFormula].contains(provenance.manager)
+                    ? "Homebrew"
+                    : "\(provenance.manager.title) · \(provenance.identifier)",
                 confidence: provenance.manager == .pythonPip ? .high : .verified,
                 evidence: evidence,
+                parentManagerName: [.homebrewCask, .homebrewFormula].contains(provenance.manager) ? "Homebrew"
+                    : (provenance.manager == .npm && candidate.parentInventoryID != nil ? "npm"
+                        : (provenance.manager == .pythonPip && candidate.parentInventoryID != nil ? "Python" : nil)),
                 vendorURL: provenance.homepage,
                 updateFeedURL: guardedVersionEntry?.mechanism.versionProviders.first?.url,
                 versionProviders: guardedVersionEntry?.mechanism.versionProviders ?? [],
@@ -363,6 +496,30 @@ struct UpdateDetectionEngine: Sendable {
            let documentationURL = URL(string: documentation),
            let owner = candidate.info["DirectInstallOwner"] {
             let versionProven = candidate.info["DirectInstallVersionProven"] == "true"
+            let releaseProvider: CatalogVersionProvider? = versionProven ? {
+                switch candidate.bundleIdentifier {
+                case "direct-cli:antigravity-cli":
+                    guard let url = URL(string: "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/darwin_arm64.json")
+                    else { return nil }
+                    return CatalogVersionProvider(type: .jsonVersion, url: url, channel: "version",
+                        releaseChannel: .stable)
+                case "direct-cli:claude-code":
+                    guard let channel = candidate.info["DirectInstallUpdateChannel"],
+                          ["latest", "stable"].contains(channel),
+                          let url = URL(string: "https://downloads.claude.ai/claude-code-releases/\(channel)")
+                    else { return nil }
+                    return CatalogVersionProvider(type: .claudeNativeChannel, url: url,
+                        channel: channel, releaseChannel: .stable)
+                case "direct-cli:codex-cli":
+                    guard let url = URL(string: "https://api.github.com/repos/openai/codex/releases/latest")
+                    else { return nil }
+                    return CatalogVersionProvider(type: .githubLatestRelease, url: url,
+                        channel: "stable", versionPrefix: "rust-v",
+                        versionRegex: #"(?m)^rust-v([0-9]+(?:\.[0-9]+){2})$"#,
+                        releaseChannel: .stable)
+                default: return nil
+                }
+            }() : nil
             var directEvidence: [DetectionEvidence] = [
                 .init(title: String(localized: "Executable at documented location", bundle: AppL10n.bundle, locale: AppL10n.locale),
                       detail: candidate.path, level: .confirmed),
@@ -375,15 +532,22 @@ struct UpdateDetectionEngine: Sendable {
                           detail: versionSource, level: .confirmed)
                 )
             }
+            if let releaseProvider {
+                directEvidence.append(.init(title: String(localized: "Source", bundle: AppL10n.bundle, locale: AppL10n.locale),
+                    detail: releaseProvider.url.absoluteString, level: .informational))
+            }
             return record(
                 candidate,
-                status: .needsCatalog,
+                status: releaseProvider == nil ? .needsCatalog : .supported,
                 mechanism: .publisherCLIInstaller,
                 mechanismName: owner + " · " + String(localized: "Publisher CLI Installer", bundle: AppL10n.bundle, locale: AppL10n.locale),
                 confidence: versionProven ? .high : .medium,
                 evidence: directEvidence,
                 vendorURL: documentationURL,
-                notes: versionProven
+                versionProvider: releaseProvider,
+                notes: releaseProvider != nil
+                    ? ""
+                    : versionProven
                     ? String(localized: "The executable and its local version receipt were found at documented paths. A catalog rule can compare this version with upstream releases.", bundle: AppL10n.bundle, locale: AppL10n.locale)
                     : String(localized: "The executable is present at a documented default path. Its installer origin and installed version are not proven by that path alone; no executable is run during discovery.", bundle: AppL10n.bundle, locale: AppL10n.locale)
             )
@@ -554,7 +718,8 @@ struct UpdateDetectionEngine: Sendable {
                 bundleIdentifier: candidate.bundleIdentifier
             ),
             updateCheck: updateCheck,
-            discovery: DiscoveryFacts(candidate.info)
+            discovery: DiscoveryFacts(candidate.info),
+            componentInfo: candidate.info
         )
     }
 

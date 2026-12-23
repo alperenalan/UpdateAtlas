@@ -11,7 +11,7 @@ final class SelfUpdateService {
     var isAvailable: Bool { controller != nil }
 
     private init() {
-        guard Self.isConfigured(in: .main) else {
+        guard !AppIdentity.isDevelopment, Self.isConfigured(in: .main) else {
             controller = nil
             return
         }

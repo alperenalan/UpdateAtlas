@@ -44,6 +44,78 @@ struct DirectInstallScannerTests {
         )
 
         #expect(snapshot.candidates.first?.displayVersion == "2.1.211")
+        #expect(snapshot.candidates.first?.info["DirectInstallUpdateChannel"] == "latest")
+    }
+
+    @Test func claudeNativeLauncherUsesConfiguredStableChannel() throws {
+        let fixture = try DirectInstallFixture()
+        defer { fixture.remove() }
+        try fixture.makeExecutable(".local/share/claude/versions/2.1.308")
+        try fixture.makeLink(".local/bin/claude", to: "../share/claude/versions/2.1.308")
+        try fixture.makeFile(".claude/settings.json")
+        try Data(#"{"autoUpdatesChannel":"stable"}"#.utf8)
+            .write(to: fixture.home.appendingPathComponent(".claude/settings.json"))
+
+        let candidate = try #require(fixture.scanner.scan(
+            packageCandidates: [], applicationCandidates: []).candidates.first)
+        #expect(candidate.info["DirectInstallUpdateChannel"] == "stable")
+        let catalog = RemoteCatalog(schemaVersion: 1, catalogID: "fixture", revision: 1,
+            generatedAt: Date(), expiresAt: nil, entries: [])
+        let classified = try #require(UpdateDetectionEngine().classify([candidate], catalog: catalog).first)
+        #expect(classified.versionProvider?.url.absoluteString ==
+            "https://downloads.claude.ai/claude-code-releases/stable")
+
+        try Data(#"{"autoUpdatesChannel":"canary"}"#.utf8)
+            .write(to: fixture.home.appendingPathComponent(".claude/settings.json"))
+        let unknown = try #require(fixture.scanner.scan(
+            packageCandidates: [], applicationCandidates: []).candidates.first)
+        let pending = try #require(UpdateDetectionEngine().classify([unknown], catalog: catalog).first)
+        #expect(pending.status == .needsCatalog)
+        #expect(pending.versionProvider == nil)
+    }
+
+    @Test func fourPublisherCLIsAreDiscoveredWithoutExecutingThem() throws {
+        let fixture = try DirectInstallFixture()
+        defer { fixture.remove() }
+        try fixture.makeExecutable(".local/share/claude/versions/2.1.312")
+        try fixture.makeLink(".local/bin/claude", to: "../share/claude/versions/2.1.312")
+        try fixture.makeExecutable(".codex/packages/standalone/releases/0.163.0-aarch64-apple-darwin/bin/codex")
+        try fixture.makeLink(".local/bin/codex", to: "../../.codex/packages/standalone/releases/0.163.0-aarch64-apple-darwin/bin/codex")
+        try fixture.makeExecutable(".local/bin/muse")
+        try Data("1.4.10-R6427.1\n".utf8).write(to: fixture.home.appendingPathComponent(".local/bin/.muse-version"))
+        try fixture.makeExecutable(".local/bin/muse-bin-1.4.10-R6427.1")
+        try fixture.makeExecutable(".opencode/bin/opencode")
+
+        let candidates = fixture.scanner.scan(packageCandidates: [], applicationCandidates: []).candidates
+        #expect(candidates.map(\.bundleIdentifier) == ["direct-cli:claude-code", "direct-cli:codex-cli", "direct-cli:muse-code", "direct-cli:opencode"])
+        #expect(candidates.map(\.displayVersion) == ["2.1.312", "0.163.0", "1.4.10-R6427.1", String(localized: "Unknown")])
+        #expect(candidates.prefix(3).allSatisfy { $0.info["DirectInstallVersionProven"] == "true" })
+        #expect(candidates.last?.info["DirectInstallVersionProven"] == nil)
+    }
+
+    @Test func observedOpenCodeVersionExpiresWhenTheBinaryChanges() throws {
+        let fixture = try DirectInstallFixture()
+        defer { fixture.remove() }
+        let suite = "DirectCLIObservedVersionTests." + UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let binary = fixture.home.appendingPathComponent(".opencode/bin/opencode")
+        try fixture.makeExecutable(".opencode/bin/opencode")
+        DirectCLIObservedVersionStore.remember("2.0.29", at: binary, defaults: defaults)
+        #expect(DirectCLIObservedVersionStore.version(at: binary, defaults: defaults) == "2.0.29")
+        try FileManager.default.removeItem(at: binary)
+        try Data("new binary".utf8).write(to: binary)
+        #expect(DirectCLIObservedVersionStore.version(at: binary, defaults: defaults) == nil)
+    }
+
+    @Test func museStateWithoutMatchingBinaryDoesNotProveInstalledVersion() throws {
+        let fixture = try DirectInstallFixture()
+        defer { fixture.remove() }
+        try fixture.makeExecutable(".local/bin/muse")
+        try Data("1.4.10-R6427.1\n".utf8).write(to: fixture.home.appendingPathComponent(".local/bin/.muse-version"))
+        let candidate = try #require(fixture.scanner.scan(packageCandidates: [], applicationCandidates: []).candidates.first)
+        #expect(candidate.displayVersion == String(localized: "Unknown"))
+        #expect(candidate.info["DirectInstallVersionProven"] == nil)
     }
 
     @Test func ollamaAppLinkIsDiscoveredAsItsCLIChild() throws {

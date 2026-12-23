@@ -30,7 +30,7 @@ struct InstallationHistoryStore {
 
     static var defaultURL: URL {
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return support.appendingPathComponent("UpdateAtlas", isDirectory: true)
+        return support.appendingPathComponent(AppIdentity.applicationSupportName, isDirectory: true)
             .appendingPathComponent("installation-history-v1.json")
     }
 

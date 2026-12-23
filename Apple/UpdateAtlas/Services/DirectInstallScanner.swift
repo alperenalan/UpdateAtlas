@@ -68,13 +68,21 @@ struct DirectInstallScanner: Sendable {
                 guard seenResolvedPaths.insert(resolved.path).inserted else { continue }
 
                 let version = recipe.version(from: resolved, homeDirectory: homeDirectory)
+                    ?? (recipe.id == "opencode" ? DirectCLIObservedVersionStore.version(at: resolved) : nil)
                 var info = [
                     "DirectInstallSource": recipe.documentationURL,
                     "DirectInstallOwner": recipe.owner,
                     "DirectInstallMethod": recipe.installMethod
                 ]
-                if recipe.id == "ollama-cli", version != nil {
+                if recipe.id == "claude-code",
+                   let channel = Self.claudeUpdateChannel(homeDirectory: homeDirectory) {
+                    info["DirectInstallUpdateChannel"] = channel
+                }
+                let versionSource = recipe.versionEvidenceSource(resolved: resolved, homeDirectory: homeDirectory)
+                    ?? (recipe.id == "opencode" && version != nil ? resolved.path + " --version (unchanged binary)" : nil)
+                if version != nil, let source = versionSource {
                     info["DirectInstallVersionProven"] = "true"
+                    info["DirectInstallVersionSource"] = source
                 }
                 candidates.append(ApplicationCandidate(
                     inventoryID: "direct-cli:\(recipe.id):\(executable.path)",
@@ -94,6 +102,18 @@ struct DirectInstallScanner: Sendable {
         }
 
         return DirectInstallSnapshot(candidates: candidates, remnants: remnants)
+    }
+
+    private static func claudeUpdateChannel(homeDirectory: URL) -> String? {
+        let settings = homeDirectory.appendingPathComponent(".claude/settings.json")
+        guard FileManager.default.fileExists(atPath: settings.path) else { return "latest" }
+        guard let attributes = try? FileManager.default.attributesOfItem(atPath: settings.path),
+              attributes[.type] as? FileAttributeType == .typeRegular,
+              let size = attributes[.size] as? NSNumber, size.intValue <= 256 * 1_024,
+              let data = try? Data(contentsOf: settings),
+              let values = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+        guard let channel = values["autoUpdatesChannel"] else { return "latest" }
+        return (channel as? String).flatMap { ["latest", "stable"].contains($0) ? $0 : nil }
     }
 
     private static func isPackageManaged(
@@ -123,6 +143,15 @@ struct DirectInstallScanner: Sendable {
         .init(id: "claude-code", name: "Claude Code", relativePath: ".local/bin/claude",
               owner: "Claude Code", documentationURL: "https://code.claude.com/docs/en/setup",
               versionDirectory: ".local/share/claude/versions"),
+        .init(id: "codex-cli", name: "Codex CLI", relativePath: ".local/bin/codex",
+              owner: "Codex", documentationURL: "https://developers.openai.com/codex/cli",
+              versionDirectory: ".codex/packages/standalone/releases",
+              versionDirectorySuffix: "-aarch64-apple-darwin"),
+        .init(id: "muse-code", name: "Muse Code", relativePath: ".local/bin/muse",
+              owner: "Muse Code", documentationURL: "https://dev.meta.ai/docs/muse-code",
+              versionTextFile: ".local/bin/.muse-version"),
+        .init(id: "opencode", name: "OpenCode", relativePath: ".opencode/bin/opencode",
+              owner: "OpenCode", documentationURL: "https://docs.opencode.ai/docs/cli/"),
         .init(id: "ollama-cli", name: "Ollama CLI", relativePath: ".local/bin/ollama",
               owner: "Ollama", documentationURL: "https://docs.ollama.com/macos",
               systemBinaryName: "ollama"),
@@ -179,6 +208,46 @@ struct DirectInstallScanner: Sendable {
     ]
 }
 
+/// A version explicitly read after a confirmed user action remains usable on later
+/// read-only scans only while the exact binary inode, size and mtime are unchanged.
+enum DirectCLIObservedVersionStore {
+    private static let key = "directCLI.opencodeObservedVersion.v1"
+    private struct Observation: Codable {
+        let version: String
+        let inode: UInt64
+        let size: UInt64
+        let modifiedMilliseconds: Int64
+    }
+
+    static func version(at url: URL, defaults: UserDefaults? = nil) -> String? {
+        let defaults = defaults ?? UserDefaults(suiteName: AppIdentity.bundleIdentifier) ?? .standard
+        guard let data = defaults.data(forKey: key),
+              let saved = try? JSONDecoder().decode(Observation.self, from: data),
+              let current = fingerprint(at: url),
+              saved.inode == current.inode, saved.size == current.size,
+              saved.modifiedMilliseconds == current.modifiedMilliseconds else { return nil }
+        return saved.version
+    }
+
+    static func remember(_ version: String, at url: URL, defaults: UserDefaults? = nil) {
+        guard let current = fingerprint(at: url),
+              version.range(of: "^[0-9]+(\\.[0-9]+){2,3}$", options: .regularExpression) != nil else { return }
+        let defaults = defaults ?? UserDefaults(suiteName: AppIdentity.bundleIdentifier) ?? .standard
+        let record = Observation(version: version, inode: current.inode, size: current.size,
+            modifiedMilliseconds: current.modifiedMilliseconds)
+        if let data = try? JSONEncoder().encode(record) { defaults.set(data, forKey: key) }
+    }
+
+    private static func fingerprint(at url: URL) -> Observation? {
+        guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
+              let inode = attributes[.systemFileNumber] as? NSNumber,
+              let size = attributes[.size] as? NSNumber,
+              let modified = attributes[.modificationDate] as? Date else { return nil }
+        return Observation(version: "", inode: inode.uint64Value, size: size.uint64Value,
+            modifiedMilliseconds: Int64(modified.timeIntervalSince1970 * 1_000))
+    }
+}
+
 struct DirectInstallSnapshot: Sendable {
     let candidates: [ApplicationCandidate]
     let remnants: [DirectInstallRemnant]
@@ -197,6 +266,7 @@ struct DirectInstallRecipe: Sendable {
     let documentationURL: String
     let appBundleID: String?
     let versionDirectory: String?
+    let versionDirectorySuffix: String?
     let versionJSONFile: String?
     let versionTextFile: String?
     let receiptJSONFile: String?
@@ -212,6 +282,7 @@ struct DirectInstallRecipe: Sendable {
         documentationURL: String,
         appBundleID: String? = nil,
         versionDirectory: String? = nil,
+        versionDirectorySuffix: String? = nil,
         versionJSONFile: String? = nil,
         versionTextFile: String? = nil,
         receiptJSONFile: String? = nil,
@@ -226,6 +297,7 @@ struct DirectInstallRecipe: Sendable {
         self.documentationURL = documentationURL
         self.appBundleID = appBundleID
         self.versionDirectory = versionDirectory
+        self.versionDirectorySuffix = versionDirectorySuffix
         self.versionJSONFile = versionJSONFile
         self.versionTextFile = versionTextFile
         self.receiptJSONFile = receiptJSONFile
@@ -255,11 +327,23 @@ struct DirectInstallRecipe: Sendable {
                   Self.isValidVersionString(version) else { return nil }
             return version
         }
+        if id == "muse-code" {
+            let binDirectory = homeDirectory.appendingPathComponent(".local/bin")
+            let state = binDirectory.appendingPathComponent(".muse-version")
+            guard let text = try? String(contentsOf: state, encoding: .utf8)
+                .trimmingCharacters(in: .whitespacesAndNewlines),
+                  text.range(of: #"^[0-9]+(\.[0-9]+){2,3}-R[0-9]+(\.[0-9]+)?$"#, options: .regularExpression) != nil,
+                  FileManager.default.isExecutableFile(atPath: binDirectory.appendingPathComponent("muse-bin-" + text).path)
+            else { return nil }
+            return text
+        }
         if let versionDirectory {
             let root = homeDirectory.appendingPathComponent(versionDirectory).standardizedFileURL.path
             if resolved.path.hasPrefix(root + "/") {
-                let value = resolved.lastPathComponent
-                if value.first?.isNumber == true, value.contains(".") {
+                let component = resolved.path.dropFirst(root.count + 1).split(separator: "/").first.map(String.init) ?? ""
+                let value = versionDirectorySuffix.flatMap { component.hasSuffix($0)
+                    ? String(component.dropLast($0.count)) : nil } ?? component
+                if Self.isValidVersionString(value) {
                     return value
                 }
             }
@@ -291,6 +375,18 @@ struct DirectInstallRecipe: Sendable {
             }
         }
         return nil
+    }
+
+    func versionEvidenceSource(resolved: URL, homeDirectory: URL) -> String? {
+        switch id {
+        case "claude-code": return resolved.path
+        case "codex-cli": return resolved.deletingLastPathComponent().deletingLastPathComponent().path
+        case "muse-code": return homeDirectory.appendingPathComponent(".local/bin/.muse-version").path
+        case "ollama-cli" where resolved.path.hasSuffix("/Ollama.app/Contents/Resources/ollama"):
+            return resolved.deletingLastPathComponent().deletingLastPathComponent()
+                .appendingPathComponent("Info.plist").path
+        default: return nil
+        }
     }
 
     private static func isValidVersionString(_ value: String) -> Bool {

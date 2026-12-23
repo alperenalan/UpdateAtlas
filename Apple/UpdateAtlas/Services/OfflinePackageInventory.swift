@@ -11,16 +11,27 @@ enum OfflinePackageInventory {
         for prefix in prefixes {
             if control.shouldStop { break }
             let brew = prefix.appendingPathComponent("bin/brew").path
+            if let manager = PackageInventoryScanner.homebrewManagerCandidate(executablePath: brew, versionOutput: nil) {
+                candidates.append(manager)
+            }
             var formulae: [[String: Any]] = []
             var casks: [[String: Any]] = []
             for formula in children(prefix.appendingPathComponent("Cellar")) {
                 if control.shouldStop { break }
+                var installed: [[String: Any]] = []
                 for version in children(formula) {
                     if control.shouldStop { break }
                     guard let receipt = json(version.appendingPathComponent("INSTALL_RECEIPT.json")),
-                          receipt["installed_on_request"] as? Bool == true else { continue }
-                    formulae.append(["name": formula.lastPathComponent,
-                        "installed": [["version": version.lastPathComponent, "installed_on_request": true]]])
+                          let requested = receipt["installed_on_request"] as? Bool else { continue }
+                    installed.append(["version": version.lastPathComponent, "installed_on_request": requested])
+                }
+                if !installed.isEmpty {
+                    let linkedPath = prefix.appendingPathComponent("opt")
+                        .appendingPathComponent(formula.lastPathComponent).resolvingSymlinksInPath().standardizedFileURL.path
+                    let linkedKeg = children(formula).first(where: { $0.standardizedFileURL.path == linkedPath })?.lastPathComponent
+                    var record: [String: Any] = ["name": formula.lastPathComponent, "installed": installed]
+                    if let linkedKeg { record["linked_keg"] = linkedKeg }
+                    formulae.append(record)
                 }
             }
             for cask in children(prefix.appendingPathComponent("Caskroom")) {
@@ -67,9 +78,17 @@ enum OfflinePackageInventory {
             }
             if let data = try? JSONSerialization.data(withJSONObject: ["dependencies": dependencies]) {
                 let executable = root.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("bin/npm").path
-                candidates += PackageInventoryScanner.parseNPM(data: data, executablePath: executable, globalRoot: root.path)
+                let manager = PackageInventoryScanner.npmManagerCandidate(executablePath: executable,
+                    globalRoot: root.path, homebrewCandidates: candidates)
+                if let manager { candidates.append(manager) }
+                candidates += PackageInventoryScanner.parseNPM(data: data, executablePath: executable,
+                    globalRoot: root.path, managerInventoryID: manager?.inventoryID)
             }
         }
+        let pyenvManagerID = candidates.first { $0.packageProvenance?.manager == .homebrewFormula
+            && $0.packageProvenance?.identifier == "pyenv" }?.inventoryID
+        candidates += CondaEnvironmentScanner(homeDirectory: home,
+            pyenvInventoryID: pyenvManagerID).scan(control: control).candidates
         return PackageInventorySnapshot(candidates: candidates, caskApplicationsByPath: casksByPath,
             diagnostics: [.init(source: String(localized: "Other package environments", bundle: AppL10n.bundle, locale: AppL10n.locale), reason: .offlineSkipped)])
     }

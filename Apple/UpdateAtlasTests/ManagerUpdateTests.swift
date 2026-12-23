@@ -6,7 +6,8 @@ final class ManagerUpdateTests: XCTestCase {
                       executable: String = "/opt/homebrew/bin/brew", availability: UpdateAvailability = .updateAvailable,
                       channel: ReleaseChannel = .init(kind: .stable), bundleID: String = "fixture",
                       path: String = "/opt/homebrew/Cellar/fixture/1.0", microsoft: Bool = false,
-                      kind: InventoryItemKind = .commandLineTool, displayVersion: String = "1.0") -> InstalledApplication {
+                      kind: InventoryItemKind = .commandLineTool, displayVersion: String = "1.0",
+                      explicitlyInstalled: Bool = true) -> InstalledApplication {
         InstalledApplication(inventoryID: "fixture", path: path, name: "Fixture", bundleIdentifier: bundleID,
             displayVersion: displayVersion, buildVersion: "1", teamIdentifier: microsoft ? "UBF8T346G9" : nil,
             status: microsoft ? .managedExternally : .supported,
@@ -15,7 +16,7 @@ final class ManagerUpdateTests: XCTestCase {
             parentManagerName: nil, vendorURL: nil, catalogEntryID: nil, notes: "",
             kind: microsoft ? .application : kind,
             packageProvenance: microsoft ? nil : PackageProvenance(identifier: token, manager: manager,
-                managerExecutablePath: executable, installLocation: path, explicitlyInstalled: true,
+                managerExecutablePath: executable, installLocation: path, explicitlyInstalled: explicitlyInstalled,
                 homepage: nil, summary: nil, isOutdated: true, installedVersion: "1.0"), releaseChannel: channel,
             updateCheck: UpdateCheckResult(availability: availability, installedVersion: "1.0", latestVersion: "2.0",
                                           checkedAt: nil, source: nil, detail: ""))
@@ -42,6 +43,12 @@ final class ManagerUpdateTests: XCTestCase {
             XCTAssertNil(ManagerUpdatePolicy.action(for: item(bundleID: id, microsoft: true), executableExists: { _ in true }))
         }
         XCTAssertNil(ManagerUpdatePolicy.action(for: item(bundleID: "com.microsoft.Word", path: "/Other/Word.app", microsoft: true), executableExists: { _ in true }))
+    }
+    func testDependencyFormulaCannotBeUpgradedIndividually() {
+        let dependency = item(kind: .package, explicitlyInstalled: false)
+        XCTAssertNil(ManagerUpdatePolicy.action(for: dependency, executableExists: { _ in true }))
+        XCTAssertNil(ManagerUpdatePolicy.installCommand(for: dependency, action: .homebrewConfirmation))
+        XCTAssertFalse(dependency.supportsAutoOrDirectUpdate)
     }
     func testNewStoreReceiptPreventsManagerTakeover() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()

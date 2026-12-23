@@ -22,7 +22,7 @@ struct OnboardingView: View {
                     .frame(width: 44, height: 44)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Welcome to Update Atlas")
+                    Text(AppIdentity.isDevelopment ? "Welcome to Update Atlas Dev" : "Welcome to Update Atlas")
                         .font(.title3.bold())
                     Text(stepSubtitle)
                         .font(.callout)
@@ -104,7 +104,7 @@ struct OnboardingView: View {
         switch step {
         case 0: "Choose your language and see how Update Atlas works"
         case 1: "Configure startup, menu bar, and inventory defaults"
-        default: "Update Atlas CLI & AI Integration"
+        default: AppIdentity.isDevelopment ? "Development build" : "Update Atlas CLI & AI Integration"
         }
     }
 
@@ -246,6 +246,12 @@ struct OnboardingView: View {
 
     private var cliAndAIStep: some View {
         VStack(alignment: .leading, spacing: 12) {
+            if AppIdentity.isDevelopment {
+                Text("Update Atlas Dev keeps its settings and scan history separate. Its bundled CLI stays inside the app; the installed update-atlas command belongs to the production app.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
             Text("The CLI runs read-only scans and update checks, outputs schema-versioned JSON, and never installs updates or modifies third-party software.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
@@ -296,6 +302,7 @@ struct OnboardingView: View {
             }
             .padding(12)
             .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 12))
+            }
         }
     }
 

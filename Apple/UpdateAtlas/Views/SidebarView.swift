@@ -7,7 +7,11 @@ struct SidebarView: View {
     @State private var isMoreFiltersExpanded = false
 
     var body: some View {
-        VStack(spacing: 0) {
+        let libraryFilters = viewModel.primaryLibraryFilters
+        let homebrewFilters = libraryFilters.filter {
+            $0.id == InventoryScope.homebrewInstallations.id || $0.id == InventoryScope.homebrewDependencies.id
+        }
+        return VStack(spacing: 0) {
             List(selection: $viewModel.selectedFilterID) {
                 Section("Update Status") {
                     ForEach(viewModel.primaryStatusFilters) { filter in
@@ -16,8 +20,18 @@ struct SidebarView: View {
                 }
 
                 Section("Software") {
-                    ForEach(viewModel.primaryLibraryFilters) { filter in
+                    ForEach(libraryFilters.filter { !homebrewFilters.contains($0) }) { filter in
                         filterRow(filter)
+                    }
+                }
+
+                if !homebrewFilters.isEmpty {
+                    Section {
+                        ForEach(homebrewFilters) { filter in
+                            filterRow(filter)
+                        }
+                    } header: {
+                        Text(verbatim: "Homebrew")
                     }
                 }
 
@@ -47,6 +61,7 @@ struct SidebarView: View {
                 } header: {
                     Text("More Filters")
                 }
+
             }
             .listStyle(.sidebar)
             .onAppear {
@@ -100,6 +115,7 @@ struct SidebarView: View {
             switch scope {
             case .games: .orange
             case .packageManagers: .purple
+            case .homebrewInstallations, .homebrewDependencies: .purple
             case .directUpdateCapable: .green
             case .virtualMachinesAndBottles: .teal
             case .allInOne, .applications, .commandLineTools, .containers: effectiveAccentColor
@@ -109,6 +125,7 @@ struct SidebarView: View {
         case .gamePlatform: .orange
         case .packageManager: .purple
         case .mechanism(let mechanism): mechanism == .unknown ? .orange : effectiveAccentColor
+        case .brand: .primary
         case .updateStat(let stat):
             switch stat {
             case .applications: effectiveAccentColor
@@ -156,8 +173,16 @@ struct SidebarView: View {
                 }
             }
         } icon: {
-            Image(systemName: filter.symbolName)
-                .foregroundStyle(iconColor(for: filter))
+            if case .brand(let name) = filter.kind,
+               InventoryBrand.symbolName(for: name) == nil {
+                Text(String(name.prefix(1)))
+                    .font(.caption.weight(.semibold))
+                    .frame(width: 16)
+                    .foregroundStyle(.secondary)
+            } else {
+                Image(systemName: filter.symbolName)
+                    .foregroundStyle(iconColor(for: filter))
+            }
         }
         .tag(filter.id)
     }

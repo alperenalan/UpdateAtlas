@@ -53,6 +53,9 @@ reliable version check. Anything it cannot verify stays clearly labelled.
   confirming; scans themselves never install anything.
 - **Apps and what is inside them.** Extensions, plug-ins and helpers stay grouped under the app
   that manages them, for example VS Code extensions under VS Code.
+- **Homebrew and companies in context.** Homebrew itself heads its managed packages, with
+  requested installs and dependencies in separate views. The optional Company column and its
+  filter sit above the software list; text search matches software names and company names.
 - **Menu bar and notifications.** A quiet update count in the menu bar, optional scheduled
   checks, and a notification when new updates are confirmed.
 - **Command-line tool and AI agent skill.** The same inventory as JSON for scripts and assistants.
@@ -68,6 +71,16 @@ Update Atlas updates itself through Sparkle.
 
 **Requirements:** macOS 14 Sonoma or later on an Apple silicon Mac. Intel apps installed on that
 Mac are listed too.
+
+### Development app
+
+`xcodegen generate --spec Apple/project.yml` creates the `UpdateAtlasDev` scheme. Build that
+scheme with the `Dev` configuration to get **Update Atlas Dev**, a separate macOS app with a
+green DEV icon and bundle ID `com.alperenalan.updateatlas.dev`. Its preferences and scan data
+live under the Dev identity (`~/Library/Application Support/UpdateAtlasDev`), so it can run
+alongside the production app. The Dev app does not install or change the production
+`~/.local/bin/update-atlas` command and does not use the production Sparkle update feed.
+Its bundled CLI remains inside the Dev app for direct testing.
 
 ## How it works
 

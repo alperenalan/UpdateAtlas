@@ -218,6 +218,7 @@ struct NativeInventoryTable: NSViewRepresentable {
                 let value: String
                 switch kind {
                 case .name: value = app.name
+                case .company: value = viewModel.companyName(for: app) ?? "—"
                 case .installedVersion: value = app.versionLabel
                 case .type: value = app.kind.title
                 case .parent: value = app.parentManagerName ?? "—"

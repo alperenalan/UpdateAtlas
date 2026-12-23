@@ -168,7 +168,7 @@ struct InspectorView: View {
             )
             InspectorField(label: "Update Mechanism", value: application.mechanismName)
             InspectorField(
-                label: application.kind == .application || application.kind == .game
+                label: [.application, .gameClient, .game].contains(application.kind)
                     ? "Bundle Identifier"
                     : "Package Identifier",
                 value: application.bundleIdentifier
@@ -313,6 +313,7 @@ struct InspectorView: View {
                     Label(action == .appStorePage ? String(localized: "Open App Store Page", bundle: AppL10n.bundle, locale: AppL10n.locale)
                         : action == .microsoftAutoUpdateConfirmation ? String(localized: "Check and Update with Microsoft AutoUpdate…", bundle: AppL10n.bundle, locale: AppL10n.locale)
                         : action == .homebrewConfirmation ? String(localized: "Update with Homebrew…", bundle: AppL10n.bundle, locale: AppL10n.locale)
+                        : action == .cliUpdateConfirmation ? String(localized: "Check and Update CLI…", bundle: AppL10n.bundle, locale: AppL10n.locale)
                         : String(localized: "Update Application…", bundle: AppL10n.bundle, locale: AppL10n.locale), systemImage: action == .appStorePage ? "storefront" : "arrow.down.circle")
                         .frame(maxWidth: .infinity)
                 }
@@ -342,13 +343,6 @@ struct InspectorView: View {
                 HStack { ProgressView().controlSize(.small); Text(status).font(.callout) }
                 Text("Keep Update Atlas open until the manager finishes.")
                     .font(.caption).foregroundStyle(.secondary)
-            }
-            if !directUpdater.managerOutput.isEmpty, directUpdater.managerApplicationID == application.id {
-                ScrollView {
-                    Text(directUpdater.managerOutput).font(.caption.monospaced()).textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .frame(maxHeight: 160)
             }
             if application.path.hasSuffix(".app") {
                 Button {

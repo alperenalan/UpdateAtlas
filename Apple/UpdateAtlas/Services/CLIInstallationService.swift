@@ -84,6 +84,7 @@ final class CLIInstallationService {
 
     /// Only an explicit Install action in onboarding, Settings or the CLI window calls this mutation.
     func installConfirmed(showsSuccessAlert: Bool = true) {
+        guard !AppIdentity.isDevelopment else { return }
         guard let tool = bundledTool, FileManager.default.isExecutableFile(atPath: tool.path) else {
             show(String(localized: "The bundled Update Atlas CLI could not be found. Install a build that includes the CLI.", bundle: AppL10n.bundle, locale: AppL10n.locale), style: .warning)
             return
@@ -115,6 +116,7 @@ final class CLIInstallationService {
     }
 
     func repairLinkConfirmed() {
+        guard !AppIdentity.isDevelopment else { return }
         guard let tool = bundledTool, FileManager.default.isExecutableFile(atPath: tool.path) else {
             show(String(localized: "The bundled Update Atlas CLI could not be found. Install a build that includes the CLI.", bundle: AppL10n.bundle, locale: AppL10n.locale), style: .warning)
             return
@@ -135,6 +137,7 @@ final class CLIInstallationService {
     }
 
     func uninstallConfirmed() {
+        guard !AppIdentity.isDevelopment else { return }
         let link = Self.installedLink()
         let manager = FileManager.default
         guard case .installedAndCurrent = currentState() else {

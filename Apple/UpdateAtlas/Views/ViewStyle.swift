@@ -209,7 +209,7 @@ enum ApplicationIconImage {
         guard application.kind != .extension else { return nil }
         if let path = application.iconPath, let image = NSImage(contentsOfFile: path) { return image }
         guard application.path.hasSuffix(".app") || application.path.hasSuffix(".utm"),
-              [.application, .game, .virtualMachine].contains(application.kind),
+              [.application, .gameClient, .game, .virtualMachine].contains(application.kind),
               FileManager.default.fileExists(atPath: application.path) else { return nil }
         return NSWorkspace.shared.icon(forFile: application.path)
     }

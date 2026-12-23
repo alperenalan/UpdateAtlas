@@ -9,7 +9,7 @@ enum DirectUpdatePolicy {
     }
 
     static func configuration(for application: InstalledApplication) -> Configuration? {
-        guard application.kind == .application, application.mechanism == .sparkle,
+        guard [.application, .gameClient].contains(application.kind), application.mechanism == .sparkle,
               application.packageProvenance == nil, !application.isManagedChild,
               application.bundleIdentifier != AppIdentity.bundleIdentifier,
               application.updateCheck.availability == .updateAvailable,

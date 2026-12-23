@@ -3,6 +3,132 @@ import XCTest
 @testable import UpdateAtlas
 
 final class PackageInventoryTests: XCTestCase {
+    func testHomebrewCachedNotOutdatedDoesNotClaimCurrent() async throws {
+        let json = #"{"formulae":[{"name":"node","installed":[{"version":"26.0.0","installed_on_request":true}],"versions":{"stable":"26.0.0"},"outdated":false}],"casks":[]}"#
+        let candidates = PackageInventoryScanner.parseHomebrew(data: Data(json.utf8),
+            executablePath: "/opt/homebrew/bin/brew").candidates
+        let catalog = RemoteCatalog(schemaVersion: 1, catalogID: "test", revision: 1,
+            generatedAt: Date(), expiresAt: nil, entries: [])
+        let classified = UpdateDetectionEngine().classify(candidates, catalog: catalog)
+        let checked = await UpdateCheckService().check(classified)
+        XCTAssertEqual(checked.first?.updateCheck.availability, .sourcePending)
+    }
+
+    func testHomebrewOfficialFormulaSourceOverridesStaleLocalMetadataAndIncludesRevision() async throws {
+        let local = #"{"formulae":[{"name":"node","tap":"homebrew/core","installed":[{"version":"26.12.1_1","installed_on_request":true}],"versions":{"stable":"26.12.1"},"revision":1,"outdated":false}],"casks":[]}"#
+        let generated = String(ISO8601DateFormatter().string(from: Date()).prefix(10))
+        let official = """
+        {"name":"node","tap":"homebrew/core","versions":{"stable":"26.13.0"},"revision":1,"generated_date":"\(generated)"}
+        """
+        HomebrewSourceProtocol.responses = [
+            "https://formulae.brew.sh/api/formula/node.json": Data(official.utf8)
+        ]
+        defer { HomebrewSourceProtocol.responses = [:] }
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [HomebrewSourceProtocol.self]
+        let session = URLSession(configuration: configuration)
+        defer { session.invalidateAndCancel() }
+        let candidate = try XCTUnwrap(PackageInventoryScanner.parseHomebrew(data: Data(local.utf8),
+            executablePath: "/opt/homebrew/bin/brew").candidates.first)
+        let catalog = RemoteCatalog(schemaVersion: 1, catalogID: "test", revision: 1,
+            generatedAt: Date(), expiresAt: nil, entries: [])
+        let item = try XCTUnwrap(UpdateDetectionEngine().classify([candidate], catalog: catalog).first)
+        let checkedItems = await UpdateCheckService(session: session).check([item])
+        let checked = try XCTUnwrap(checkedItems.first)
+        XCTAssertEqual(checked.updateCheck.availability, .updateAvailable)
+        XCTAssertEqual(checked.updateCheck.latestVersion, "26.13.0_1")
+        XCTAssertEqual(checked.updateCheck.source, .homebrewFormulaCatalog)
+    }
+
+    func testHomebrewDoesNotMapThirdPartyTapToOfficialPackage() async throws {
+        let local = #"{"formulae":[{"name":"node","full_name":"example/tools/node","tap":"example/tools","installed":[{"version":"1.0.0","installed_on_request":true}],"outdated":false}],"casks":[]}"#
+        let candidate = try XCTUnwrap(PackageInventoryScanner.parseHomebrew(data: Data(local.utf8),
+            executablePath: "/opt/homebrew/bin/brew").candidates.first)
+        XCTAssertEqual(candidate.packageProvenance?.identifier, "node")
+        XCTAssertEqual(candidate.packageProvenance?.sourceTap, "example/tools")
+        let item = try XCTUnwrap(UpdateDetectionEngine().classify([candidate], catalog: RemoteCatalog(
+            schemaVersion: 1, catalogID: "test", revision: 1,
+            generatedAt: Date(), expiresAt: nil, entries: [])).first)
+        let checkedItems = await UpdateCheckService().check([item])
+        let checked = try XCTUnwrap(checkedItems.first)
+        XCTAssertEqual(checked.updateCheck.availability, .sourcePending)
+    }
+
+    func testHomebrewCaskUsesOfficialSourceAndPinnedFormulaStaysPending() async throws {
+        let local = #"{"formulae":[{"name":"locked","tap":"homebrew/core","pinned":true,"installed":[{"version":"1.0","installed_on_request":true}],"outdated":false}],"casks":[{"token":"sample","tap":"homebrew/cask","installed":"2.0","version":"2.0","outdated":false}]}"#
+        let generated = String(ISO8601DateFormatter().string(from: Date()).prefix(10))
+        HomebrewSourceProtocol.responses = [
+            "https://formulae.brew.sh/api/cask/sample.json": Data(
+                "{\"token\":\"sample\",\"tap\":\"homebrew/cask\",\"version\":\"2.1\",\"generated_date\":\"\(generated)\"}".utf8)
+        ]
+        defer { HomebrewSourceProtocol.responses = [:] }
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [HomebrewSourceProtocol.self]
+        let session = URLSession(configuration: configuration)
+        defer { session.invalidateAndCancel() }
+        let candidates = PackageInventoryScanner.parseHomebrew(data: Data(local.utf8),
+            executablePath: "/opt/homebrew/bin/brew").candidates
+        let items = UpdateDetectionEngine().classify(candidates, catalog: RemoteCatalog(
+            schemaVersion: 1, catalogID: "test", revision: 1,
+            generatedAt: Date(), expiresAt: nil, entries: []))
+        let checked = await UpdateCheckService(session: session).check(items)
+        XCTAssertEqual(checked.first(where: { $0.name == "sample" })?.updateCheck.availability, .updateAvailable)
+        XCTAssertEqual(checked.first(where: { $0.name == "sample" })?.updateCheck.latestVersion, "2.1")
+        XCTAssertEqual(checked.first(where: { $0.name == "sample" })?.updateCheck.source, .homebrewCaskCatalog)
+        XCTAssertEqual(checked.first(where: { $0.name == "locked" })?.updateCheck.availability, .sourcePending)
+    }
+
+    func testOlderPackageProvenanceDecodesWithoutTapOrPinFields() throws {
+        let json = #"{"identifier":"node","manager":"homebrewFormula","managerExecutablePath":"/opt/homebrew/bin/brew","explicitlyInstalled":true}"#
+        let provenance = try JSONDecoder().decode(PackageProvenance.self, from: Data(json.utf8))
+        XCTAssertEqual(provenance.identifier, "node")
+        XCTAssertNil(provenance.sourceTap)
+        XCTAssertFalse(provenance.isPinned)
+    }
+
+    func testNPMAndNPXShareOneManagerWithGlobalPackageChildren() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent(".temporary_files/npm-manager-tests/" + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let package = root.appendingPathComponent("lib/node_modules/npm")
+        let bin = root.appendingPathComponent("bin")
+        let nodeBin = root.appendingPathComponent("Cellar/node/26.12.1/bin")
+        try FileManager.default.createDirectory(at: package.appendingPathComponent("bin"), withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: nodeBin, withIntermediateDirectories: true)
+        try Data(#"{"name":"npm","version":"11.20.0"}"#.utf8).write(to: package.appendingPathComponent("package.json"))
+        for name in ["npm-cli.js", "npx-cli.js"] {
+            let file = package.appendingPathComponent("bin/" + name)
+            try Data("#!/usr/bin/env node\n".utf8).write(to: file)
+            try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: file.path)
+        }
+        try FileManager.default.createSymbolicLink(at: nodeBin.appendingPathComponent("npm"),
+            withDestinationURL: package.appendingPathComponent("bin/npm-cli.js"))
+        try FileManager.default.createSymbolicLink(atPath: bin.appendingPathComponent("npm").path,
+            withDestinationPath: "../Cellar/node/26.12.1/bin/npm")
+        try FileManager.default.createSymbolicLink(at: bin.appendingPathComponent("npx"),
+            withDestinationURL: package.appendingPathComponent("bin/npx-cli.js"))
+
+        let brew = #"{"formulae":[{"name":"node","installed":[{"version":"26.12.1","installed_on_request":true}],"outdated":false}],"casks":[]}"#
+        let node = try XCTUnwrap(PackageInventoryScanner.parseHomebrew(data: Data(brew.utf8),
+            executablePath: bin.appendingPathComponent("brew").path).candidates.first)
+
+        let manager = try XCTUnwrap(PackageInventoryScanner.npmManagerCandidate(
+            executablePath: bin.appendingPathComponent("npm").path,
+            globalRoot: root.appendingPathComponent("lib/node_modules").path,
+            homebrewCandidates: [node]))
+        XCTAssertEqual(manager.displayVersion, "11.20.0")
+        XCTAssertEqual(manager.parentInventoryID, node.inventoryID)
+        XCTAssertEqual(manager.info["NPXExecutable"], bin.appendingPathComponent("npx").path)
+        let packages = PackageInventoryScanner.parseNPM(
+            data: Data(#"{"dependencies":{"cf":{"version":"1.0.0-beta.12"}}}"#.utf8),
+            executablePath: manager.path, globalRoot: root.appendingPathComponent("lib/node_modules").path,
+            managerInventoryID: manager.inventoryID)
+        XCTAssertEqual(packages.first?.parentInventoryID, manager.inventoryID)
+        XCTAssertEqual(packages.first?.packageProvenance?.identifier, "cf")
+    }
+
     func testCloudflareCLIKeepsNPMIdentityAndOutdatedEvidence() throws {
         let installed = #"{"dependencies":{"cf":{"version":"1.0.0-beta.12"}}}"#
         let outdated = #"{"cf":{"current":"1.0.0-beta.12","latest":"1.0.0-beta.13"}}"#
@@ -17,12 +143,13 @@ final class PackageInventoryTests: XCTestCase {
         XCTAssertEqual(candidate.packageProvenance?.latestVersion, "1.0.0-beta.13")
     }
 
-    func testHomebrewIncludesRequestedFormulaAndMapsCaskTarget() throws {
+    func testHomebrewSeparatesRequestedFormulaFromDependencyAndMapsCaskTarget() throws {
         let json = #"""
         {
           "formulae": [
             {
               "name": "wanted-tool",
+              "tap": "homebrew/core",
               "desc": "A requested CLI",
               "homepage": "https://example.com/wanted",
               "installed": [{"version": "2.4.0", "installed_on_request": true}],
@@ -30,6 +157,7 @@ final class PackageInventoryTests: XCTestCase {
             },
             {
               "name": "dependency-only",
+              "tap": "homebrew/core",
               "installed": [{"version": "1.0.0", "installed_on_request": false}],
               "outdated": false
             }
@@ -37,6 +165,7 @@ final class PackageInventoryTests: XCTestCase {
           "casks": [
             {
               "token": "sample-app",
+              "tap": "homebrew/cask",
               "name": ["Sample App"],
               "desc": "A sample app",
               "homepage": "https://example.com/sample",
@@ -53,8 +182,17 @@ final class PackageInventoryTests: XCTestCase {
             executablePath: "/opt/homebrew/bin/brew"
         )
 
-        XCTAssertEqual(snapshot.candidates.map(\.name), ["wanted-tool"])
-        XCTAssertEqual(snapshot.candidates.first?.packageProvenance?.manager, .homebrewFormula)
+        XCTAssertEqual(snapshot.candidates.map(\.name), ["wanted-tool", "dependency-only"])
+        XCTAssertEqual(snapshot.candidates.map(\.packageProvenance?.explicitlyInstalled), [true, false])
+        XCTAssertEqual(snapshot.candidates.map(\.kind), [.commandLineTool, .package])
+        XCTAssertEqual(snapshot.candidates.map(\.parentInventoryID),
+            Array(repeating: "package-manager:homebrew:/opt/homebrew/bin/brew", count: 2))
+        let classified = UpdateDetectionEngine().classify(snapshot.candidates, catalog: RemoteCatalog(
+            schemaVersion: 1, catalogID: "test", revision: 1,
+            generatedAt: Date(), expiresAt: nil, entries: []))
+        XCTAssertEqual(classified.filter(InventoryScope.homebrewInstallations.includes).map(\.name), ["wanted-tool"])
+        XCTAssertEqual(classified.filter(InventoryScope.homebrewDependencies.includes).map(\.name), ["dependency-only"])
+        XCTAssertTrue(classified.allSatisfy { $0.mechanism == .homebrew && $0.parentManagerName == "Homebrew" })
         XCTAssertEqual(
             snapshot.caskApplicationsByPath["/Applications/Sample App.app"]?.identifier,
             "sample-app"
@@ -63,6 +201,80 @@ final class PackageInventoryTests: XCTestCase {
             snapshot.caskApplicationsByPath["/Applications/Sample App.app"]?.isOutdated,
             true
         )
+    }
+
+    func testVerifiedHomebrewManagerHasItsOwnInventoryRow() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent(".temporary_files/homebrew-manager-tests/" + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let brew = root.appendingPathComponent("bin/brew")
+        let source = root.appendingPathComponent("Library/Homebrew/brew.rb")
+        try FileManager.default.createDirectory(at: brew.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: source.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("#!/bin/sh\n".utf8).write(to: brew)
+        try Data().write(to: source)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: brew.path)
+        let candidate = try XCTUnwrap(PackageInventoryScanner.homebrewManagerCandidate(
+            executablePath: brew.path, versionOutput: Data("Homebrew 7.0.11\n".utf8)))
+        XCTAssertEqual(candidate.displayVersion, "7.0.11")
+        XCTAssertNil(candidate.packageProvenance)
+        let classified = try XCTUnwrap(UpdateDetectionEngine().classify([candidate], catalog: RemoteCatalog(
+            schemaVersion: 1, catalogID: "test", revision: 1,
+            generatedAt: Date(), expiresAt: nil, entries: [])).first)
+        XCTAssertTrue(InventoryScope.packageManagers.includes(classified))
+        XCTAssertFalse(InventoryScope.homebrewInstallations.includes(classified))
+        XCTAssertFalse(classified.supportsAutoOrDirectUpdate)
+        XCTAssertEqual(classified.updateCheck.availability, .notChecked)
+        XCTAssertEqual(classified.status, .supported)
+        XCTAssertEqual(classified.versionProviders.first?.type, .githubLatestRelease)
+    }
+
+    func testHomebrewManagerAcceptsIntelRepositorySymlink() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent(".temporary_files/homebrew-symlink-tests/" + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let link = root.appendingPathComponent("bin/brew")
+        let target = root.appendingPathComponent("Homebrew/bin/brew")
+        let source = root.appendingPathComponent("Homebrew/Library/Homebrew/brew.rb")
+        for file in [link, target, source] {
+            try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        }
+        try Data("#!/bin/sh\n".utf8).write(to: target)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: target.path)
+        try Data().write(to: source)
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: target)
+        XCTAssertNotNil(PackageInventoryScanner.homebrewManagerCandidate(
+            executablePath: link.path, versionOutput: Data("Homebrew 4.0.0\n".utf8)))
+    }
+
+    func testOfflineHomebrewReadsDependencyReceiptWithoutRunningBrew() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent(".temporary_files/homebrew-offline-tests/" + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let brew = root.appendingPathComponent("bin/brew")
+        let source = root.appendingPathComponent("Library/Homebrew/brew.rb")
+        let receipt = root.appendingPathComponent("Cellar/library/2.0/INSTALL_RECEIPT.json")
+        let retainedReceipt = root.appendingPathComponent("Cellar/library/3.0/INSTALL_RECEIPT.json")
+        for file in [brew, source, receipt, retainedReceipt] {
+            try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        }
+        try Data("#!/bin/sh\nexit 91\n".utf8).write(to: brew)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: brew.path)
+        try Data().write(to: source)
+        try Data(#"{"installed_on_request":false}"#.utf8).write(to: receipt)
+        try Data(#"{"installed_on_request":true}"#.utf8).write(to: retainedReceipt)
+        let opt = root.appendingPathComponent("opt/library")
+        try FileManager.default.createDirectory(at: opt.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(at: opt, withDestinationURL: receipt.deletingLastPathComponent())
+        let candidates = OfflinePackageInventory.scan(home: root, prefixes: [root]).candidates
+        XCTAssertEqual(candidates.map(\.name), ["Homebrew", "library"])
+        XCTAssertEqual(candidates.first?.displayVersion, "Unknown")
+        XCTAssertEqual(candidates.last?.displayVersion, "2.0")
+        XCTAssertEqual(candidates.last?.packageProvenance?.explicitlyInstalled, false)
+        XCTAssertNil(candidates.last?.packageProvenance?.latestVersion)
     }
 
     func testNPMParsesOnlyGlobalTopLevelDependenciesAndSkipsNPMItself() {
@@ -193,7 +405,7 @@ final class PackageInventoryTests: XCTestCase {
         let result = UpdateDetectionEngine().classify([candidate], catalog: catalog).first
 
         XCTAssertEqual(result?.mechanism, .homebrew)
-        XCTAssertEqual(result?.mechanismName, "Homebrew Cask · sample-app")
+        XCTAssertEqual(result?.mechanismName, "Homebrew")
         XCTAssertEqual(result?.confidence, .verified)
     }
 
@@ -464,4 +676,22 @@ final class PackageInventoryTests: XCTestCase {
             packageProvenance: provenance
         )
     }
+}
+
+private final class HomebrewSourceProtocol: URLProtocol {
+    static var responses: [String: Data] = [:]
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() {
+        guard let url = request.url, let data = Self.responses[url.absoluteString],
+              let response = HTTPURLResponse(url: url, statusCode: 200,
+                                             httpVersion: "HTTP/1.1", headerFields: nil) else {
+            client?.urlProtocol(self, didFailWithError: URLError(.resourceUnavailable))
+            return
+        }
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: data)
+        client?.urlProtocolDidFinishLoading(self)
+    }
+    override func stopLoading() {}
 }

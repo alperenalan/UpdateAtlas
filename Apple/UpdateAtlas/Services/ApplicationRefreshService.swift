@@ -23,6 +23,26 @@ struct ApplicationRefreshService: Sendable {
               }) async throws -> ApplicationCandidate {
         let task = Task.detached(priority: .userInitiated) {
             guard !control.shouldStop, !Task.isCancelled else { throw CancellationError() }
+            if let kind = PublisherCLIUpdatePolicy.kind(for: item) {
+                let candidate = DirectInstallScanner().scan(packageCandidates: [], applicationCandidates: [])
+                    .candidates.first(where: { $0.inventoryID == item.id && $0.path == item.path })
+                guard let candidate else { throw Failure.identityChanged }
+                let response = try run(kind.versionCommand(at: item.path), control)
+                guard response.terminationStatus == 0,
+                      let version = kind.version(from: response.output),
+                      PublisherCLIUpdatePolicy.kind(for: item) == kind else { throw Failure.identityChanged }
+                if kind == .openCode {
+                    DirectCLIObservedVersionStore.remember(version, at: URL(fileURLWithPath: item.path))
+                }
+                var info = candidate.info
+                info["DirectInstallVersionProven"] = "true"
+                info["DirectInstallVersionSource"] = item.path + " --version"
+                return ApplicationCandidate(inventoryID: candidate.inventoryID, path: candidate.path,
+                    name: candidate.name, bundleIdentifier: candidate.bundleIdentifier,
+                    displayVersion: version, buildVersion: "", teamIdentifier: nil,
+                    parentManagerBundleIdentifier: nil, isSystemApplication: false,
+                    info: info, kind: .commandLineTool)
+            }
             var ownership: PackageProvenance?
             if let p = item.packageProvenance {
                 guard [.homebrewCask, .homebrewFormula].contains(p.manager),

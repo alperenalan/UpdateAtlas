@@ -22,7 +22,7 @@ final class SelfUninstallService {
         let dataURLs = ownedDataURLs()
         let hasCLI = CLIInstallationService.isOwnedLink(for: appURL)
         let alert = NSAlert()
-        alert.messageText = String(localized: "Uninstall Update Atlas?", bundle: AppL10n.bundle, locale: AppL10n.locale)
+        alert.messageText = AppIdentity.isDevelopment ? String(localized: "Uninstall Update Atlas Dev?", bundle: AppL10n.bundle, locale: AppL10n.locale) : String(localized: "Uninstall Update Atlas?", bundle: AppL10n.bundle, locale: AppL10n.locale)
         alert.informativeText = String(localized: "The app and the listed local data will move to the Trash. Empty the Trash to delete them permanently.", bundle: AppL10n.bundle, locale: AppL10n.locale)
         alert.alertStyle = .warning
         let checkboxHeight = CGFloat(hasCLI ? 40 : 0)
@@ -139,7 +139,7 @@ final class SelfUninstallService {
     func ownedDataURLs(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> [URL] {
         let library = home.appendingPathComponent("Library", isDirectory: true)
         let paths = [
-            "Application Support/UpdateAtlas",
+            "Application Support/\(AppIdentity.applicationSupportName)",
             "Caches/\(bundleID)",
             "HTTPStorages/\(bundleID)",
             "Saved Application State/\(bundleID).savedState",

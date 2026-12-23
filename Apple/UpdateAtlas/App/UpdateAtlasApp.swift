@@ -12,7 +12,7 @@ struct UpdateAtlasApp: App {
     private let isRunningTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
 
     var body: some Scene {
-        Window("Update Atlas", id: "main") {
+        Window(AppIdentity.displayName, id: "main") {
             if isRunningTests {
                 // Hosted unit tests need the application process, but not the production
                 // split-view hierarchy. Keeping the test host minimal also prevents AppKit
@@ -31,30 +31,32 @@ struct UpdateAtlasApp: App {
                 Button {
                     SupportAboutPanel.show()
                 } label: {
-                    Label(String(localized: "About Update Atlas", bundle: AppL10n.bundle, locale: appLocale), systemImage: "info.circle")
+                    Label(AppIdentity.isDevelopment ? String(localized: "About Update Atlas Dev", bundle: AppL10n.bundle, locale: appLocale) : String(localized: "About Update Atlas", bundle: AppL10n.bundle, locale: appLocale), systemImage: "info.circle")
                         .labelStyle(.titleAndIcon)
                 }
                     .disabled(isRunningTests)
             }
 
             CommandGroup(after: .appInfo) {
-                Button {
-                    SelfUpdateService.shared.checkForUpdates()
-                } label: {
-                    Label(String(localized: "Check for Update Atlas Updates…", bundle: AppL10n.bundle, locale: appLocale), systemImage: "arrow.triangle.2.circlepath")
-                        .labelStyle(.titleAndIcon)
-                }
-                .disabled(!SelfUpdateService.shared.isAvailable || isRunningTests || directUpdater.activeApplicationID != nil)
+                if !AppIdentity.isDevelopment {
+                    Button {
+                        SelfUpdateService.shared.checkForUpdates()
+                    } label: {
+                        Label(String(localized: "Check for Update Atlas Updates…", bundle: AppL10n.bundle, locale: appLocale), systemImage: "arrow.triangle.2.circlepath")
+                            .labelStyle(.titleAndIcon)
+                    }
+                    .disabled(!SelfUpdateService.shared.isAvailable || isRunningTests || directUpdater.activeApplicationID != nil)
 
-                CLIInstallationMenuButton()
-                .disabled(isRunningTests)
+                    CLIInstallationMenuButton()
+                        .disabled(isRunningTests)
+                }
 
                 Divider()
 
                 Button {
                     SelfUninstallService.shared.requestUninstall()
                 } label: {
-                    Label(String(localized: "Uninstall Update Atlas…", bundle: AppL10n.bundle, locale: appLocale), systemImage: "trash")
+                    Label(AppIdentity.isDevelopment ? String(localized: "Uninstall Update Atlas Dev…", bundle: AppL10n.bundle, locale: appLocale) : String(localized: "Uninstall Update Atlas…", bundle: AppL10n.bundle, locale: appLocale), systemImage: "trash")
                         .labelStyle(.titleAndIcon)
                 }
                 .disabled(isRunningTests || directUpdater.activeApplicationID != nil)

@@ -65,14 +65,14 @@ final class UpdateAtlasMenuBarController: NSObject, NSMenuDelegate {
             && count > 0
         let showsBadge = showCount && hasConfirmedUpdates
         if let button = statusItem?.button {
-            let symbol = NSImage(systemSymbolName: "shippingbox.fill", accessibilityDescription: "Update Atlas")
+            let symbol = NSImage(systemSymbolName: "shippingbox.fill", accessibilityDescription: AppIdentity.displayName)
             symbol?.isTemplate = true
             button.image = symbol
             button.imagePosition = .imageLeading
             button.title = showsBadge ? " \(count)" : ""
             button.toolTip = hasConfirmedUpdates
-                ? "Update Atlas · " + plural("%lld updates available", singular: "%lld update available", count: count)
-                : "Update Atlas"
+                ? AppIdentity.displayName + " · " + plural("%lld updates available", singular: "%lld update available", count: count)
+                : AppIdentity.displayName
         }
     }
 
@@ -116,14 +116,14 @@ final class UpdateAtlasMenuBarController: NSObject, NSMenuDelegate {
             }
         }
         menu.addItem(.separator())
-        addAction(localized("Open Update Atlas"), selector: #selector(openApp), symbol: "macwindow", to: menu)
+        addAction(AppIdentity.isDevelopment ? localized("Open Update Atlas Dev") : localized("Open Update Atlas"), selector: #selector(openApp), symbol: "macwindow", to: menu)
         let scanItem = addAction(localized("Scan Now"), selector: #selector(scanNow), symbol: "arrow.clockwise", to: menu)
         scanItem.isEnabled = viewModel?.isScanning == false
             && UserDefaults.standard.bool(forKey: OnboardingSettings.completedKey)
         addAction(localized("Settings…"), selector: #selector(openSettings), symbol: "gearshape", to: menu)
             .keyEquivalent = ","
         menu.addItem(.separator())
-        addAction(localized("Quit Update Atlas"), selector: #selector(quit), symbol: "power", to: menu)
+        addAction(AppIdentity.isDevelopment ? localized("Quit Update Atlas Dev") : localized("Quit Update Atlas"), selector: #selector(quit), symbol: "power", to: menu)
             .keyEquivalent = "q"
     }
 

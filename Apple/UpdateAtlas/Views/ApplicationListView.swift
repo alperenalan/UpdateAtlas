@@ -2,9 +2,11 @@ import SwiftUI
 
 struct ApplicationListView: View {
     @ObservedObject var viewModel: AppInventoryViewModel
+    @ObservedObject private var directUpdater = DirectUpdateService.shared
     @FocusState private var isSearchFocused: Bool
     @Environment(\.locale) private var locale
     @State private var isRemnantsPresented = false
+    @State private var isTerminalOutputExpanded = true
 
     var body: some View {
         GeometryReader { geometry in
@@ -14,7 +16,7 @@ struct ApplicationListView: View {
                 Divider()
                 ZStack {
                     NativeInventoryTable(viewModel: viewModel, availableWidth: geometry.size.width)
-                    if viewModel.visibleApplications.isEmpty && !viewModel.isScanning {
+                    if !viewModel.hasMatchingApplications && !viewModel.isScanning {
                         if viewModel.lastScanDate == nil {
                             notScannedState
                         } else {
@@ -34,6 +36,43 @@ struct ApplicationListView: View {
                             }
                             .shadow(color: .black.opacity(0.18), radius: 12, x: -4)
                     }
+                }
+                if !directUpdater.managerOutput.isEmpty, let itemID = directUpdater.managerApplicationID {
+                    Divider()
+                    VStack(alignment: .leading, spacing: 6) {
+                        Button {
+                            isTerminalOutputExpanded.toggle()
+                        } label: {
+                            HStack(spacing: 8) {
+                                Image(systemName: isTerminalOutputExpanded ? "chevron.down" : "chevron.right")
+                                    .font(.caption)
+                                Label("Terminal Output", systemImage: "terminal")
+                                    .font(.caption.weight(.semibold))
+                                if let name = viewModel.applications.first(where: { $0.id == itemID })?.name {
+                                    Text(name).font(.caption2).foregroundStyle(.secondary)
+                                }
+                                Spacer(minLength: 0)
+                            }
+                            .frame(minHeight: 28)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityValue(isTerminalOutputExpanded
+                            ? String(localized: "Expanded", bundle: AppL10n.bundle, locale: AppL10n.locale)
+                            : String(localized: "Collapsed", bundle: AppL10n.bundle, locale: AppL10n.locale))
+                        if isTerminalOutputExpanded {
+                            ScrollView {
+                                Text(directUpdater.managerOutput)
+                                    .font(.caption.monospaced())
+                                    .textSelection(.enabled)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                            .frame(maxHeight: 140)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 6)
+                    .background(Color(nsColor: .textBackgroundColor))
                 }
 
                 if let warning = viewModel.scanError {
@@ -73,6 +112,9 @@ struct ApplicationListView: View {
             .background(Color(nsColor: .textBackgroundColor))
             .onChange(of: isSearchFocused) { _, focused in
                 viewModel.isSearchFieldFocused = focused
+            }
+            .onChange(of: directUpdater.managerOutput.isEmpty) { _, isEmpty in
+                if isEmpty { isTerminalOutputExpanded = true }
             }
         }
     }
@@ -157,6 +199,13 @@ struct ApplicationListView: View {
 
     private func headerActions(isSpacious: Bool) -> some View {
         HStack(spacing: 8) {
+            Button {
+                viewModel.toggleAllBranches()
+            } label: {
+                Label(viewModel.hasExpandedBranches ? "Collapse All" : "Expand All",
+                      systemImage: viewModel.hasExpandedBranches ? "rectangle.compress.vertical" : "rectangle.expand.vertical")
+            }
+            .controlSize(isSpacious ? .regular : .small)
             Menu {
                 ForEach(InventoryColumn.allCases) { column in
                     Toggle(column.title, isOn: Binding(
@@ -170,7 +219,33 @@ struct ApplicationListView: View {
             }
             .controlSize(isSpacious ? .regular : .small)
             .help("Choose visible columns")
-            TextField("Search software", text: $viewModel.searchText)
+            Menu {
+                Button {
+                    viewModel.selectedCompany = nil
+                } label: {
+                    if viewModel.selectedCompany == nil { Label("All Companies", systemImage: "checkmark") }
+                    else { Text("All Companies") }
+                }
+                Divider()
+                ForEach(viewModel.companyFilters) { filter in
+                    Button {
+                        viewModel.selectedCompany = filter.title
+                    } label: {
+                        HStack {
+                            CompanyLogo(name: filter.title)
+                            Text(filter.title)
+                            if viewModel.selectedCompany == filter.title {
+                                Image(systemName: "checkmark")
+                            }
+                        }
+                    }
+                }
+            } label: {
+                Label(viewModel.selectedCompany ?? String(localized: "Company", bundle: AppL10n.bundle, locale: AppL10n.locale),
+                      systemImage: "building.2")
+            }
+            .controlSize(isSpacious ? .regular : .small)
+            TextField("Search name or company", text: $viewModel.searchText)
                 .textFieldStyle(.roundedBorder)
                 .controlSize(isSpacious ? .regular : .small)
                 .focused($isSearchFocused)

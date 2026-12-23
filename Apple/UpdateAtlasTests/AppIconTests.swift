@@ -3,6 +3,7 @@ import XCTest
 
 final class AppIconTests: XCTestCase {
     func testPackagedApplicationIconExists() {
-        XCTAssertNotNil(Bundle.main.url(forResource: "AppIcon", withExtension: "icns"))
+        let iconName = AppIdentity.isDevelopment ? "AppIconDev" : "AppIcon"
+        XCTAssertNotNil(Bundle.main.url(forResource: iconName, withExtension: "icns"))
     }
 }

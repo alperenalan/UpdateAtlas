@@ -35,9 +35,10 @@ struct ManagerUpdateExecutor {
             guard !record.pinned, record.hasChecksum, record.stable else { throw Failure.invalidRelease }
             // Compare actual bundle metadata, not a normalized inventory display version
             // (Android Studio, for example, expands its short bundle version).
-            let bundleVersionBefore = item.kind == .application ? installedVersion() : nil
-            let bundleBuildBefore = item.kind == .application ? installedBuild() : nil
-            if item.kind == .application, bundleVersionBefore == nil || bundleBuildBefore == nil {
+            let isApplicationBundle = [.application, .gameClient].contains(item.kind)
+            let bundleVersionBefore = isApplicationBundle ? installedVersion() : nil
+            let bundleBuildBefore = isApplicationBundle ? installedBuild() : nil
+            if isApplicationBundle, bundleVersionBefore == nil || bundleBuildBefore == nil {
                 throw Failure.ownershipChanged
             }
             // Repeat identity/running checks after the preflight before mutation.
@@ -48,7 +49,7 @@ struct ManagerUpdateExecutor {
             let updated = try brewRecord(after.output, provenance: p)
             // Exit zero alone also covers skipped/pinned/no-op upgrades.
             guard !updated.outdated, VersionComparator.isNewer(updated.installedVersion, than: record.installedVersion) else { return .submitted }
-            if item.kind == .application {
+            if isApplicationBundle {
                 guard let version = installedVersion(), let build = installedBuild(),
                       version != bundleVersionBefore || build != bundleBuildBefore else { return .submitted }
             }
@@ -103,7 +104,7 @@ struct ManagerUpdateExecutor {
     static func owns(_ item: InstalledApplication, data: Data) -> Bool {
         guard let p = item.packageProvenance else { return false }
         let snapshot = PackageInventoryScanner.parseHomebrew(data: data, executablePath: p.managerExecutablePath)
-        if item.kind == .application {
+        if [.application, .gameClient].contains(item.kind) {
             return snapshot.caskApplicationsByPath[URL(fileURLWithPath: item.path).standardizedFileURL.path]?.identifier == p.identifier
         }
         return snapshot.candidates.contains {

@@ -3,13 +3,17 @@ import Foundation
 
 @MainActor
 final class AppInventoryViewModel: ObservableObject {
-    @Published private(set) var applications: [InstalledApplication] = []
+    @Published private(set) var applications: [InstalledApplication] = [] {
+        didSet { rebuildInventoryIndexes() }
+    }
     @Published private(set) var directInstallRemnants: [DirectInstallRemnant] = []
     @Published private(set) var isScanning = false
     @Published private(set) var isForegroundScan = false
     @Published private(set) var isSupportReminderPresented = false
     @Published private(set) var lastScanDate: Date?
-    @Published private(set) var catalogSnapshot: CatalogSnapshot?
+    @Published private(set) var catalogSnapshot: CatalogSnapshot? {
+        didSet { rebuildCompanyIndex() }
+    }
     @Published private(set) var scanError: String?
     @Published private(set) var scanDiagnostics: [ScanDiagnostic] = []
     @Published private(set) var scanPhase: String = ""
@@ -29,8 +33,14 @@ final class AppInventoryViewModel: ObservableObject {
     )
     private var activeScan: Task<Void, Never>?
     private var scanControl: ScanControl?
+    private var applicationsByID: [String: InstalledApplication] = [:]
+    private var applicationsByBundleID: [String: InstalledApplication] = [:]
+    private var childrenByParentID: [String: [InstalledApplication]] = [:]
+    private var managedUpdateCounts: [String: Int] = [:]
+    private var companyNamesByID: [String: String] = [:]
     var coverageSummary: InventoryCoverageSummary { InventoryCoverageSummary(applications) }
     @Published var searchText = ""
+    @Published var selectedCompany: String?
     @Published var isSearchFieldFocused = false
     @Published var selectedApplicationID: String? {
         didSet { if oldValue != selectedApplicationID { isInspectorPresented = selectedApplicationID != nil } }
@@ -103,6 +113,7 @@ final class AppInventoryViewModel: ObservableObject {
             UserDefaults.standard.stringArray(forKey: CatalogSettings.disabledRuleKeysKey) ?? []
         )
         applications = initialApplications
+        rebuildInventoryIndexes()
         historyEvents = self.historyStore.events
         if self.historyStore.loadError != nil {
             historyError = String(localized: "History could not be read or saved.", bundle: AppL10n.bundle, locale: AppL10n.locale)
@@ -153,7 +164,8 @@ final class AppInventoryViewModel: ObservableObject {
 
     var scopeFilters: [InventoryFilter] {
         InventoryScope.allCases.filter { scope in
-            scope != .containers || applications.contains(where: scope.includes) || selectedFilterID == scope.id
+            ![.containers, .homebrewInstallations, .homebrewDependencies].contains(scope)
+                || applications.contains(where: scope.includes) || selectedFilterID == scope.id
         }.map { scope in
             InventoryFilter(
                 id: scope.id,
@@ -226,21 +238,112 @@ final class AppInventoryViewModel: ObservableObject {
     /// reachable below without competing with the main destinations or repeating their rows.
     var primaryStatusFilters: [InventoryFilter] {
         let ids = ["update.updateAvailable", "update.upToDate", "update.checkFailed", "update.sourcePending"]
-        return ids.compactMap { id in updateStatusFilters.first { $0.id == id } }
+        let available = Dictionary(uniqueKeysWithValues: updateStatusFilters.map { ($0.id, $0) })
+        return ids.compactMap { available[$0] }
     }
 
     var primaryLibraryFilters: [InventoryFilter] {
         let ids = [
             InventoryScope.allInOne.id, InventoryScope.applications.id, InventoryScope.games.id,
-            InventoryScope.packageManagers.id, InventoryScope.commandLineTools.id,
+            InventoryScope.packageManagers.id, InventoryScope.homebrewInstallations.id,
+            InventoryScope.homebrewDependencies.id, InventoryScope.commandLineTools.id,
             InventoryScope.virtualMachinesAndBottles.id, InventoryScope.containers.id
         ]
-        return ids.compactMap { id in filters.first { $0.id == id } }
+        let available = Dictionary(uniqueKeysWithValues: filters.map { ($0.id, $0) })
+        return ids.compactMap { available[$0] }
     }
 
     var additionalFilters: [InventoryFilter] {
-        let primaryIDs = Set((primaryStatusFilters + primaryLibraryFilters).map(\.id))
+        let primaryIDs: Set<String> = [
+            "update.updateAvailable", "update.upToDate", "update.checkFailed", "update.sourcePending",
+            InventoryScope.allInOne.id, InventoryScope.applications.id, InventoryScope.games.id,
+            InventoryScope.packageManagers.id, InventoryScope.homebrewInstallations.id,
+            InventoryScope.homebrewDependencies.id, InventoryScope.commandLineTools.id,
+            InventoryScope.virtualMachinesAndBottles.id, InventoryScope.containers.id
+        ]
         return filters.filter { !primaryIDs.contains($0.id) }
+    }
+
+    var companyFilters: [InventoryFilter] {
+        var namesByID: [String: String] = [:]
+        var countsByID: [String: Int] = [:]
+        for application in applications {
+            guard let name = companyNamesByID[application.id] else { continue }
+            let id = InventoryBrand.id(for: name)
+            namesByID[id] = name
+            countsByID[id, default: 0] += 1
+        }
+        if let selectedCompany {
+            namesByID[InventoryBrand.id(for: selectedCompany)] = selectedCompany
+        }
+        return namesByID.values.sorted { $0.localizedStandardCompare($1) == .orderedAscending }.map { name in
+            let id = InventoryBrand.id(for: name)
+            return InventoryFilter(id: id, title: name,
+                symbolName: InventoryBrand.symbolName(for: name) ?? "tag",
+                count: countsByID[id, default: 0],
+                kind: .brand(name))
+        }
+    }
+
+    func companyName(for application: InstalledApplication) -> String? {
+        companyNamesByID[application.id]
+    }
+
+    private func resolveCompanyName(for application: InstalledApplication) -> String? {
+        let catalog = catalogSnapshot?.catalog
+        if let name = InventoryBrand.name(for: application, catalog: catalog) { return name }
+        if application.bundleIdentifier.hasPrefix("prism-component:")
+            || application.bundleIdentifier.hasPrefix("prism-runtime:") { return nil }
+        guard [.managedComponent, .runtime, .helper].contains(application.kind) else { return nil }
+        var ancestor = parent(of: application)
+        var seen = Set<String>()
+        while let item = ancestor, seen.insert(item.id).inserted {
+            if let name = InventoryBrand.name(for: item, catalog: catalog) { return name }
+            ancestor = parent(of: item)
+        }
+        return nil
+    }
+
+    private func rebuildInventoryIndexes() {
+        applicationsByID = [:]
+        applicationsByBundleID = [:]
+        for application in applications {
+            applicationsByID[application.id] = application
+            if applicationsByBundleID[application.bundleIdentifier] == nil {
+                applicationsByBundleID[application.bundleIdentifier] = application
+            }
+        }
+        childrenByParentID = [:]
+        for application in applications {
+            if let parent = parent(of: application), parent.id != application.id {
+                childrenByParentID[parent.id, default: []].append(application)
+            }
+        }
+        managedUpdateCounts = [:]
+        func countUpdates(_ id: String, visiting: inout Set<String>) -> Int {
+            if let cached = managedUpdateCounts[id] { return cached }
+            guard visiting.insert(id).inserted else { return 0 }
+            var count = 0
+            for child in childrenByParentID[id] ?? [] {
+                if child.updateCheck.availability == .updateAvailable { count += 1 }
+                count += countUpdates(child.id, visiting: &visiting)
+            }
+            visiting.remove(id)
+            managedUpdateCounts[id] = count
+            return count
+        }
+        for application in applications {
+            var visiting = Set<String>()
+            _ = countUpdates(application.id, visiting: &visiting)
+        }
+        rebuildCompanyIndex()
+    }
+
+    private func rebuildCompanyIndex() {
+        companyNamesByID = [:]
+        for application in applications {
+            companyNamesByID[application.id] = resolveCompanyName(for: application)
+        }
     }
 
     var updateStatusFilters: [InventoryFilter] {
@@ -321,7 +424,8 @@ final class AppInventoryViewModel: ObservableObject {
     }
 
     var filters: [InventoryFilter] {
-        libraryFilters + updateStatusFilters + updateStatsFilters + gameFilters + packageManagerFilters + groupingFilters
+        libraryFilters + updateStatusFilters + updateStatsFilters + gameFilters
+            + packageManagerFilters + groupingFilters
     }
 
     var selectedFilterTitle: String {
@@ -347,6 +451,8 @@ final class AppInventoryViewModel: ObservableObject {
             return String(localized: "Installed games, game clients, instances, runtimes, and mods.", bundle: AppL10n.bundle, locale: AppL10n.locale)
         case .scope(.packageManagers):
             return String(localized: "Packages and command-line tools tracked by their package managers.", bundle: AppL10n.bundle, locale: AppL10n.locale)
+        case .scope(.homebrewInstallations), .scope(.homebrewDependencies):
+            return filter.title
         case .scope(.containers):
             return String(localized: "Local Docker connections, Compose projects, containers, images and volumes. These are separate objects, not application counts.", bundle: AppL10n.bundle, locale: AppL10n.locale)
         case .status(let status):
@@ -368,6 +474,8 @@ final class AppInventoryViewModel: ObservableObject {
             return String(format: String(localized: "Items installed and tracked by %@.", bundle: AppL10n.bundle, locale: AppL10n.locale), manager.title)
         case .mechanism(let mechanism):
             return mechanism.explanation
+        case .brand(let name):
+            return String(format: String(localized: "Installed software associated with %@.", bundle: AppL10n.bundle, locale: AppL10n.locale), name)
         case .updateStat(.applications):
             return String(localized: "Application updates that are ready for review.", bundle: AppL10n.bundle, locale: AppL10n.locale)
         case .updateStat(.packageManagers):
@@ -399,16 +507,16 @@ final class AppInventoryViewModel: ObservableObject {
                     && application.mechanism == mechanism
             case .updateStat(let stat):
                 matchesFilter = stat.includes(application)
+            case .brand(let name):
+                matchesFilter = companyName(for: application) == name
             }
 
-            let matchesSearch = searchText.isEmpty
-                || application.name.localizedCaseInsensitiveContains(searchText)
-                || application.bundleIdentifier.localizedCaseInsensitiveContains(searchText)
-                || application.mechanismName.localizedCaseInsensitiveContains(searchText)
-                || application.kind.title.localizedCaseInsensitiveContains(searchText)
-                || application.gamePlatform?.title.localizedCaseInsensitiveContains(searchText) == true
-                || application.packageProvenance?.identifier.localizedCaseInsensitiveContains(searchText) == true
-            return matchesFilter && matchesSearch
+            let matchesCompany = selectedCompany == nil || companyName(for: application) == selectedCompany
+            let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+            let matchesSearch = query.isEmpty
+                || application.name.localizedCaseInsensitiveContains(query)
+                || companyName(for: application)?.localizedCaseInsensitiveContains(query) == true
+            return matchesFilter && matchesCompany && matchesSearch
         }
     }
 
@@ -452,6 +560,13 @@ final class AppInventoryViewModel: ObservableObject {
 
     var visibleApplications: [InstalledApplication] {
         hierarchicalSort(matchingApplications)
+    }
+
+    var hasMatchingApplications: Bool { !matchingApplications.isEmpty }
+
+    func inventoryPresentation() -> (visible: [InstalledApplication], matchingIDs: Set<String>) {
+        let matching = matchingApplications
+        return (hierarchicalSort(matching), Set(matching.map(\.id)))
     }
 
     func toggleColumn(_ column: InventoryColumn) {
@@ -686,17 +801,7 @@ final class AppInventoryViewModel: ObservableObject {
         applications = checked
         directInstallRemnants = scanResult.directInstallRemnants
         lastScanDate = scanDate
-        expandedManagerIDs = Set(
-            checked
-                .filter { parent in
-                    checked.contains {
-                        $0.parentInventoryID == parent.id
-                            || ($0.parentInventoryID == nil
-                                && $0.parentManagerBundleIdentifier == parent.bundleIdentifier)
-                    }
-                }
-                .map(\.id)
-        )
+        expandedManagerIDs = []
 
         if let selectedApplicationID,
            !checked.contains(where: { $0.id == selectedApplicationID }) {
@@ -745,10 +850,16 @@ final class AppInventoryViewModel: ObservableObject {
         }
     }
 
+    var hasExpandedBranches: Bool {
+        !expandedManagerIDs.isDisjoint(with: Set(childrenByParentID.keys))
+    }
+
+    func toggleAllBranches() {
+        expandedManagerIDs = hasExpandedBranches ? [] : Set(childrenByParentID.keys)
+    }
+
     func hasManagedChildren(_ application: InstalledApplication, among ids: Set<String>) -> Bool {
-        applications.contains {
-            ids.contains($0.id) && isDirectChild($0, of: application)
-        }
+        childrenByParentID[application.id]?.contains { ids.contains($0.id) } ?? false
     }
 
     func hierarchyDepth(of application: InstalledApplication, among ids: Set<String>) -> Int {
@@ -763,19 +874,7 @@ final class AppInventoryViewModel: ObservableObject {
     }
 
     func managedUpdateCount(for application: InstalledApplication) -> Int {
-        var visited = Set<String>()
-
-        func countDescendants(of parent: InstalledApplication) -> Int {
-            guard visited.insert(parent.id).inserted else { return 0 }
-            return applications
-                .filter { isDirectChild($0, of: parent) }
-                .reduce(into: 0) { total, child in
-                    if child.updateCheck.availability == .updateAvailable { total += 1 }
-                    total += countDescendants(of: child)
-                }
-        }
-
-        return countDescendants(of: application)
+        managedUpdateCounts[application.id] ?? 0
     }
 
     func isVisibleByExpansion(_ application: InstalledApplication) -> Bool {
@@ -829,12 +928,14 @@ final class AppInventoryViewModel: ObservableObject {
 
     func showUpdateList() {
         searchText = ""
+        selectedCompany = nil
         selectedApplicationID = nil
         selectedFilterID = DefaultInventoryView.updateAvailable.filterID
     }
 
     func revealNotificationItems(_ ids: [String]) {
         searchText = ""
+        selectedCompany = nil
         selectedFilterID = "update.updateAvailable"
         selectedApplicationID = nil
         let notified = Set(ids)
@@ -854,6 +955,7 @@ final class AppInventoryViewModel: ObservableObject {
     func revealApplication(id: String) {
         guard let application = applications.first(where: { $0.id == id }) else { return }
         searchText = ""
+        selectedCompany = nil
         selectedFilterID = InventoryScope.allInOne.id
         expandAncestors(of: application)
         selectedApplicationID = id
@@ -933,19 +1035,28 @@ final class AppInventoryViewModel: ObservableObject {
         let roots = input.filter { application in
             guard let parent = parent(of: application) else { return true }
             return !inputIDs.contains(parent.id)
-        }.sorted(by: ordered)
+        }.sorted(by: orderedWithBranchesFirst)
 
-        func appendTree(_ application: InstalledApplication, to result: inout [InstalledApplication]) {
+        func appendTree(_ application: InstalledApplication, to result: inout [InstalledApplication], visited: inout Set<String>) {
+            guard visited.insert(application.id).inserted else { return }
             result.append(application)
             guard expandedManagerIDs.contains(application.id) else { return }
-            for child in input.filter({ isDirectChild($0, of: application) }).sorted(by: ordered) {
-                appendTree(child, to: &result)
+            for child in (childrenByParentID[application.id] ?? []).filter({ inputIDs.contains($0.id) }).sorted(by: orderedWithBranchesFirst) {
+                appendTree(child, to: &result, visited: &visited)
             }
         }
 
         var result: [InstalledApplication] = []
-        for root in roots { appendTree(root, to: &result) }
+        var visited = Set<String>()
+        for root in roots { appendTree(root, to: &result, visited: &visited) }
         return result
+    }
+
+    private func orderedWithBranchesFirst(_ lhs: InstalledApplication, _ rhs: InstalledApplication) -> Bool {
+        let leftHasChildren = childrenByParentID[lhs.id]?.isEmpty == false
+        let rightHasChildren = childrenByParentID[rhs.id]?.isEmpty == false
+        if leftHasChildren != rightHasChildren { return leftHasChildren }
+        return ordered(lhs, rhs)
     }
 
     private func ordered(_ lhs: InstalledApplication, _ rhs: InstalledApplication) -> Bool {
@@ -953,6 +1064,8 @@ final class AppInventoryViewModel: ObservableObject {
         switch sortColumn {
         case .name:
             comparison = lhs.name.localizedStandardCompare(rhs.name)
+        case .company:
+            comparison = (companyName(for: lhs) ?? "").localizedStandardCompare(companyName(for: rhs) ?? "")
         case .installedVersion:
             comparison = VersionComparator.compare(lhs.displayVersion, rhs.displayVersion)
         case .type:
@@ -984,15 +1097,9 @@ final class AppInventoryViewModel: ObservableObject {
 
     private func parent(of application: InstalledApplication) -> InstalledApplication? {
         if let parentID = application.parentInventoryID,
-           let parent = applications.first(where: { $0.id == parentID }) { return parent }
+           let parent = applicationsByID[parentID] { return parent }
         guard let bundleID = application.parentManagerBundleIdentifier else { return nil }
-        return applications.first { $0.bundleIdentifier == bundleID }
-    }
-
-    private func isDirectChild(_ child: InstalledApplication, of parent: InstalledApplication) -> Bool {
-        child.parentInventoryID == parent.id
-            || (child.parentInventoryID == nil
-                && child.parentManagerBundleIdentifier == parent.bundleIdentifier)
+        return applicationsByBundleID[bundleID]
     }
 
     private func includeAncestors(of application: InstalledApplication, in ids: inout Set<String>) {
@@ -1001,7 +1108,7 @@ final class AppInventoryViewModel: ObservableObject {
     }
 
     private func includeDescendants(of application: InstalledApplication, in ids: inout Set<String>) {
-        for child in applications where isDirectChild(child, of: application) {
+        for child in childrenByParentID[application.id] ?? [] {
             if ids.insert(child.id).inserted { includeDescendants(of: child, in: &ids) }
         }
     }

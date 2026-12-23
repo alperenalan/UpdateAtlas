@@ -5,6 +5,29 @@ import Foundation
 @Suite("Inventory presentation")
 @MainActor
 struct InventoryPresentationTests {
+    @Test("The requested clients have their own type and stay in the games view")
+    func gameClientsHaveDistinctType() {
+        for bundleID in ["com.valvesoftware.steam", "com.gog.galaxy",
+                         "org.prismlauncher.PrismLauncher", "com.epicgames.EpicGamesLauncher",
+                         "com.nvidia.gfnpc.mall"] {
+            #expect(ApplicationScanner.isGameClient(bundleIdentifier: bundleID))
+            let client = application(id: bundleID, name: bundleID, version: "1",
+                bundleIdentifier: bundleID, kind: .gameClient)
+            #expect(client.kind.title == String(localized: "Game Client", bundle: AppL10n.bundle,
+                locale: AppL10n.locale))
+            #expect(InventoryScope.games.includes(client))
+            #expect(!InventoryScope.applications.includes(client))
+            #expect(client.contributesToGameCount)
+        }
+        #expect(!ApplicationScanner.isGameClient(bundleIdentifier: "org.blenderfoundation.blender"))
+
+        let brewed = application(id: "steam-cask", name: "Steam", version: "1",
+            bundleIdentifier: "com.valvesoftware.steam", kind: .gameClient,
+            packageManager: .homebrewCask)
+        #expect(InventoryScope.games.includes(brewed))
+        #expect(InventoryScope.homebrewInstallations.includes(brewed))
+    }
+
     @Test("Installed-version sorting is numeric and reverses on a second header click")
     func installedVersionSortIsNumeric() {
         let old = application(id: "old", name: "Beta", version: "1.0")
@@ -31,10 +54,31 @@ struct InventoryPresentationTests {
         let model = AppInventoryViewModel(initialApplications: [unrelated, child, parent])
         model.selectedFilterID = InventoryScope.allInOne.id
         model.expandedManagerIDs.insert(parent.id)
-        model.searchText = "com.example.extension"
+        model.searchText = "Extension"
 
         #expect(model.visibleApplications.map(\.id) == [parent.id, child.id])
         #expect(model.visibleApplications.count == 2)
+        model.searchText = "com.example.extension"
+        #expect(model.visibleApplications.isEmpty)
+    }
+
+    @Test("Search matches names and companies, not identifiers or mechanisms")
+    func searchUsesOnlyVisibleIdentity() {
+        let brewPackage = application(id: "formula", name: "Alpha", version: "1",
+            bundleIdentifier: "org.example.hidden-token", mechanism: .homebrew,
+            packageManager: .homebrewFormula)
+        let chrome = application(id: "chrome", name: "Chrome", version: "1",
+            bundleIdentifier: "com.google.Chrome")
+        let model = AppInventoryViewModel(initialApplications: [brewPackage, chrome])
+        model.selectedFilterID = InventoryScope.allInOne.id
+        for query in ["homebrew", "hidden-token", "formula"] {
+            model.searchText = query
+            #expect(model.visibleApplications.isEmpty)
+        }
+        model.searchText = "Alpha"
+        #expect(model.visibleApplications.map(\.id) == [brewPackage.id])
+        model.searchText = "Google"
+        #expect(model.visibleApplications.map(\.id) == [chrome.id])
     }
 
     @Test("Primary navigation has distinct destinations and the inventory has no duplicate category headers")
@@ -55,7 +99,8 @@ struct InventoryPresentationTests {
         #expect(Set((primary + model.additionalFilters).map(\.id)) == Set(model.filters.map(\.id)))
         #expect(model.primaryLibraryFilters.map(\.id) == [
             InventoryScope.allInOne.id, InventoryScope.applications.id, InventoryScope.games.id,
-            InventoryScope.packageManagers.id, InventoryScope.commandLineTools.id,
+            InventoryScope.packageManagers.id, InventoryScope.homebrewInstallations.id,
+            InventoryScope.commandLineTools.id,
             InventoryScope.virtualMachinesAndBottles.id
         ])
         #expect(NativeInventoryRow.snapshot(from: model).compactMap(\.application?.id).count == 5)
@@ -67,6 +112,176 @@ struct InventoryPresentationTests {
         model.selectedFilterID = InventoryScope.packageManagers.id
         #expect(model.packageManagerFilters.first?.count == 2)
         #expect(NativeInventoryRow.snapshot(from: model).compactMap(\.application?.id).count == 2)
+    }
+
+    @Test("Homebrew installations and dependencies have separate sidebar destinations")
+    func homebrewRoleFilters() {
+        let direct = application(id: "direct", name: "Direct", version: "1", kind: .commandLineTool,
+                                 packageManager: .homebrewFormula)
+        let dependency = application(id: "dependency", name: "Dependency", version: "1", kind: .package,
+                                     packageManager: .homebrewFormula, explicitlyInstalled: false)
+        let model = AppInventoryViewModel(initialApplications: [direct, dependency])
+        #expect(model.primaryLibraryFilters.first { $0.id == InventoryScope.homebrewInstallations.id }?.count == 1)
+        #expect(model.primaryLibraryFilters.first { $0.id == InventoryScope.homebrewDependencies.id }?.count == 1)
+        model.selectedFilterID = InventoryScope.homebrewInstallations.id
+        #expect(model.visibleApplications.map(\.id) == ["direct"])
+        model.selectedFilterID = InventoryScope.homebrewDependencies.id
+        #expect(model.visibleApplications.map(\.id) == ["dependency"])
+    }
+
+    @Test("Homebrew has a parent row and requested installs stay apart from dependencies")
+    func homebrewManagerOwnsSortedPackages() {
+        let manager = application(id: "brew", name: "Homebrew", version: "1",
+            bundleIdentifier: HomebrewIdentity.bundleIdentifier, kind: .commandLineTool)
+        let direct = application(id: "direct", name: "Zeta", version: "1",
+            parentInventoryID: manager.id, kind: .commandLineTool,
+            packageManager: .homebrewFormula)
+        let dependency = application(id: "dependency", name: "Alpha", version: "1",
+            parentInventoryID: manager.id, kind: .package,
+            packageManager: .homebrewFormula, explicitlyInstalled: false)
+        let model = AppInventoryViewModel(initialApplications: [direct, dependency, manager])
+        model.expandedManagerIDs.insert(manager.id)
+        model.selectedFilterID = InventoryScope.allInOne.id
+        #expect(model.visibleApplications.map(\.id) == [manager.id, dependency.id, direct.id])
+        model.selectedFilterID = InventoryScope.homebrewInstallations.id
+        #expect(model.visibleApplications.map(\.id) == [manager.id, direct.id])
+        model.selectedFilterID = InventoryScope.homebrewDependencies.id
+        #expect(model.visibleApplications.map(\.id) == [manager.id, dependency.id])
+    }
+
+    @Test("Large Homebrew inventories retain one sorted hierarchy")
+    func largeHomebrewHierarchy() {
+        let manager = application(id: "brew", name: "Homebrew", version: "1",
+            bundleIdentifier: HomebrewIdentity.bundleIdentifier, kind: .commandLineTool)
+        let packages = (0..<1_200).reversed().map { index in
+            application(id: "package-\(index)", name: String(format: "Package %04d", index), version: "1",
+                parentInventoryID: manager.id, kind: .package,
+                packageManager: .homebrewFormula, explicitlyInstalled: index.isMultiple(of: 2))
+        }
+        let model = AppInventoryViewModel(initialApplications: packages + [manager])
+        model.selectedFilterID = InventoryScope.allInOne.id
+        model.expandedManagerIDs.insert(manager.id)
+        let rows = NativeInventoryRow.snapshot(from: model)
+        #expect(rows.count == 1_201)
+        #expect(rows.first?.application?.id == manager.id)
+        #expect(rows.dropFirst().compactMap(\.application?.name) == (0..<1_200).map {
+            String(format: "Package %04d", $0)
+        })
+    }
+
+    @Test("Nested managers sort first and branches start closed")
+    func nestedManagersFirstAndToggleAll() {
+        let brew = application(id: "brew", name: "Homebrew", version: "1",
+            bundleIdentifier: HomebrewIdentity.bundleIdentifier, kind: .commandLineTool)
+        let node = application(id: "node", name: "Node", version: "1",
+            parentInventoryID: brew.id, kind: .commandLineTool)
+        let leaf = application(id: "leaf", name: "Aardvark", version: "1",
+            parentInventoryID: brew.id, kind: .package)
+        let npm = application(id: "npm", name: "npm", version: "1",
+            parentInventoryID: node.id, kind: .commandLineTool)
+        let model = AppInventoryViewModel(initialApplications: [leaf, npm, node, brew])
+        model.selectedFilterID = InventoryScope.allInOne.id
+        #expect(model.visibleApplications.map(\.id) == ["brew"])
+        #expect(!model.hasExpandedBranches)
+        model.toggleAllBranches()
+        #expect(model.visibleApplications.map(\.id) == ["brew", "node", "npm", "leaf"])
+        model.toggleAllBranches()
+        #expect(model.visibleApplications.map(\.id) == ["brew"])
+    }
+
+    @Test("Company filters use verified identities and combine with text search")
+    func companyFilters() {
+        let google = application(id: "chrome", name: "Chrome", version: "1",
+            bundleIdentifier: "com.google.Chrome")
+        let microsoft = application(id: "word", name: "Word", version: "1",
+            bundleIdentifier: "com.microsoft.Word")
+        let canva = application(id: "affinity", name: "Affinity", version: "1",
+            bundleIdentifier: "com.seriflabs.affinitydesigner2")
+        let apple = application(id: "safari", name: "Safari", version: "1",
+            bundleIdentifier: "com.apple.Safari")
+        let component = application(id: "managed", name: "Managed Component", version: "1",
+            parentInventoryID: google.id, kind: .managedComponent)
+        let plugin = application(id: "plugin", name: "Third-party Plugin", version: "1",
+            parentInventoryID: google.id, kind: .extension)
+        let model = AppInventoryViewModel(initialApplications: [google, microsoft, canva, apple, component, plugin])
+        #expect(Set(model.companyFilters.map(\.title)) == Set(["Apple", "Canva", "Google", "Microsoft"]))
+        #expect(model.companyFilters.first { $0.title == "Google" }?.count == 2)
+        #expect(InventoryBrand.symbolName(for: "Apple") == "apple.logo")
+        #expect(InventoryBrand.symbolName(for: "Google") == nil)
+
+        model.selectedFilterID = InventoryScope.allInOne.id
+        model.selectedCompany = "Google"
+        model.expandedManagerIDs.insert(google.id)
+        #expect(model.visibleApplications.map(\.id) == [google.id, component.id])
+        model.searchText = "Managed"
+        #expect(model.visibleApplications.map(\.id) == [google.id, component.id])
+        #expect(!model.visibleApplications.contains { $0.id == plugin.id })
+        model.searchText = "Google"
+        #expect(model.visibleApplications.map(\.id) == [google.id, component.id])
+    }
+
+    @Test("Known CLI vendors have their actual company")
+    func cliCompanyAttribution() {
+        let claude = application(id: "claude", name: "Claude Code", version: "1",
+            bundleIdentifier: "direct-cli:claude-code", kind: .commandLineTool)
+        let codex = application(id: "codex", name: "Codex CLI", version: "1",
+            bundleIdentifier: "direct-cli:codex-cli", kind: .commandLineTool)
+        let muse = application(id: "muse", name: "Muse Code", version: "1",
+            bundleIdentifier: "direct-cli:muse-code", kind: .commandLineTool)
+        #expect(InventoryBrand.name(for: claude, catalog: nil) == "Anthropic")
+        #expect(InventoryBrand.name(for: codex, catalog: nil) == "OpenAI")
+        #expect(InventoryBrand.name(for: muse, catalog: nil) == "Meta")
+        for name in ["Muse", "Muse Code"] {
+            let unrelated = application(id: "unrelated", name: name, version: "1",
+                bundleIdentifier: "com.example.not-meta")
+            #expect(InventoryBrand.name(for: unrelated, catalog: nil) == nil)
+        }
+        let cloudflareCLI = application(id: "cf", name: "Cloudflare CLI (cf)", version: "1",
+            bundleIdentifier: "cf", kind: .commandLineTool, packageManager: .npm)
+        #expect(InventoryBrand.name(for: cloudflareCLI, catalog: nil) == "Cloudflare")
+    }
+
+    @Test("NVIDIA and Blender keep their catalog company identities")
+    func nvidiaAndBlenderCompanyAttribution() {
+        let nvidia = application(id: "geforce", name: "GeForce NOW", version: "1",
+            bundleIdentifier: "com.nvidia.gfnpc.mall")
+        let blender = application(id: "blender", name: "Blender", version: "1",
+            bundleIdentifier: "org.blenderfoundation.blender")
+        #expect(InventoryBrand.name(for: nvidia, catalog: nil) == "NVIDIA")
+        #expect(InventoryBrand.name(for: blender, catalog: nil) == "Blender Foundation")
+    }
+
+    @Test("Minecraft installations are Microsoft items without attributing third-party components")
+    func minecraftCompanyAttribution() {
+        let instance = application(id: "minecraft-instance", name: "Minecraft · Survival", version: "1.21",
+            bundleIdentifier: "prism-instance:survival", kind: .game)
+        let component = application(id: "minecraft-component", name: "Example Mod", version: "1",
+            bundleIdentifier: "prism-component:example.mod", parentInventoryID: instance.id, kind: .runtime)
+        let model = AppInventoryViewModel(initialApplications: [instance, component])
+        #expect(model.companyName(for: instance) == "Microsoft")
+        #expect(model.companyName(for: component) == nil)
+    }
+
+    @Test("Catalog publishers become brands without changing rule identity")
+    func catalogPublisherBrand() {
+        let entry = CatalogEntry(id: "publisher-test", displayName: "Example App",
+            publisher: "Rogue Amoeba",
+            match: CatalogMatch(bundleIdentifiers: ["com.example.publisher"],
+                teamIdentifiers: nil, pathSuffixes: nil),
+            mechanism: CatalogMechanism(type: .sparkle, name: "Sparkle",
+                feedURL: nil, managerBundleIdentifier: nil),
+            support: .supported, vendorURL: nil, notes: nil)
+        let catalog = RemoteCatalog(schemaVersion: 1, catalogID: "test", revision: 1,
+            generatedAt: Date(), expiresAt: nil, entries: [entry])
+        let app = application(id: "publisher", name: "Example App", version: "1",
+            bundleIdentifier: "com.example.publisher")
+        #expect(InventoryBrand.name(for: app, catalog: catalog) == "Rogue Amoeba")
+        #expect(InventoryBrand.name(for: app, catalog: nil) == nil)
+        for name in ["Muse", "Muse Code"] {
+            let unrelated = application(id: "publisher", name: name, version: "1",
+                bundleIdentifier: "com.example.publisher")
+            #expect(InventoryBrand.name(for: unrelated, catalog: catalog) == "Rogue Amoeba")
+        }
     }
 
     @Test("An active filter remains visible when its count reaches zero")
@@ -81,6 +296,11 @@ struct InventoryPresentationTests {
 
         model.selectedFilterID = "package-manager.\(PackageManagerKind.homebrewFormula.rawValue)"
         #expect(model.additionalFilters.first { $0.id == model.selectedFilterID }?.count == 0)
+
+        model.selectedFilterID = InventoryScope.allInOne.id
+        model.selectedCompany = "Google"
+        #expect(model.companyFilters.first { $0.title == "Google" }?.count == 0)
+        #expect(model.visibleApplications.isEmpty)
     }
 
     @Test("Up To Date excludes outdated owners and owners with updated children")
@@ -301,12 +521,14 @@ struct InventoryPresentationTests {
         id: String,
         name: String,
         version: String,
+        bundleIdentifier: String? = nil,
         path: String? = nil,
         parentInventoryID: String? = nil,
         parentManagerBundleIdentifier: String? = nil,
         kind: InventoryItemKind = .application,
         mechanism: UpdateMechanismKind = .sparkle,
         packageManager: PackageManagerKind? = nil,
+        explicitlyInstalled: Bool = true,
         vendorURL: URL? = nil,
         releaseNotesURL: URL? = nil
     ) -> InstalledApplication {
@@ -314,7 +536,7 @@ struct InventoryPresentationTests {
             inventoryID: id,
             path: path ?? "/Applications/\(name).app",
             name: name,
-            bundleIdentifier: "com.example.\(id)",
+            bundleIdentifier: bundleIdentifier ?? "com.example.\(id)",
             displayVersion: version,
             buildVersion: version,
             teamIdentifier: nil,
@@ -333,7 +555,7 @@ struct InventoryPresentationTests {
             kind: kind,
             packageProvenance: packageManager.map {
                 PackageProvenance(identifier: id, manager: $0, managerExecutablePath: "/usr/bin/\($0.rawValue)",
-                                  installLocation: nil, explicitlyInstalled: true, homepage: nil,
+                                  installLocation: nil, explicitlyInstalled: explicitlyInstalled, homepage: nil,
                                   summary: nil, isOutdated: nil)
             }
         )

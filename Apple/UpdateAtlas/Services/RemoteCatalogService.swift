@@ -283,7 +283,7 @@ actor RemoteCatalogService {
         if let cacheDirectoryOverride { return cacheDirectoryOverride }
         let base = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? fileManager.temporaryDirectory
-        return base.appendingPathComponent("UpdateAtlas", isDirectory: true)
+        return base.appendingPathComponent(AppIdentity.applicationSupportName, isDirectory: true)
     }
 
     private var cacheRecordURL: URL {

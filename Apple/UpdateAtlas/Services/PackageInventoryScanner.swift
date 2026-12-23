@@ -63,13 +63,16 @@ struct PackageInventoryScanner: Sendable {
             "/opt/homebrew/bin/brew",
             "/usr/local/bin/brew",
             "/home/linuxbrew/.linuxbrew/bin/brew"
-        ]), let result = run(
-            executable: brew,
-            arguments: ["info", "--json=v2", "--installed"]
-        ) {
-            let snapshot = Self.parseHomebrew(data: result.output, executablePath: brew)
-            candidates.append(contentsOf: snapshot.candidates)
-            caskApplicationsByPath.merge(snapshot.caskApplicationsByPath) { current, _ in current }
+        ]) {
+            let version = run(executable: brew, arguments: ["--version"], timeout: 5)?.output
+            if let manager = Self.homebrewManagerCandidate(executablePath: brew, versionOutput: version) {
+                candidates.append(manager)
+            }
+            if let result = run(executable: brew, arguments: ["info", "--json=v2", "--installed"]) {
+                let snapshot = Self.parseHomebrew(data: result.output, executablePath: brew)
+                candidates.append(contentsOf: snapshot.candidates)
+                caskApplicationsByPath.merge(snapshot.caskApplicationsByPath) { current, _ in current }
+            }
         }
 
         let home = FileManager.default.homeDirectoryForCurrentUser
@@ -90,10 +93,13 @@ struct PackageInventoryScanner: Sendable {
                 .flatMap({ String(data: $0.output, encoding: .utf8) })?
                 .trimmingCharacters(in: .whitespacesAndNewlines),
                 root.hasPrefix("/"),
-                scannedNPMRoots.insert(URL(fileURLWithPath: root).resolvingSymlinksInPath().path).inserted,
-                let result = run(
-                    executable: npm, arguments: ["ls", "-g", "--depth=0", "--json"], timeout: 5
-                ) else { continue }
+                scannedNPMRoots.insert(URL(fileURLWithPath: root).resolvingSymlinksInPath().path).inserted
+            else { continue }
+            let npmManager = Self.npmManagerCandidate(executablePath: npm, globalRoot: root,
+                homebrewCandidates: candidates)
+            if let npmManager { candidates.append(npmManager) }
+            guard let result = run(executable: npm, arguments: ["ls", "-g", "--depth=0", "--json"],
+                timeout: 5) else { continue }
             let outdated = run(
                 executable: npm,
                 arguments: ["outdated", "-g", "--depth=0", "--json"], timeout: 8
@@ -102,17 +108,24 @@ struct PackageInventoryScanner: Sendable {
                 data: result.output,
                 executablePath: npm,
                 globalRoot: root,
-                outdatedData: outdated?.output
+                outdatedData: outdated?.output,
+                managerInventoryID: npmManager?.inventoryID
             ))
         }
 
+        let pyenvManagerID = candidates.first { $0.packageProvenance?.manager == .homebrewFormula
+            && $0.packageProvenance?.identifier == "pyenv" }?.inventoryID
+        let conda = CondaEnvironmentScanner(homeDirectory: home,
+            pyenvInventoryID: pyenvManagerID).scan(control: control)
+        candidates.append(contentsOf: conda.candidates)
         let pythonPaths = [
             "/opt/homebrew/bin/python3",
             "/usr/local/bin/python3",
             home.appendingPathComponent(".pyenv/shims/python3").path
         ] + ["VIRTUAL_ENV", "CONDA_PREFIX"].compactMap {
             ProcessInfo.processInfo.environment[$0].map { URL(fileURLWithPath: $0).appendingPathComponent("bin/python3").path }
-        } + ExecutableLocator.versioned(named: "python3", roots: [
+        } + conda.environmentIDs.keys.sorted().map { URL(fileURLWithPath: $0).appendingPathComponent("bin/python3").path }
+            + ExecutableLocator.versioned(named: "python3", roots: [
             home.appendingPathComponent(".pyenv/versions").path,
             home.appendingPathComponent(".local/share/mise/installs/python").path,
             home.appendingPathComponent(".asdf/installs/python").path,
@@ -131,9 +144,16 @@ struct PackageInventoryScanner: Sendable {
                 environment.hasPrefix("/"),
                 scannedPythonEnvironments.insert(URL(fileURLWithPath: environment).resolvingSymlinksInPath().path).inserted
             else { continue }
+            let resolvedEnvironment = URL(fileURLWithPath: environment).resolvingSymlinksInPath().path
+            let condaID = conda.environmentIDs[resolvedEnvironment]
+            let runtime = condaID == nil ? Self.pythonRuntimeCandidate(environmentPath: environment,
+                executablePath: python, versionOutput: run(executable: python,
+                    arguments: ["--version"], timeout: 5)?.output,
+                managerCandidates: candidates, homeDirectory: home) : nil
+            if let runtime { candidates.append(runtime) }
             guard let result = run(
                 executable: python,
-                arguments: ["-m", "pip", "list", "--not-required", "--format=json"], timeout: 5
+                arguments: ["-m", "pip", "list", "--format=json"], timeout: 5
             ) else { continue }
             let outdated = run(
                 executable: python,
@@ -142,7 +162,10 @@ struct PackageInventoryScanner: Sendable {
             candidates.append(contentsOf: Self.parsePythonPip(
                 data: result.output,
                 executablePath: python,
-                outdatedData: outdated?.output
+                outdatedData: outdated?.output,
+                environmentPath: environment,
+                parentInventoryID: condaID ?? runtime?.inventoryID,
+                excludedNames: conda.packageNamesByEnvironment[resolvedEnvironment] ?? []
             ))
         }
 
@@ -236,12 +259,15 @@ struct PackageInventoryScanner: Sendable {
             .path
         var candidates: [ApplicationCandidate] = []
         var caskApplicationsByPath: [String: PackageProvenance] = [:]
+        let managerInventoryID = "package-manager:homebrew:\(executablePath)"
 
         for formula in root["formulae"] as? [[String: Any]] ?? [] {
+            let linkedKeg = formula["linked_keg"] as? String
             guard let name = formula["name"] as? String,
                   let installed = formula["installed"] as? [[String: Any]],
-                  let current = installed.last,
-                  current["installed_on_request"] as? Bool == true else { continue }
+                  let current = installed.first(where: { linkedKeg != nil && $0["version"] as? String == linkedKeg })
+                    ?? installed.last,
+                  let requested = current["installed_on_request"] as? Bool else { continue }
 
             let version = current["version"] as? String ?? "Unknown"
             let installLocation = URL(fileURLWithPath: prefix)
@@ -249,24 +275,28 @@ struct PackageInventoryScanner: Sendable {
                 .appendingPathComponent(name, isDirectory: true)
                 .appendingPathComponent(version, isDirectory: true)
                 .path
+            let tap = formula["tap"] as? String
             let provenance = PackageProvenance(
                 identifier: name,
                 manager: .homebrewFormula,
                 managerExecutablePath: executablePath,
                 installLocation: installLocation,
-                explicitlyInstalled: true,
+                explicitlyInstalled: requested,
                 homepage: (formula["homepage"] as? String).flatMap(URL.init(string:)),
                 summary: formula["desc"] as? String,
                 isOutdated: formula["outdated"] as? Bool,
                 latestVersion: (formula["versions"] as? [String: Any])?["stable"] as? String,
-                installedVersion: version
+                installedVersion: version,
+                sourceTap: tap,
+                isPinned: formula["pinned"] as? Bool ?? false
             )
             candidates.append(packageCandidate(
                 provenance: provenance,
                 name: name,
                 version: version,
                 path: installLocation,
-                kind: .commandLineTool
+                kind: requested ? .commandLineTool : .package,
+                parentInventoryID: managerInventoryID
             ))
         }
 
@@ -276,6 +306,7 @@ struct PackageInventoryScanner: Sendable {
             let version = (installedValue as? String)
                 ?? (installedValue as? [String])?.last
                 ?? "Unknown"
+            let tap = cask["tap"] as? String
             let provenance = PackageProvenance(
                 identifier: token,
                 manager: .homebrewCask,
@@ -286,7 +317,9 @@ struct PackageInventoryScanner: Sendable {
                 summary: cask["desc"] as? String,
                 isOutdated: cask["outdated"] as? Bool,
                 latestVersion: cask["version"] as? String,
-                installedVersion: version
+                installedVersion: version,
+                sourceTap: tap,
+                isPinned: cask["pinned"] as? Bool ?? false
             )
             let appTargets = homebrewAppTargets(from: cask)
             for target in appTargets {
@@ -301,7 +334,9 @@ struct PackageInventoryScanner: Sendable {
                     summary: provenance.summary,
                     isOutdated: provenance.isOutdated,
                     latestVersion: provenance.latestVersion,
-                    installedVersion: provenance.installedVersion
+                    installedVersion: provenance.installedVersion,
+                    sourceTap: provenance.sourceTap,
+                    isPinned: provenance.isPinned
                 )
             }
 
@@ -321,14 +356,17 @@ struct PackageInventoryScanner: Sendable {
                     summary: provenance.summary,
                     isOutdated: provenance.isOutdated,
                     latestVersion: provenance.latestVersion,
-                    installedVersion: provenance.installedVersion
+                    installedVersion: provenance.installedVersion,
+                    sourceTap: provenance.sourceTap,
+                    isPinned: provenance.isPinned
                 )
                 candidates.append(packageCandidate(
                     provenance: packageProvenance,
                     name: (cask["name"] as? [String])?.first ?? token,
                     version: version,
                     path: caskroomPath,
-                    kind: .package
+                    kind: .package,
+                    parentInventoryID: managerInventoryID
                 ))
             }
         }
@@ -339,11 +377,139 @@ struct PackageInventoryScanner: Sendable {
         )
     }
 
+    static func homebrewManagerCandidate(executablePath: String, versionOutput: Data?) -> ApplicationCandidate? {
+        let executable = URL(fileURLWithPath: executablePath).standardizedFileURL
+        let prefix = executable.deletingLastPathComponent().deletingLastPathComponent()
+        let repository = executable.resolvingSymlinksInPath()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let sourceExists = [prefix, repository].contains {
+            FileManager.default.fileExists(atPath: $0.appendingPathComponent("Library/Homebrew/brew.rb").path)
+        }
+        guard executable.lastPathComponent == "brew",
+              executable.deletingLastPathComponent().lastPathComponent == "bin",
+              FileManager.default.isExecutableFile(atPath: executable.path),
+              sourceExists
+        else { return nil }
+        let firstLine = versionOutput.flatMap { String(data: $0, encoding: .utf8) }?
+            .split(whereSeparator: \.isNewline).first.map(String.init)
+        let version = firstLine.flatMap { line -> String? in
+            guard line.hasPrefix("Homebrew ") else { return nil }
+            let value = String(line.dropFirst("Homebrew ".count))
+            return value.range(of: "^[0-9][A-Za-z0-9.+-]*$", options: .regularExpression) == nil ? nil : value
+        } ?? "Unknown"
+        return ApplicationCandidate(
+            inventoryID: "package-manager:homebrew:\(executable.path)",
+            path: executable.path,
+            name: "Homebrew",
+            bundleIdentifier: HomebrewIdentity.bundleIdentifier,
+            displayVersion: version,
+            buildVersion: version,
+            teamIdentifier: nil,
+            parentManagerBundleIdentifier: nil,
+            isSystemApplication: false,
+            info: ["HomebrewManager": "verified"],
+            kind: .commandLineTool
+        )
+    }
+
+    static func npmManagerCandidate(executablePath: String, globalRoot: String,
+                                    homebrewCandidates: [ApplicationCandidate] = []) -> ApplicationCandidate? {
+        let executable = URL(fileURLWithPath: executablePath).standardizedFileURL
+        guard executable.lastPathComponent == "npm",
+              FileManager.default.isExecutableFile(atPath: executable.path) else { return nil }
+        let resolved = executable.resolvingSymlinksInPath()
+        guard resolved.lastPathComponent == "npm-cli.js",
+              resolved.deletingLastPathComponent().lastPathComponent == "bin" else { return nil }
+        let package = resolved.deletingLastPathComponent().deletingLastPathComponent()
+        guard package.lastPathComponent == "npm",
+              package.deletingLastPathComponent().lastPathComponent == "node_modules",
+              let attributes = try? FileManager.default.attributesOfItem(atPath: package.appendingPathComponent("package.json").path),
+              let size = attributes[.size] as? NSNumber, size.intValue < 256 * 1_024,
+              let data = try? Data(contentsOf: package.appendingPathComponent("package.json")),
+              let metadata = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              metadata["name"] as? String == "npm",
+              let version = metadata["version"] as? String,
+              version.range(of: #"^[0-9]+(\.[0-9]+){2,3}$"#, options: .regularExpression) != nil
+        else { return nil }
+        let npx = executable.deletingLastPathComponent().appendingPathComponent("npx")
+        var info = ["NPMManager": "verified", "NPMGlobalRoot": globalRoot]
+        if FileManager.default.isExecutableFile(atPath: npx.path),
+           npx.resolvingSymlinksInPath().path == package.appendingPathComponent("bin/npx-cli.js").path {
+            info["NPXExecutable"] = npx.path
+        }
+        let firstHop = (try? FileManager.default.destinationOfSymbolicLink(atPath: executable.path))
+            .map { link in
+                // Normalize dot segments without resolving the second symlink. Homebrew's
+                // bin/npm points into a Node keg, whose own bin/npm points to npm-cli.js.
+                let path = link.hasPrefix("/") ? link
+                    : executable.deletingLastPathComponent().path + "/" + link
+                var parts: [String] = []
+                for part in path.split(separator: "/") {
+                    if part == ".." { if !parts.isEmpty { parts.removeLast() } }
+                    else if part != "." { parts.append(String(part)) }
+                }
+                return "/" + parts.joined(separator: "/")
+            }
+        let parent = homebrewCandidates.first { candidate in
+            candidate.packageProvenance?.manager == .homebrewFormula
+                && candidate.packageProvenance?.identifier == "node"
+                && (firstHop?.hasPrefix(candidate.path + "/") ?? false)
+        }
+        return ApplicationCandidate(inventoryID: "package-manager:npm:\(executable.path)",
+            path: executable.path, name: "npm", bundleIdentifier: NPMIdentity.bundleIdentifier,
+            displayVersion: version, buildVersion: version, teamIdentifier: nil,
+            parentInventoryID: parent?.inventoryID, parentManagerBundleIdentifier: nil,
+            isSystemApplication: false, info: info, kind: .commandLineTool)
+    }
+
+    static func pythonRuntimeCandidate(environmentPath: String, executablePath: String,
+                                       versionOutput: Data?, managerCandidates: [ApplicationCandidate],
+                                       homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser) -> ApplicationCandidate? {
+        let environment = URL(fileURLWithPath: environmentPath).standardizedFileURL
+        guard environment.path.hasPrefix("/"),
+              FileManager.default.isExecutableFile(atPath: executablePath) else { return nil }
+        let line = versionOutput.flatMap { String(data: $0, encoding: .utf8) }?
+            .split(whereSeparator: \.isNewline).first.map(String.init) ?? ""
+        let version = line.hasPrefix("Python ") ? String(line.dropFirst("Python ".count)) : "Unknown"
+        let verifiedVersion = version.range(of: #"^[0-9]+(\.[0-9]+){2}$"#, options: .regularExpression) != nil
+            ? version : "Unknown"
+        let pyenvRoot = homeDirectory.appendingPathComponent(".pyenv/versions").path + "/"
+        let resolved = environment.resolvingSymlinksInPath().path
+        let parent: ApplicationCandidate?
+        let owner: String
+        if environment.path.hasPrefix(pyenvRoot) {
+            owner = "pyenv"
+            parent = managerCandidates.first { $0.packageProvenance?.manager == .homebrewFormula
+                && $0.packageProvenance?.identifier == "pyenv" }
+        } else if let formula = managerCandidates.first(where: {
+            $0.packageProvenance?.manager == .homebrewFormula
+                && $0.packageProvenance?.identifier.hasPrefix("python") == true
+                && resolved.hasPrefix($0.path + "/")
+        }) {
+            owner = "Homebrew"
+            parent = formula
+        } else {
+            owner = FileManager.default.fileExists(atPath: environment.appendingPathComponent("conda-meta").path)
+                ? "Conda" : "Python"
+            parent = nil
+        }
+        return ApplicationCandidate(inventoryID: "python-runtime:\(environment.path)",
+            path: environment.path,
+            name: verifiedVersion == "Unknown" ? "Python (\(owner))" : "Python \(verifiedVersion) (\(owner))",
+            bundleIdentifier: "python-runtime:\(environment.path)",
+            displayVersion: verifiedVersion, buildVersion: verifiedVersion, teamIdentifier: nil,
+            parentInventoryID: parent?.inventoryID, parentManagerBundleIdentifier: nil,
+            isSystemApplication: false,
+            info: ["PythonRuntimeOwner": owner, "PythonInterpreter": executablePath,
+                   "PythonEnvironment": environment.path], kind: .runtime)
+    }
+
     static func parseNPM(
         data: Data,
         executablePath: String,
         globalRoot: String?,
-        outdatedData: Data? = nil
+        outdatedData: Data? = nil,
+        managerInventoryID: String? = nil
     ) -> [ApplicationCandidate] {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let dependencies = root["dependencies"] as? [String: Any] else { return [] }
@@ -374,7 +540,8 @@ struct PackageInventoryScanner: Sendable {
                 name: name == "cf" ? "Cloudflare CLI (cf)" : name,
                 version: version,
                 path: installLocation ?? executablePath,
-                kind: .commandLineTool
+                kind: .commandLineTool,
+                parentInventoryID: managerInventoryID
             )
         }
     }
@@ -382,7 +549,10 @@ struct PackageInventoryScanner: Sendable {
     static func parsePythonPip(
         data: Data,
         executablePath: String,
-        outdatedData: Data? = nil
+        outdatedData: Data? = nil,
+        environmentPath: String? = nil,
+        parentInventoryID: String? = nil,
+        excludedNames: Set<String> = []
     ) -> [ApplicationCandidate] {
         guard let packages = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else {
             return []
@@ -392,17 +562,19 @@ struct PackageInventoryScanner: Sendable {
 
         return packages.compactMap { package in
             guard let name = package["name"] as? String,
-                  !ignored.contains(name.lowercased()) else { return nil }
+                  !ignored.contains(name.lowercased()),
+                  !excludedNames.contains(name.lowercased().replacingOccurrences(of: "_", with: "-"))
+            else { return nil }
             let version = package["version"] as? String ?? "Unknown"
             let latestVersion = outdated?[name.lowercased()]
             let provenance = PackageProvenance(
                 identifier: name,
                 manager: .pythonPip,
                 managerExecutablePath: executablePath,
-                installLocation: nil,
+                installLocation: environmentPath,
                 explicitlyInstalled: false,
                 homepage: nil,
-                summary: String(localized: "Top-level package in this Python environment", bundle: AppL10n.bundle, locale: AppL10n.locale),
+                summary: nil,
                 isOutdated: outdated.map { $0[name.lowercased()] != nil },
                 latestVersion: latestVersion
             )
@@ -411,7 +583,8 @@ struct PackageInventoryScanner: Sendable {
                 name: name,
                 version: version,
                 path: executablePath,
-                kind: .package
+                kind: .package,
+                parentInventoryID: parentInventoryID
             )
         }
     }
@@ -564,7 +737,8 @@ struct PackageInventoryScanner: Sendable {
         name: String,
         version: String,
         path: String,
-        kind: InventoryItemKind
+        kind: InventoryItemKind,
+        parentInventoryID: String? = nil
     ) -> ApplicationCandidate {
         ApplicationCandidate(
             inventoryID: "package:\(provenance.manager.rawValue):\(provenance.managerExecutablePath):\(provenance.identifier)",
@@ -574,6 +748,7 @@ struct PackageInventoryScanner: Sendable {
             displayVersion: version,
             buildVersion: version,
             teamIdentifier: nil,
+            parentInventoryID: parentInventoryID,
             parentManagerBundleIdentifier: nil,
             isSystemApplication: false,
             info: [:],

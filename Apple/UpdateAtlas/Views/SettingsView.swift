@@ -48,10 +48,12 @@ struct SettingsView: View {
                     Label("Catalog", systemImage: "books.vertical")
                 }
 
-            CLIAITabView()
-                .tabItem {
-                    Label("CLI & AI", systemImage: "terminal")
-                }
+            if !AppIdentity.isDevelopment {
+                CLIAITabView()
+                    .tabItem {
+                        Label("CLI & AI", systemImage: "terminal")
+                    }
+            }
 
             aboutPane
                 .tabItem {
@@ -260,7 +262,7 @@ struct SettingsView: View {
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 5) {
                         HStack(spacing: 8) {
-                            Text("Update Atlas").font(.title.bold())
+                            Text(AppIdentity.displayName).font(.title.bold())
                             #if DEBUG
                             DebugBuildBadge()
                             #endif

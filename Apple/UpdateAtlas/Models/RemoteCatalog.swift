@@ -267,6 +267,7 @@ enum CatalogVersionProviderKind: String, Codable, Sendable {
     case sparkleAppcast
     case chromeVersionHistory
     case githubLatestRelease
+    case claudeNativeChannel
     case platformDownloadPage
     case githubCommitCompare
     case electronYAML

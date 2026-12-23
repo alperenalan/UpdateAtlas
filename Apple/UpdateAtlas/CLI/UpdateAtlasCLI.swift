@@ -307,6 +307,8 @@ enum UpdateAtlasCLI {
         let updateStatus: String
         let mechanismStatus: String
         let updateMechanism: String
+        let packageManager: String?
+        let homebrewRole: String?
         let updateAction: String?
         let parentID: String?
         let gamePlatform: String?
@@ -325,6 +327,15 @@ enum UpdateAtlasCLI {
             updateStatus = item.updateCheck.availability.rawValue
             mechanismStatus = item.status.rawValue
             updateMechanism = item.mechanism.rawValue
+            packageManager = item.packageProvenance?.manager.rawValue
+            if item.bundleIdentifier == HomebrewIdentity.bundleIdentifier {
+                homebrewRole = "manager"
+            } else if let provenance = item.packageProvenance,
+                      [.homebrewCask, .homebrewFormula].contains(provenance.manager) {
+                homebrewRole = provenance.explicitlyInstalled ? "direct" : "dependency"
+            } else {
+                homebrewRole = nil
+            }
             updateAction = ManagerUpdatePolicy.action(for: item)?.rawValue
             parentID = item.parentInventoryID.map(opaqueID)
             gamePlatform = item.gamePlatform?.rawValue

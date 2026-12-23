@@ -58,6 +58,7 @@ enum DefaultInventoryView: String, CaseIterable, Identifiable, Sendable {
 
 enum InventoryItemKind: String, Codable, Sendable {
     case application
+    case gameClient
     case game
     case managedComponent
     case `extension`
@@ -75,6 +76,7 @@ enum InventoryItemKind: String, Codable, Sendable {
     var title: String {
         switch self {
         case .application: String(localized: "Application", bundle: AppL10n.bundle, locale: AppL10n.locale)
+        case .gameClient: String(localized: "Game Client", bundle: AppL10n.bundle, locale: AppL10n.locale)
         case .game: String(localized: "Game", bundle: AppL10n.bundle, locale: AppL10n.locale)
         case .managedComponent: String(localized: "Managed Component", bundle: AppL10n.bundle, locale: AppL10n.locale)
         case .extension: String(localized: "Extension", bundle: AppL10n.bundle, locale: AppL10n.locale)
@@ -100,6 +102,7 @@ enum InventoryItemKind: String, Codable, Sendable {
     var symbolName: String {
         switch self {
         case .application: "app.fill"
+        case .gameClient: "gamecontroller.fill"
         case .game: "gamecontroller.fill"
         case .managedComponent: "shippingbox.and.arrow.backward.fill"
         case .extension: "puzzlepiece.extension.fill"
@@ -125,6 +128,7 @@ enum InventoryItemKind: String, Codable, Sendable {
 
 enum InventoryColumn: String, CaseIterable, Identifiable, Sendable {
     case name
+    case company
     case installedVersion
     case type
     case parent
@@ -137,13 +141,14 @@ enum InventoryColumn: String, CaseIterable, Identifiable, Sendable {
     static let widthDefaultsKey = "inventory.column-widths"
     static let required: Set<InventoryColumn> = [.name, .installedVersion, .updateStatus]
     static let defaults: Set<InventoryColumn> = [
-        .name, .installedVersion, .updateMechanism, .mechanismStatus, .updateStatus
+        .name, .company, .installedVersion, .updateMechanism, .mechanismStatus, .updateStatus
     ]
 
     var id: String { rawValue }
     var title: String {
         switch self {
         case .name: String(localized: "Name", bundle: AppL10n.bundle, locale: AppL10n.locale)
+        case .company: String(localized: "Company", bundle: AppL10n.bundle, locale: AppL10n.locale)
         case .installedVersion: String(localized: "Installed Version", bundle: AppL10n.bundle, locale: AppL10n.locale)
         case .type: String(localized: "Type", bundle: AppL10n.bundle, locale: AppL10n.locale)
         case .parent: String(localized: "Managed By", bundle: AppL10n.bundle, locale: AppL10n.locale)
@@ -158,6 +163,7 @@ enum InventoryColumn: String, CaseIterable, Identifiable, Sendable {
     var defaultWidth: CGFloat {
         switch self {
         case .name: 280
+        case .company: 155
         case .installedVersion: 120
         case .type: 120
         case .parent: 135
@@ -171,6 +177,7 @@ enum InventoryColumn: String, CaseIterable, Identifiable, Sendable {
     var minimumWidth: CGFloat {
         switch self {
         case .name: 240
+        case .company: 105
         case .installedVersion, .type, .openSource: 90
         case .parent, .updateMechanism, .mechanismStatus, .updateStatus: 110
         }
@@ -185,6 +192,8 @@ enum InventoryScope: String, CaseIterable, Identifiable, Sendable {
     case virtualMachinesAndBottles
     case games
     case packageManagers
+    case homebrewInstallations
+    case homebrewDependencies
     case containers
 
     var id: String { "scope.\(rawValue)" }
@@ -198,6 +207,8 @@ enum InventoryScope: String, CaseIterable, Identifiable, Sendable {
         case .virtualMachinesAndBottles: String(localized: "VMs & Windows Bottles", bundle: AppL10n.bundle, locale: AppL10n.locale)
         case .games: String(localized: "Games & Game Clients", bundle: AppL10n.bundle, locale: AppL10n.locale)
         case .packageManagers: String(localized: "Package Managers", bundle: AppL10n.bundle, locale: AppL10n.locale)
+        case .homebrewInstallations: String(localized: "Homebrew Installations", bundle: AppL10n.bundle, locale: AppL10n.locale)
+        case .homebrewDependencies: String(localized: "Homebrew Dependencies", bundle: AppL10n.bundle, locale: AppL10n.locale)
         case .containers: String(localized: "Containers", bundle: AppL10n.bundle, locale: AppL10n.locale)
         }
     }
@@ -211,6 +222,7 @@ enum InventoryScope: String, CaseIterable, Identifiable, Sendable {
         case .virtualMachinesAndBottles: "desktopcomputer.and.arrow.down"
         case .games: "gamecontroller.fill"
         case .packageManagers: "shippingbox.fill"
+        case .homebrewInstallations, .homebrewDependencies: "mug.fill"
         case .containers: "cube.transparent.fill"
         }
     }
@@ -238,16 +250,35 @@ enum InventoryScope: String, CaseIterable, Identifiable, Sendable {
             application.supportsAutoOrDirectUpdate && !application.isSystemPythonPackage
         case .commandLineTools:
             application.kind == .commandLineTool && application.packageProvenance == nil
+                && application.bundleIdentifier != HomebrewIdentity.bundleIdentifier
+                && application.bundleIdentifier != NPMIdentity.bundleIdentifier
         case .virtualMachinesAndBottles:
             application.isVirtualMachineOrBottleRelated
         case .games:
-            application.isGameRelated && application.packageProvenance == nil
+            application.isGameRelated
+                && (application.packageProvenance == nil || application.kind == .gameClient)
         case .packageManagers:
-            application.packageProvenance != nil
+            application.isPackageManagerItem
+        case .homebrewInstallations:
+            application.packageProvenance.map {
+                [.homebrewCask, .homebrewFormula].contains($0.manager) && $0.explicitlyInstalled
+            } ?? false
+        case .homebrewDependencies:
+            application.packageProvenance.map {
+                $0.manager == .homebrewFormula && !$0.explicitlyInstalled
+            } ?? false
         case .containers:
             application.discovery?.source == "Docker"
         }
     }
+}
+
+enum HomebrewIdentity {
+    static let bundleIdentifier = "org.homebrew.brew"
+}
+
+enum NPMIdentity {
+    static let bundleIdentifier = "org.npmjs.npm"
 }
 
 enum GamePlatformKind: String, CaseIterable, Identifiable, Codable, Sendable {
@@ -387,6 +418,8 @@ struct PackageProvenance: Hashable, Codable, Sendable {
     let isOutdated: Bool?
     let latestVersion: String?
     let installedVersion: String?
+    let sourceTap: String?
+    let isPinned: Bool
 
     init(
         identifier: String,
@@ -398,7 +431,9 @@ struct PackageProvenance: Hashable, Codable, Sendable {
         summary: String?,
         isOutdated: Bool?,
         latestVersion: String? = nil,
-        installedVersion: String? = nil
+        installedVersion: String? = nil,
+        sourceTap: String? = nil,
+        isPinned: Bool = false
     ) {
         self.identifier = identifier
         self.manager = manager
@@ -410,6 +445,31 @@ struct PackageProvenance: Hashable, Codable, Sendable {
         self.isOutdated = isOutdated
         self.latestVersion = latestVersion
         self.installedVersion = installedVersion
+        self.sourceTap = sourceTap
+        self.isPinned = isPinned
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case identifier, manager, managerExecutablePath, installLocation, explicitlyInstalled
+        case homepage, summary, isOutdated, latestVersion, installedVersion, sourceTap, isPinned
+    }
+
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        try self.init(
+            identifier: values.decode(String.self, forKey: .identifier),
+            manager: values.decode(PackageManagerKind.self, forKey: .manager),
+            managerExecutablePath: values.decode(String.self, forKey: .managerExecutablePath),
+            installLocation: values.decodeIfPresent(String.self, forKey: .installLocation),
+            explicitlyInstalled: values.decode(Bool.self, forKey: .explicitlyInstalled),
+            homepage: values.decodeIfPresent(URL.self, forKey: .homepage),
+            summary: values.decodeIfPresent(String.self, forKey: .summary),
+            isOutdated: values.decodeIfPresent(Bool.self, forKey: .isOutdated),
+            latestVersion: values.decodeIfPresent(String.self, forKey: .latestVersion),
+            installedVersion: values.decodeIfPresent(String.self, forKey: .installedVersion),
+            sourceTap: values.decodeIfPresent(String.self, forKey: .sourceTap),
+            isPinned: values.decodeIfPresent(Bool.self, forKey: .isPinned) ?? false
+        )
     }
 
     var environmentLabel: String? {
@@ -510,6 +570,7 @@ enum UpdateCheckSource: String, Codable, Sendable {
     case electronManifest
     case visualStudioCode
     case blenderDownloads
+    case homebrewFormulaCatalog
     case homebrewCaskCatalog
     case androidStudioOfficial
     case canonSupport
@@ -530,6 +591,7 @@ enum UpdateCheckSource: String, Codable, Sendable {
         case .electronManifest: String(localized: "Electron Release Manifest", bundle: AppL10n.bundle, locale: AppL10n.locale)
         case .visualStudioCode: String(localized: "Visual Studio Code Update Service", bundle: AppL10n.bundle, locale: AppL10n.locale)
         case .blenderDownloads: String(localized: "Blender Downloads", bundle: AppL10n.bundle, locale: AppL10n.locale)
+        case .homebrewFormulaCatalog: String(localized: "Homebrew Formula Catalog", bundle: AppL10n.bundle, locale: AppL10n.locale)
         case .homebrewCaskCatalog: String(localized: "Homebrew Cask Catalog", bundle: AppL10n.bundle, locale: AppL10n.locale)
         case .androidStudioOfficial: String(localized: "Android Studio Official Releases", bundle: AppL10n.bundle, locale: AppL10n.locale)
         case .canonSupport: String(localized: "Canon Support", bundle: AppL10n.bundle, locale: AppL10n.locale)
@@ -680,7 +742,7 @@ enum UpdateMechanismKind: String, CaseIterable, Codable, Sendable {
         case .externalManager: String(localized: "Another app or launcher owns this software’s updates.", bundle: AppL10n.bundle, locale: AppL10n.locale)
         case .system: String(localized: "macOS Software Update manages this app.", bundle: AppL10n.bundle, locale: AppL10n.locale)
         case .website: String(localized: "The publisher’s website provides the latest version.", bundle: AppL10n.bundle, locale: AppL10n.locale)
-        case .publisherCLIInstaller: String(localized: "The publisher documents this standalone CLI path. Its update method may vary; Update Atlas does not run it.", bundle: AppL10n.bundle, locale: AppL10n.locale)
+        case .publisherCLIInstaller: String(localized: "The publisher documents this standalone CLI path. Its update method may vary.", bundle: AppL10n.bundle, locale: AppL10n.locale)
         case .unknown: String(localized: "No reliable update owner has been identified yet.", bundle: AppL10n.bundle, locale: AppL10n.locale)
         }
     }
@@ -689,7 +751,7 @@ enum UpdateMechanismKind: String, CaseIterable, Codable, Sendable {
         switch self {
         case .sparkle: "sparkles"
         case .appStore: "storefront.fill"
-        case .homebrew: "shippingbox.fill"
+        case .homebrew: "mug.fill"
         case .npm: "shippingbox.fill"
         case .python: "chevron.left.forwardslash.chevron.right"
         case .pipx, .uvTool: "chevron.left.forwardslash.chevron.right"
@@ -824,6 +886,7 @@ struct InstalledApplication: Identifiable, Hashable, Sendable {
     let releaseNotesURL: URL?
     let iconPath: String?
     let discovery: DiscoveryFacts?
+    let componentInfo: [String: String]
     let notes: String
     let kind: InventoryItemKind
     let gamePlatform: GamePlatformKind?
@@ -862,7 +925,8 @@ struct InstalledApplication: Identifiable, Hashable, Sendable {
         packageProvenance: PackageProvenance?,
         releaseChannel: ReleaseChannel? = nil,
         updateCheck: UpdateCheckResult? = nil,
-        discovery: DiscoveryFacts? = nil
+        discovery: DiscoveryFacts? = nil,
+        componentInfo: [String: String] = [:]
     ) {
         self.inventoryID = inventoryID
         self.path = path
@@ -891,6 +955,7 @@ struct InstalledApplication: Identifiable, Hashable, Sendable {
         self.iconPath = iconPath
         self.notes = notes
         self.discovery = discovery
+        self.componentInfo = componentInfo
         self.kind = kind
         self.gamePlatform = gamePlatform
         self.packageProvenance = packageProvenance
@@ -941,12 +1006,19 @@ struct InstalledApplication: Identifiable, Hashable, Sendable {
     }
 
     var isManagedChild: Bool { parentInventoryID != nil || parentManagerBundleIdentifier != nil }
-    var isPackageManagerItem: Bool { packageProvenance != nil }
+    var isPackageManagerItem: Bool {
+        packageProvenance != nil || bundleIdentifier == HomebrewIdentity.bundleIdentifier
+            || bundleIdentifier == NPMIdentity.bundleIdentifier
+    }
     var isSystemPythonPackage: Bool { packageProvenance?.manager == .pythonPip }
     var isExcludedFromMainUpdateList: Bool {
         isSystemPythonPackage && InventorySettings.hideSystemPythonUpdates()
     }
     var supportsAutoOrDirectUpdate: Bool {
+        if bundleIdentifier == HomebrewIdentity.bundleIdentifier
+            || bundleIdentifier == NPMIdentity.bundleIdentifier { return false }
+        if let provenance = packageProvenance,
+           provenance.manager == .homebrewFormula, !provenance.explicitlyInstalled { return false }
         if ManagerUpdatePolicy.action(for: self) != nil { return true }
         return [.sparkle, .googleUpdater, .squirrel, .appStore, .homebrew].contains(mechanism)
     }
@@ -964,9 +1036,9 @@ struct InstalledApplication: Identifiable, Hashable, Sendable {
             || (parentManagerBundleIdentifier.map { managers.contains($0) } ?? false)
     }
     var isGame: Bool { kind == .game }
-    var isGameRelated: Bool { kind == .game || gamePlatform != nil }
+    var isGameRelated: Bool { kind == .game || kind == .gameClient || gamePlatform != nil }
     var contributesToGameCount: Bool {
-        kind == .game || (kind == .application && gamePlatform != nil)
+        kind == .game || kind == .gameClient || (kind == .application && gamePlatform != nil)
     }
     var isAppleSoftware: Bool {
         mechanism == .system || bundleIdentifier.hasPrefix("com.apple.")
@@ -992,6 +1064,7 @@ struct InventoryFilter: Identifiable, Hashable, Sendable {
         case packageManager(PackageManagerKind)
         case mechanism(UpdateMechanismKind)
         case updateStat(UpdateStatKind)
+        case brand(String)
     }
 
     let id: String
@@ -999,6 +1072,65 @@ struct InventoryFilter: Identifiable, Hashable, Sendable {
     let symbolName: String
     let count: Int
     let kind: Kind
+}
+
+/// Brand is presentation metadata. It never changes catalog matching or update ownership.
+enum InventoryBrand {
+    static func id(for name: String) -> String { "brand." + name.lowercased() }
+
+    static func name(for application: InstalledApplication, catalog: RemoteCatalog?) -> String? {
+        let bundle = application.bundleIdentifier.lowercased()
+        if bundle.hasPrefix("com.apple.") { return "Apple" }
+        if bundle.hasPrefix("com.google.") || bundle == "direct-cli:antigravity-cli" { return "Google" }
+        if bundle.hasPrefix("com.microsoft.") || bundle.hasPrefix("com.mojang.")
+            || bundle.hasPrefix("prism-instance:")
+            || bundle == "com.skype.skype" { return "Microsoft" }
+        if bundle.hasPrefix("com.canva.") || bundle.hasPrefix("com.seriflabs.affinity") { return "Canva" }
+        if bundle == "direct-cli:claude-code" || bundle.hasPrefix("com.anthropic.") { return "Anthropic" }
+        if bundle == "direct-cli:codex-cli" || bundle.hasPrefix("com.openai.") { return "OpenAI" }
+        if bundle == "direct-cli:muse-code" || bundle.hasPrefix("com.meta.") { return "Meta" }
+        if bundle.hasPrefix("com.nvidia.") { return "NVIDIA" }
+        if bundle == "org.blenderfoundation.blender" { return "Blender Foundation" }
+        if ["managed-component:hermes-agent", "managed-component:hermes-cli"].contains(bundle) {
+            return "Nous Research"
+        }
+
+        if let identifier = application.packageProvenance?.identifier.lowercased() {
+            if identifier.hasPrefix("@google/") || identifier == "gemini-cli" { return "Google" }
+            if identifier.hasPrefix("@microsoft/") { return "Microsoft" }
+            if identifier.hasPrefix("@canva/") { return "Canva" }
+            if identifier == "@anthropic-ai/claude-code" { return "Anthropic" }
+            if identifier == "@openai/codex" { return "OpenAI" }
+            if identifier.hasPrefix("@meta/") { return "Meta" }
+            if identifier == "wrangler" || identifier == "cloudflared"
+                || (identifier == "cf" && application.name == "Cloudflare CLI (cf)") { return "Cloudflare" }
+            if application.packageProvenance?.manager == .homebrewCask {
+                if identifier == "nvidia-geforce-now" { return "NVIDIA" }
+                if identifier == "blender" { return "Blender Foundation" }
+            }
+        }
+
+        if let catalog, let entryID = application.catalogEntryID,
+           let publisher = catalog.entries.first(where: { $0.id == entryID })?.publisher {
+            return publisher
+        }
+        if let catalog, let publisher = catalog.entries.first(where: { entry in
+            entry.match.bundleIdentifiers?.contains(where: { $0.caseInsensitiveCompare(application.bundleIdentifier) == .orderedSame }) == true
+                && (entry.match.teamIdentifiers?.isEmpty != false
+                    || entry.match.teamIdentifiers?.contains(application.teamIdentifier ?? "") == true)
+        })?.publisher { return publisher }
+
+        switch application.teamIdentifier {
+        case "EQHXZ8M8AV": return "Google"
+        case "UBF8T346G9": return "Microsoft"
+        case "5HD2ARTBFS": return "Canva"
+        default: return nil
+        }
+    }
+
+    static func symbolName(for name: String) -> String? {
+        name == "Apple" ? "apple.logo" : nil
+    }
 }
 
 enum UpdateStatKind: String, CaseIterable, Hashable, Sendable {

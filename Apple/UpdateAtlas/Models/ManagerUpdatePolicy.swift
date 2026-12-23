@@ -3,7 +3,7 @@ import Foundation
 /// Compiled manager actions; catalog data can never supply commands or flags.
 enum ManagerUpdatePolicy {
     enum Action: String, Sendable {
-        case sparkleConfirmation, homebrewConfirmation, microsoftAutoUpdateConfirmation, appStorePage
+        case sparkleConfirmation, homebrewConfirmation, microsoftAutoUpdateConfirmation, cliUpdateConfirmation, appStorePage
     }
     struct Command: Equatable, Sendable {
         let executable: String
@@ -25,10 +25,12 @@ enum ManagerUpdatePolicy {
                        executableExists: (String) -> Bool = FileManager.default.isExecutableFile(atPath:)) -> Action? {
         if item.mechanism == .appStore { return .appStorePage }
         if DirectUpdatePolicy.configuration(for: item) != nil { return .sparkleConfirmation }
+        if PublisherCLIUpdatePolicy.kind(for: item) != nil { return .cliUpdateConfirmation }
         guard item.bundleIdentifier != AppIdentity.bundleIdentifier, item.releaseChannel.kind == .stable,
               !hasStoreReceipt(at: item.path) else { return nil }
         if let provenance = item.packageProvenance,
            [.homebrewCask, .homebrewFormula].contains(provenance.manager),
+           provenance.explicitlyInstalled,
            item.updateCheck.availability == .updateAvailable,
            validToken(provenance.identifier), validBrewPath(provenance.managerExecutablePath),
            executableExists(provenance.managerExecutablePath) { return .homebrewConfirmation }
@@ -42,6 +44,7 @@ enum ManagerUpdatePolicy {
 
     static func offersInlineUpdate(for item: InstalledApplication,
                                    executableExists: (String) -> Bool = FileManager.default.isExecutableFile(atPath:)) -> Bool {
+        if action(for: item, executableExists: executableExists) == .cliUpdateConfirmation { return true }
         guard item.updateCheck.availability == .updateAvailable,
               let action = action(for: item, executableExists: executableExists) else { return false }
         return action != .appStorePage
@@ -77,6 +80,7 @@ enum ManagerUpdatePolicy {
         switch action {
         case .homebrewConfirmation:
             guard let p = item.packageProvenance, [.homebrewCask, .homebrewFormula].contains(p.manager),
+                  p.explicitlyInstalled,
                   validToken(p.identifier), validBrewPath(p.managerExecutablePath) else { return nil }
             var arguments = ["upgrade", p.manager == .homebrewCask ? "--cask" : "--formula"]
             if p.manager == .homebrewCask { arguments += ["--no-quit", "--require-sha", "--greedy-auto-updates"] }
@@ -89,8 +93,116 @@ enum ManagerUpdatePolicy {
             // No --terminate: the manager must never force-close user work.
             return Command(executable: microsoftUpdaterPath,
                            arguments: ["--install", "--apps", app.id, "--wait", "600"], environment: [:])
+        case .cliUpdateConfirmation:
+            return PublisherCLIUpdatePolicy.kind(for: item)?.updateCommand(at: item.path)
         default: return nil
         }
+    }
+}
+
+/// Fixed vendor commands for reviewed standalone installations. Never accept a catalog-supplied command.
+enum PublisherCLIUpdatePolicy {
+    enum Kind: String, Sendable {
+        case antigravityCLI = "antigravity-cli"
+        case claudeCode = "claude-code"
+        case codexCLI = "codex-cli"
+        case museCode = "muse-code"
+        case openCode = "opencode"
+
+        var executableName: String {
+            switch self {
+            case .antigravityCLI: "agy"
+            case .claudeCode: "claude"
+            case .codexCLI: "codex"
+            case .museCode: "muse"
+            case .openCode: "opencode"
+            }
+        }
+
+        func versionCommand(at path: String) -> ManagerUpdatePolicy.Command {
+            let environment: [String: String] = switch self {
+            case .antigravityCLI: ["AGY_CLI_DISABLE_AUTO_UPDATE": "true"]
+            case .claudeCode: ["DISABLE_AUTOUPDATER": "1"]
+            case .codexCLI: [:]
+            case .museCode: ["MUSE_NO_AUTO_UPDATE": "1"]
+            case .openCode: ["OPENCODE_DISABLE_AUTOUPDATE": "1"]
+            }
+            return .init(executable: path, arguments: ["--version"], environment: environment)
+        }
+
+        func updateCommand(at path: String) -> ManagerUpdatePolicy.Command {
+            let arguments: [String]
+            let environment: [String: String]
+            switch self {
+            case .antigravityCLI:
+                arguments = ["update"]
+                environment = [:]
+            case .claudeCode:
+                arguments = ["update"]
+                environment = ["DISABLE_AUTOUPDATER": "1"]
+            case .codexCLI:
+                arguments = ["update"]
+                environment = [:]
+            case .museCode:
+                // This reviewed launcher checks its stable channel synchronously on startup.
+                arguments = ["--version"]
+                environment = ["MUSE_SYNC_UPDATE": "1", "MUSE_NO_AUTO_UPDATE": "0"]
+            case .openCode:
+                arguments = ["upgrade"]
+                environment = ["OPENCODE_DISABLE_AUTOUPDATE": "1"]
+            }
+            return .init(executable: path, arguments: arguments, environment: environment)
+        }
+
+        func version(from output: Data) -> String? {
+            guard let text = String(data: output, encoding: .utf8),
+                  let line = text.split(whereSeparator: \.isNewline).first.map(String.init), line.count < 120 else { return nil }
+            let pattern: String = switch self {
+            case .antigravityCLI: #"^([0-9]+(?:\.[0-9]+){2,3})$"#
+            case .claudeCode: #"^([0-9]+(?:\.[0-9]+){2,3}) \(Claude Code\)$"#
+            case .codexCLI: #"^codex-cli ([0-9]+(?:\.[0-9]+){2,3})$"#
+            case .museCode: #"^Muse Code [0-9]+(?:\.[0-9]+){2,3} \(([0-9]+(?:\.[0-9]+){2,3}-R[0-9]+(?:\.[0-9]+)?)\)$"#
+            case .openCode: #"^opencode v([0-9]+(?:\.[0-9]+){2,3})$"#
+            }
+            guard let regex = try? NSRegularExpression(pattern: pattern),
+                  let match = regex.firstMatch(in: line, range: NSRange(line.startIndex..., in: line)),
+                  let range = Range(match.range(at: 1), in: line) else { return nil }
+            return String(line[range])
+        }
+    }
+
+    static func kind(for item: InstalledApplication) -> Kind? {
+        guard item.kind == .commandLineTool, item.packageProvenance == nil,
+              let kind = Kind(rawValue: String(item.bundleIdentifier.dropFirst("direct-cli:".count))),
+              item.bundleIdentifier == "direct-cli:\(kind.rawValue)" else { return nil }
+        let home = FileManager.default.homeDirectoryForCurrentUser
+        let relative = kind == .openCode ? ".opencode/bin/opencode" : ".local/bin/\(kind.executableName)"
+        let expected = home.appendingPathComponent(relative).path
+        guard item.path == expected,
+              item.id == "direct-cli:\(kind.rawValue):\(expected)",
+              FileManager.default.isExecutableFile(atPath: expected) else { return nil }
+        let resolved = URL(fileURLWithPath: expected).resolvingSymlinksInPath().standardizedFileURL.path
+        switch kind {
+        case .antigravityCLI:
+            guard resolved == expected else { return nil }
+        case .claudeCode:
+            guard resolved.hasPrefix(home.appendingPathComponent(".local/share/claude/versions").path + "/") else { return nil }
+        case .codexCLI:
+            guard resolved.hasPrefix(home.appendingPathComponent(".codex/packages/standalone/releases").path + "/"),
+                  resolved.hasSuffix("/bin/codex") else { return nil }
+        case .museCode:
+            guard (ProcessInfo.processInfo.environment["MUSE_CHANNEL"] ?? "muse-stable") == "muse-stable",
+                  resolved == expected,
+                  let attributes = try? FileManager.default.attributesOfItem(atPath: expected),
+                  let size = attributes[.size] as? NSNumber, size.intValue < 128 * 1_024,
+                  let launcher = try? String(contentsOfFile: expected, encoding: .utf8),
+                  launcher.contains("MUSE_SYNC_UPDATE"), launcher.contains("MUSE_NO_AUTO_UPDATE"),
+                  FileManager.default.fileExists(atPath: home.appendingPathComponent(".local/bin/.muse-version").path)
+            else { return nil }
+        case .openCode:
+            guard resolved == expected else { return nil }
+        }
+        return kind
     }
 }
 
