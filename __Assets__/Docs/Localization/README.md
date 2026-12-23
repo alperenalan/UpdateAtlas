@@ -28,6 +28,8 @@ decided 2026-10-25); the gate reports them as notes, not blockers.
    ISO date; verdict is `ok`, `fix` or `flag`. A line clears with an `ok` from Google and
    from a second family (Anthropic or OpenAI). Plural forms are separate lines
    (`app:<key>#one`, `#few`, …).
+   For 38 app lines Claude wrote in the 2026-12 redesign, the maintainer accepted Gemini as
+   the independent reader (2026-12-23); the Claude read beside it is not an independent one.
    A corrected target or changed English source needs both reads again. An open
    objection blocks clearance. Never invent or complete another reader's verdict.
    Use the content review categories and record unresolved market/meaning choices

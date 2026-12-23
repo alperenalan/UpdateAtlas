@@ -72,7 +72,7 @@
       "tr" : { "stringUnit" : { "state" : "translated", "value" : "Şu anda çalışan sürüm" } },
       "ru" : { "stringUnit" : { "state" : "translated", "value" : "Фактически запущено" } },
       "de" : { "stringUnit" : { "state" : "translated", "value" : "Tatsächlich ausgeführte Version" } },
-      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Version en cours d’exécution" } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "Version réellement utilisée" } },
       "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "实际运行的版本" } },
       "ja" : { "stringUnit" : { "state" : "translated", "value" : "実際に動作中" } }
     } },

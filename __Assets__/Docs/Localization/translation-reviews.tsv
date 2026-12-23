@@ -15814,3 +15814,42 @@ app:Already running. The app updated itself from within, so its package still sh
 app:could not be checked	fr	bbd109578842669a	06ae5eb77a23a2a6	google:gemini-4-neon-high	2026-12-23	flag	[C21][C22] The target hardcodes 3rd-person plural masculine ('n’ont pas pu être vérifiés'), whereas the English source 'could not be checked' is number- and gender-neutral and has no plural variants. Without UI context, this will be ungrammatical if paired with a singular count or single item (e.g. '1 n’ont pas pu être vérifiés'), disagrees in gender if the subject is feminine 'apps' (French 'app' is feminine, requiring 'vérifiées'), and reads as a sentence fragment if shown as a standalone status label. Proposed fix: use a number- and gender-neutral wording such as 'vérification impossible' if used as a standalone label or caption, or split into singular/plural localized forms matching the grammatical gender of the subject (e.g. 'n’a pas pu être vérifiée' / 'n’ont pas pu être vérifiées' for apps, or 'n’a pas pu être vérifié' / 'n’ont pas pu être vérifiés' for masculine 'paquets'/'logiciels').
 app:Already running. The app updated itself from within, so its package still shows the old number.	fr	51fc59556b5e3f39	349349bd772d1ca0	anthropic:claude-opus-5.6	2026-12-23	ok	
 app:could not be checked	fr	bbd109578842669a	06ae5eb77a23a2a6	anthropic:claude-opus-5.6	2026-12-23	fix	[C21] sans vérification possible
+app:Actually running	fr	9cbacf29605440ca	e25b784fca104f51	google:gemini-4-neon-high	2026-12-23	ok	
+app:%lld updates ready#other	ja	27a09a10a40da08d	4d5dbcedf97f9b1a	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:%@ installed	ja	2714c2f417b38774	447ec7c326e45510	anthropic:claude-opus-5.6	2026-12-23	flag	[C22] The English is ambiguous without the screen: a completed action (“%@ has been installed”) or a state (“%@ is the installed version”). The target commits to the completed action and would tell the user an installation just took place. If this is a success message, keep it; if it labels the version now on the Mac, or serves both, use: %@ はインストール済み
+app:%@ is not an update for you	zh-Hans	712c658e0f8d8aee	6972aa1d65456f59	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:A higher number was found, but it is not an update for you.	tr	e318f18761bd31b4	34c29d8f26ef7b9d	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:A higher number was found, but it is not an update for you.	zh-Hans	455f1ab1fc45ff36	34c29d8f26ef7b9d	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:Actually running	fr	9cbacf29605440ca	e25b784fca104f51	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:Can mislead when the publisher’s own updater has not confirmed them. Applies to the next scan.	zh-Hans	3668fcb4e01ae9b6	435ef0360d75002c	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:Closing the window keeps it running there.	zh-Hans	a4d59877329a2764	62567246705b43bb	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:Installs nothing unless you ask	zh-Hans	39c5199454870668	29204be1b3ce738d	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:Installs nothing unless you ask	ja	2dc8d2f9f9ad1545	29204be1b3ce738d	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:Leave out system Python packages	tr	e783c068676b8c16	b8c914978170be65	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:Nothing is listed before its evidence is complete.	tr	e3058a9480545ded	6b24404d52fbebf1	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:Proves every update	fr	91a0e60fbfdd5ddf	70bef543a4585932	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:Read from the app	ru	6af9e72e8556fb8f	1cb3501124e4bdce	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:Report a false update	tr	3ea6d08daaf6a15b	bfa0b7f31b68728a	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:Report a false update	ru	d89a6323c19a9ffa	bfa0b7f31b68728a	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:Report a false update	fr	886b3c44d967efd3	bfa0b7f31b68728a	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:Shows the evidence	ru	3ca5f3cf20cfe295	524a4b4e523d42ff	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:Such as 25 to 26. They are not counted and send no notification.	tr	ec7768a3b28d24f9	a9498893bfde6a16	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:could not be checked	de	d06d3ac0838113ca	06ae5eb77a23a2a6	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:Already running. The app updated itself from within, so its package still shows the old number.	tr	a13e28c78d3f4a2b	349349bd772d1ca0	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:Already running. The app updated itself from within, so its package still shows the old number.	de	a6385011660b8f88	349349bd772d1ca0	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:This is the iPhone and iPad version. The latest Mac version is %@.	ja	4d17c821fb39663e	f748a322072307b9	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:This package ships inside Apple’s developer tools and changes only when Xcode is updated.	ja	ec1f8d7fab78a24e	0d09cf8142862349	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:The App Store did not confirm a Mac version, so no comparison was made.	ja	11b7ea70332255cf	2b891babf8db4db8	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:Homebrew Formula Catalog	zh-Hans	38700d67f4b577f6	dba0591cc57472a3	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:Android CLI did not return a verified installed-package listing for this SDK root.	zh-Hans	36e8e4c93713c4ea	b2e436c5aae85a3a	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:Installed before	tr	5c0fa58eb171b0fd	5d0299993ee4529f	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:Installed before	fr	bc1105c68bf1de2e	5d0299993ee4529f	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:Installed before	zh-Hans	7209f1a5f2b6fecd	5d0299993ee4529f	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:Installed after	tr	b67dab9a4fc62697	fdf82cf36b46bef7	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:Installed after	fr	8a138678e2f50b85	fdf82cf36b46bef7	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:Installed after	zh-Hans	26d57b671067c07c	fdf82cf36b46bef7	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:The CLI update command failed. Review the command output and scan again.	tr	5ce067853eedbf17	4b9be19f240560cf	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:The CLI update command failed. Review the command output and scan again.	ru	9944fbc71282b220	4b9be19f240560cf	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:The CLI update command failed. Review the command output and scan again.	de	6031b8c2ab0709df	4b9be19f240560cf	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:The publisher documents this standalone CLI path. Its update method may vary.	tr	11b5cc7727c06564	55b9a3fcd9bfada8	anthropic:claude-opus-5.6	2026-12-23	ok	
+app:The publisher documents this standalone CLI path. Its update method may vary.	zh-Hans	ff76b1fa55f3dd14	55b9a3fcd9bfada8	anthropic:claude-opus-5.6	2026-12-23	ok	
