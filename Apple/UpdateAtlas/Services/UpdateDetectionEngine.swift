@@ -616,7 +616,8 @@ struct UpdateDetectionEngine: Sendable {
         }
 
         if hasFramework(named: "Squirrel.framework", candidate: candidate) {
-            let configuration = electronConfiguration(at: candidate)
+            let provider = ElectronUpdateConfiguration.provider(forApplicationAt: candidate.path)
+            let configuration = provider?.url.absoluteString
             return record(
                 candidate,
                 status: configuration == nil ? .needsCatalog : .supported,
@@ -631,9 +632,11 @@ struct UpdateDetectionEngine: Sendable {
                         level: configuration == nil ? .warning : .confirmed
                     )
                 ],
+                updateFeedURL: provider?.url,
+                versionProvider: provider,
                 notes: configuration == nil
                     ? String(localized: "The update mechanism is known, but a catalog rule is needed to resolve its public feed.", bundle: AppL10n.bundle, locale: AppL10n.locale)
-                    : String(localized: "The Electron update configuration is available for a provider to inspect.", bundle: AppL10n.bundle, locale: AppL10n.locale)
+                    : String(localized: "The update source is named in the app’s own bundle.", bundle: AppL10n.bundle, locale: AppL10n.locale)
             )
         }
 
@@ -914,17 +917,6 @@ struct UpdateDetectionEngine: Sendable {
             return candidate.path.contains("/Caskroom/")
         }
         return destination.contains("/Caskroom/")
-    }
-
-    private func electronConfiguration(at candidate: ApplicationCandidate) -> String? {
-        let fileManager = FileManager.default
-        let resources = URL(fileURLWithPath: candidate.path)
-            .appendingPathComponent("Contents/Resources", isDirectory: true)
-        for name in ["app-update.yml", "app-update.yaml"] {
-            let url = resources.appendingPathComponent(name)
-            if fileManager.fileExists(atPath: url.path) { return url.lastPathComponent }
-        }
-        return nil
     }
 }
 

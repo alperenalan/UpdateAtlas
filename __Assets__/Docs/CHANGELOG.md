@@ -19,7 +19,14 @@ All notable changes to Update Atlas are documented here. The project follows sem
 - History works when a source cannot be read, such as a folder that macOS protects. Before, one unreadable
   source kept it empty.
 - GOG Galaxy games are found while Galaxy is closed.
-- Software catalog revision 17 (366 rules): 26 rules whose Homebrew entry was renamed, withdrawn or refused
+- Missed updates. Electron apps that name their update source in their own bundle (OpenBot, Hermes Agent)
+  are now checked against that source instead of waiting for a catalog rule. A beta in a stable feed is
+  still not offered to a stable installation.
+- Antigravity, OpenCode and Gemini are checked with their publisher's own update service. Homebrew alone
+  could not confirm a newer version of them.
+- A GitHub project that drops the "v" from its tags (Sentinel) no longer fails the check.
+- Software catalog revision 18 (370 rules): new rules for OpenCode, NX2Apple, Godot and Unsloth, and the
+  Epic Games Launcher's new identity. 26 rules whose Homebrew entry was renamed, withdrawn or refused
   have a working source again (Cursor, Docker Desktop, Tailscale, Wireshark and others). 6 discontinued apps
   and 16 apps without a verified source no longer claim to be checked.
 - An app is no longer called up to date because of a Homebrew entry that Homebrew has withdrawn.
@@ -36,6 +43,9 @@ All notable changes to Update Atlas are documented here. The project follows sem
 
 ### Added
 
+- Update more apps from Update Atlas: when the publisher's source names a package and its checksum, the app
+  is downloaded, its checksum, signature, publisher, notarization and version are confirmed, and it is
+  replaced after you agree. The previous version stays in the Trash.
 - Skip one version of an app; the next version is offered again.
 - Report a wrong update: opens a prefilled public GitHub form in the browser. Nothing is sent by the app.
 - New major versions that may need a new license wait for a decision and stay out of the count.

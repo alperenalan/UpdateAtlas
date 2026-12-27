@@ -694,6 +694,8 @@ struct UpdateCheckResult: Hashable, Codable, Sendable {
     private(set) var holdReason: UpdateHoldReason?
     var isMajorUpgrade: Bool?
     var facts: ReleaseFacts?
+    /// Present only when the source named the publisher's file and its checksum.
+    var package: UpdatePackage?
 
     init(
         availability: UpdateAvailability,
@@ -762,6 +764,7 @@ struct UpdateCheckResult: Hashable, Codable, Sendable {
         copy.candidateVersion = candidate
         copy.holdReason = reason
         copy.isMajorUpgrade = nil
+        copy.package = nil
         if let availability { copy.availability = availability }
         if let latestVersion { copy.latestVersion = latestVersion }
         copy.detail = copy.holdExplanation ?? copy.detail

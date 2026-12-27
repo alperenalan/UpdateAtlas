@@ -4,6 +4,8 @@ import Foundation
 enum ManagerUpdatePolicy {
     enum Action: String, Sendable {
         case sparkleConfirmation, homebrewConfirmation, microsoftAutoUpdateConfirmation, cliUpdateConfirmation, appStorePage
+        /// The publisher's own package replaces the app after its checksum and signature are confirmed.
+        case publisherPackageConfirmation
     }
     struct Command: Equatable, Sendable {
         let executable: String
@@ -26,6 +28,7 @@ enum ManagerUpdatePolicy {
         if item.mechanism == .appStore { return .appStorePage }
         if DirectUpdatePolicy.configuration(for: item) != nil { return .sparkleConfirmation }
         if PublisherCLIUpdatePolicy.kind(for: item) != nil { return .cliUpdateConfirmation }
+        if PackageUpdatePolicy.package(for: item) != nil { return .publisherPackageConfirmation }
         guard item.bundleIdentifier != AppIdentity.bundleIdentifier, item.releaseChannel.kind == .stable,
               !hasStoreReceipt(at: item.path) else { return nil }
         if let provenance = item.packageProvenance,

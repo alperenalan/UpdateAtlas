@@ -112,6 +112,10 @@ selected token’s receipt. The view model classifies/checks that single candida
 its stable-ID row, preserving unrelated results, hierarchy, full-scan time and scheduling. App Store responses must match
 the item's bundle identity and provide a validated product link before native routing.
 
+`PackageUpdatePolicy` (shared with the CLI) decides whether an app may be replaced with the publisher's own
+package, and `PackageUpdateInstaller` (app only) does it. Disk images are mounted under `/Volumes`: macOS refuses
+to read one that is mounted inside the temporary folder.
+
 ## Additional local discovery
 
 `LocalDiscoveryProvider` emits bundle locations, installed manager candidates and diagnostics;

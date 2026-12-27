@@ -39,6 +39,10 @@ final class DirectUpdateService: ObservableObject {
             requestPublisherCLIUpdate(application, refresh: refresh)
             return
         }
+        if action == .publisherPackageConfirmation {
+            requestPackageUpdate(application, refresh: refresh)
+            return
+        }
         guard let configuration = DirectUpdatePolicy.configuration(for: application),
               let bundle = Bundle(url: configuration.bundleURL),
               Self.hasValidSignature(configuration.bundleURL, bundleIdentifier: application.bundleIdentifier,
@@ -72,6 +76,51 @@ final class DirectUpdateService: ObservableObject {
             session = nil
             activeApplicationID = nil
             showError(error.localizedDescription)
+        }
+    }
+
+    private func requestPackageUpdate(_ application: InstalledApplication, refresh: @escaping @MainActor () async -> Void) {
+        guard let package = PackageUpdatePolicy.package(for: application) else { return }
+        let confirmation = NSAlert()
+        confirmation.messageText = "\(application.name) \(package.version)"
+        confirmation.informativeText = String(format: AppL10n.text("Update Atlas will download this version from %@, check the publisher’s checksum and signature, and replace the app. The current version moves to the Trash. Continue?"),
+                                              package.url.host ?? "")
+        confirmation.addButton(withTitle: AppL10n.text("Update"))
+        confirmation.addButton(withTitle: AppL10n.text("Cancel"))
+        guard !PackageUpdateInstaller.isRunning(URL(fileURLWithPath: application.path)) else {
+            showError(PackageUpdateInstaller.Failure.stillRunning.localizedDescription)
+            return
+        }
+        guard confirmation.runModal() == .alertFirstButtonReturn else { return }
+        activeApplicationID = application.id
+        managerStatus = AppL10n.text("Preparing update…")
+        managerTask = Task {
+            let owner = self
+            let result = await Task.detached(priority: .userInitiated) { [owner] () -> Result<Void, Error> in
+                do {
+                    try await PackageUpdateInstaller.install(application, package: package) { stage in
+                        Task { @MainActor in owner.show(stage) }
+                    }
+                    return .success(())
+                } catch { return .failure(error) }
+            }.value
+            managerStatus = nil
+            await refresh()
+            activeApplicationID = nil
+            managerTask = nil
+            switch result {
+            case .success: showError(AppL10n.text("The installed version changed successfully."))
+            case .failure(let error): showError(error.localizedDescription)
+            }
+        }
+    }
+
+    private func show(_ stage: PackageUpdateInstaller.Stage) {
+        guard managerStatus != nil else { return }
+        managerStatus = switch stage {
+        case .downloading(let part): AppL10n.text("Downloading update…") + " " + part.formatted(.percent.precision(.fractionLength(0)))
+        case .checking: AppL10n.text("Checking the download…")
+        case .installing: AppL10n.text("Installing update…")
         }
     }
 

@@ -24,7 +24,7 @@ final class CatalogTests: XCTestCase {
         XCTAssertNotNil(catalog.entries.first(where: { $0.id == "comfyui-managed-stable" }))
         XCTAssertNotNil(catalog.entries.first(where: { $0.id == "chatgpt-macos-stable" }))
         XCTAssertNotNil(catalog.entries.first(where: { $0.id == "visual-studio-code-stable-macos" }))
-        XCTAssertEqual(catalog.revision, 17)
+        XCTAssertEqual(catalog.revision, 18)
         XCTAssertGreaterThanOrEqual(catalog.entries.count, 200)
         let vendorSources: [(String, String, CatalogVersionProviderKind)] = [
             ("canon-ij-scan-utility2-macos", "jp.co.canon.ij.scanutility2", .canonSupportRelease),
@@ -42,7 +42,6 @@ final class CatalogTests: XCTestCase {
             ("utm-macos-stable", "com.utmapp.UTM", .githubLatestRelease),
             ("slack-macos-stable", "com.tinyspeck.slackmacgap", .homebrewCask),
             ("microsoft-teams-macos-stable", "com.microsoft.teams2", .homebrewCask),
-            ("antigravity-macos-stable", "com.google.antigravity", .homebrewCask),
             ("antigravity-ide-macos-stable", "com.google.antigravity-ide", .homebrewCask),
             ("google-gemini-macos-stable", "com.google.GeminiMacOS", .homebrewCask),
             ("cursor-macos-stable", "com.todesktop.230313mzl4w4u92", .homebrewCask),
@@ -54,6 +53,11 @@ final class CatalogTests: XCTestCase {
             XCTAssertTrue(entry.match.bundleIdentifiers?.contains(bundleID) == true, id)
             XCTAssertEqual(entry.mechanism.provider?.type, providerKind, id)
             XCTAssertEqual(entry.support, .supported, id)
+        }
+        // The publisher's own manifest answers first; Homebrew alone cannot confirm these.
+        for id in ["antigravity-macos-stable", "opencode-desktop-macos-stable"] {
+            let entry = try XCTUnwrap(catalog.entries.first(where: { $0.id == id }))
+            XCTAssertEqual(entry.mechanism.versionProviders.map(\.type), [.electronYAML, .homebrewCask], id)
         }
         let androidStudio = try XCTUnwrap(catalog.entries.first(where: { $0.id == "android-studio-macos-stable" }))
         XCTAssertEqual(androidStudio.match.bundleIdentifiers, ["com.google.android.studio"])

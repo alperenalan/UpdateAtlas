@@ -49,6 +49,8 @@ enum UpdateStep: Equatable {
             switch ManagerUpdatePolicy.action(for: application) {
             case .sparkleConfirmation:
                 AppL10n.text("The app’s signed Sparkle updater will ask before downloading and installing. Quit the app first.")
+            case .publisherPackageConfirmation:
+                AppL10n.text("After you confirm, Update Atlas downloads the publisher’s package, checks its signature and replaces the app. Quit the app first.")
             case .microsoftAutoUpdateConfirmation:
                 AppL10n.text("Microsoft AutoUpdate checks availability itself. You will confirm before an update is requested.")
             default:

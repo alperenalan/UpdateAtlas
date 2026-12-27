@@ -18,7 +18,7 @@ settings:
     MACOSX_DEPLOYMENT_TARGET: "14.0"
     GENERATE_INFOPLIST_FILE: NO
     MARKETING_VERSION: "0.2.0"
-    CURRENT_PROJECT_VERSION: "45"
+    CURRENT_PROJECT_VERSION: "46"
     UASOURCE_REVISION: local-development
     ARCHS: arm64
     ENABLE_HARDENED_RUNTIME: YES
@@ -105,6 +105,7 @@ targets:
       - UpdateAtlas/Models/ManagerUpdatePolicy.swift
       - UpdateAtlas/Models/ReleaseChannels.swift
       - UpdateAtlas/Models/UpdateEvidence.swift
+      - UpdateAtlas/Models/UpdatePackage.swift
       - UpdateAtlas/Models/RemoteCatalog.swift
       - UpdateAtlas/Services/CLIScanProgress.swift
       - UpdateAtlas/Services/ApplicationScanner.swift

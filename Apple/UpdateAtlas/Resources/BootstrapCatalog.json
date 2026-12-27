@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "catalogID": "update-atlas-bootstrap",
-  "revision": 17,
-  "generatedAt": "2026-12-23T21:00:00Z",
+  "revision": 18,
+  "generatedAt": "2026-12-27T00:00:00Z",
   "expiresAt": null,
   "entries": [
     {
@@ -770,7 +770,7 @@
           "type": "githubLatestRelease",
           "url": "https://api.github.com/repos/alienator88/Sentinel/releases/latest",
           "channel": "stable",
-          "versionPrefix": "v"
+          "versionRegex": "(?m)^v?([0-9]+(?:\\.[0-9]+)+)$"
         }
       },
       "support": "supported",
@@ -1115,19 +1115,27 @@
       },
       "mechanism": {
         "type": "externalManager",
-        "name": "Antigravity Updater · Homebrew version source",
+        "name": "Antigravity Updater · Official manifest",
         "feedURL": null,
         "managerBundleIdentifier": null,
-        "provider": {
-          "type": "homebrewCask",
-          "url": "https://formulae.brew.sh/api/cask/antigravity.json",
-          "channel": "stable",
-          "releaseChannel": "stable"
-        }
+        "providers": [
+          {
+            "type": "electronYAML",
+            "url": "https://antigravity-hub-auto-updater-974169037036.us-central1.run.app/manifest/latest-arm64-mac.yml",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/antigravity.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
       },
       "support": "supported",
       "vendorURL": "https://antigravity.google/",
-      "notes": "The application's own updater retains installation ownership. The Homebrew Cask catalog supplies the public stable version for comparison; this is not evidence that Homebrew installed the app."
+      "notes": "Google's own release manifest, the one the app's updater reads, supplies the version. Homebrew Cask is only a fallback for comparison; it is not evidence that Homebrew installed the app."
     },
     {
       "id": "antigravity-ide-macos-stable",
@@ -8800,7 +8808,8 @@
       "publisher": "Epic Games",
       "match": {
         "bundleIdentifiers": [
-          "com.epicgames.EpicGamesLauncher"
+          "com.epicgames.EpicGamesLauncher",
+          "com.epicgames.eglv2"
         ]
       },
       "mechanism": {
@@ -9713,6 +9722,134 @@
       "sourceCodeURL": "https://github.com/tursodatabase/turso-cli",
       "releaseNotesURL": "https://github.com/tursodatabase/turso-cli/releases",
       "notes": "Checks the official Turso CLI GitHub release metadata."
+    },
+    {
+      "id": "opencode-desktop-macos-stable",
+      "displayName": "OpenCode",
+      "publisher": "Anomaly",
+      "match": {
+        "bundleIdentifiers": [
+          "ai.opencode.desktop"
+        ],
+        "teamIdentifiers": [
+          "5NZ4Q7NXJ4"
+        ]
+      },
+      "mechanism": {
+        "type": "externalManager",
+        "name": "OpenCode Updater · Official manifest",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "electronYAML",
+            "url": "https://opencode.ai/update/api/latest/desktop/opencode/latest-mac.yml",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/opencode-desktop.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://opencode.ai/download",
+      "notes": "The desktop app is separate from the opencode command-line tool. The publisher's own update manifest supplies the version; Homebrew Cask is a fallback for comparison."
+    },
+    {
+      "id": "nx2apple-macos-stable",
+      "displayName": "NX2Apple",
+      "publisher": "LNPANDY",
+      "match": {
+        "bundleIdentifiers": [
+          "org.nxnative.NSPortBuilder"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "NX2Apple GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "provider": {
+          "type": "githubLatestRelease",
+          "url": "https://api.github.com/repos/LNPANDY/NX2Apple/releases/latest",
+          "channel": "stable",
+          "versionPrefix": "v",
+          "releaseChannel": "stable"
+        }
+      },
+      "support": "supported",
+      "vendorURL": "https://github.com/LNPANDY/NX2Apple",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/LNPANDY/NX2Apple",
+      "releaseNotesURL": "https://github.com/LNPANDY/NX2Apple/releases",
+      "notes": "Compared with the project's latest stable GitHub release. The app is not signed with a developer identity, so Update Atlas links to the release and does not install it."
+    },
+    {
+      "id": "godot-macos-stable",
+      "displayName": "Godot",
+      "publisher": "Godot Engine",
+      "match": {
+        "bundleIdentifiers": [
+          "org.godotengine.godot"
+        ],
+        "teamIdentifiers": [
+          "6K46PWY5DM"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "Godot GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "provider": {
+          "type": "githubLatestRelease",
+          "url": "https://api.github.com/repos/godotengine/godot/releases/latest",
+          "channel": "stable",
+          "versionRegex": "(?m)^([0-9]+(?:\\.[0-9]+)+)-stable$",
+          "releaseChannel": "stable"
+        }
+      },
+      "support": "supported",
+      "vendorURL": "https://godotengine.org/",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/godotengine/godot",
+      "releaseNotesURL": "https://github.com/godotengine/godot/releases",
+      "notes": "Compared with the latest stable GitHub release. Godot publishes a standard and a .NET build under the same identity, so the download stays with the user."
+    },
+    {
+      "id": "unsloth-studio-macos",
+      "displayName": "Unsloth",
+      "publisher": "Unsloth AI",
+      "match": {
+        "bundleIdentifiers": [
+          "ai.unsloth.studio"
+        ],
+        "teamIdentifiers": [
+          "4RAD85856P"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "Unsloth GitHub Releases",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "provider": {
+          "type": "githubLatestRelease",
+          "url": "https://api.github.com/repos/unslothai/unsloth/releases/latest",
+          "channel": "stable",
+          "versionPrefix": "v"
+        }
+      },
+      "support": "supported",
+      "vendorURL": "https://unsloth.ai/",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/unslothai/unsloth",
+      "releaseNotesURL": "https://github.com/unslothai/unsloth/releases",
+      "notes": "Compared with the project's latest GitHub release, which the publisher currently labels beta."
     }
   ]
 }

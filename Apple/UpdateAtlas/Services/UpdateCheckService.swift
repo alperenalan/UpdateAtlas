@@ -135,6 +135,8 @@ struct UpdateCheckService: Sendable {
             )
         }
 
+        if let result = await checkGoogleUpdateService(application) { return result }
+
         if !application.versionProviders.isEmpty {
             var failures: [UpdateCheckResult] = []
             var unconfirmed: UpdateCheckResult?
@@ -737,7 +739,7 @@ struct UpdateCheckService: Sendable {
                     detail: String(localized: "GitHub returned releases, but none exposed a comparable product version.", bundle: AppL10n.bundle, locale: AppL10n.locale)
                 )
             }
-            return versionResult(
+            var result = versionResult(
                 application,
                 latestVersion: latestVersion,
                 source: .githubReleases,
@@ -747,6 +749,12 @@ struct UpdateCheckService: Sendable {
                 releaseNotesSummary: response.body,
                 releaseChannel: releaseChannel(for: response, provider: provider)
             )
+            if result.availability == .updateAvailable {
+                result.package = GitHubPackageSelection.package(version: latestVersion, assets: (response.assets ?? []).map {
+                    .init(name: $0.name, url: $0.url, digest: $0.digest, size: $0.size)
+                })
+            }
+            return result
         } catch {
             return failure(
                 application,
@@ -790,25 +798,32 @@ struct UpdateCheckService: Sendable {
     ) async -> UpdateCheckResult {
         do {
             let data = try await fetch(provider.url)
-            guard let text = String(data: data, encoding: .utf8),
-                  let latest = firstMatch(
-                    in: text,
-                    pattern: #"(?m)^version:\s*['"]?([^'"\s]+)"#
-                  ) else {
+            guard let feed = String(data: data, encoding: .utf8).flatMap(ElectronFeed.init) else {
                 return failure(
                     application,
                     source: .electronManifest,
                     detail: String(localized: "The Electron manifest has no version field.", bundle: AppL10n.bundle, locale: AppL10n.locale)
                 )
             }
-            return versionResult(
+            let detected = ReleaseChannel.detect(version: feed.version)
+            var newerDetail = String(localized: "The Electron release manifest reports a newer build.", bundle: AppL10n.bundle, locale: AppL10n.locale)
+            if let share = feed.stagingPercentage, share < 100 {
+                newerDetail += " " + String(localized: "The publisher is releasing it gradually, so the app itself may not offer it yet.", bundle: AppL10n.bundle, locale: AppL10n.locale)
+            }
+            var result = versionResult(
                 application,
-                latestVersion: latest,
+                latestVersion: feed.version,
                 source: .electronManifest,
-                newerDetail: String(localized: "The Electron release manifest reports a newer build.", bundle: AppL10n.bundle, locale: AppL10n.locale),
+                newerDetail: newerDetail,
                 currentDetail: String(localized: "The installed version matches or exceeds the Electron release manifest.", bundle: AppL10n.bundle, locale: AppL10n.locale),
-                releaseChannel: provider.releaseChannel ?? .stable
+                // A feed can call itself stable and still carry a beta.
+                releaseChannel: detected.isPrerelease ? detected : provider.releaseChannel ?? .stable
             )
+            if result.availability == .updateAvailable {
+                result.package = feed.package(relativeTo: provider.url)
+                result.facts = ReleaseFacts(downloadBytes: result.package?.byteCount, publishedAt: feed.publishedAt)
+            }
+            return result
         } catch {
             return failure(
                 application,
@@ -816,6 +831,32 @@ struct UpdateCheckService: Sendable {
                 detail: String(localized: "Electron manifest check failed:", bundle: AppL10n.bundle, locale: AppL10n.locale) + " \(error.localizedDescription)"
             )
         }
+    }
+
+    /// Google's Mac apps name their update channel in their own bundle. Returns nil when Google names
+    /// no release, so the catalog source still gets its turn.
+    private func checkGoogleUpdateService(_ application: InstalledApplication) async -> UpdateCheckResult? {
+        guard application.teamIdentifier == GoogleUpdateService.teamIdentifier,
+              application.versionProviders.first?.type == .homebrewCask,
+              let info = ApplicationBundleMetadataReader.infoDictionary(at: URL(fileURLWithPath: application.path)),
+              let channel = info["KSChannelID"] as? String else { return nil }
+        let productID = info["KSProductID"] as? String ?? application.bundleIdentifier
+        var request = URLRequest(url: GoogleUpdateService.endpoint)
+        request.httpMethod = "POST"
+        request.httpBody = GoogleUpdateService.requestBody(productID: productID, channel: channel)
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("UpdateAtlas/0.1", forHTTPHeaderField: "User-Agent")
+        request.timeoutInterval = 15
+        guard let data = try? await fetchBounded(request: request, maximumBytes: Self.maximumResponseSize),
+              let release = GoogleUpdateService.release(in: data, productID: productID) else { return nil }
+        let vendorDetail = String(localized: "The app’s own updater offers this version.", bundle: AppL10n.bundle, locale: AppL10n.locale)
+        var result = versionResult(application, latestVersion: release.version, source: .vendorUpdater,
+                                   newerDetail: vendorDetail, currentDetail: vendorDetail, releaseChannel: .stable)
+        if result.availability == .updateAvailable {
+            result.package = release.package
+            result.facts = ReleaseFacts(downloadBytes: release.package?.byteCount)
+        }
+        return result
     }
 
     private func checkVisualStudioCode(
@@ -927,7 +968,8 @@ struct UpdateCheckService: Sendable {
                     detail: String(localized: "The installed version is newer than the latest release the package manager offers; no update is shown.", bundle: AppL10n.bundle, locale: AppL10n.locale)
                 )
             }
-            if response.updatesItself == true || application.componentInfo["SUFeedURL"] != nil,
+            if response.updatesItself == true || application.componentInfo["SUFeedURL"] != nil
+                || ElectronUpdateConfiguration.provider(forApplicationAt: application.path) != nil,
                let confirmed = await vendorAnswer(application, homebrewVersion: latest) {
                 return confirmed
             }
@@ -958,6 +1000,13 @@ struct UpdateCheckService: Sendable {
             let result = await checkSparkle(application, feedURL: feed)
             if [.updateAvailable, .upToDate].contains(result.availability) {
                 return result.availability == .upToDate && result.holdReason == nil && homebrewIsNewer
+                    ? result.held(candidate: homebrewVersion, reason: .vendorNotOffering) : result
+            }
+        }
+        if let provider = ElectronUpdateConfiguration.provider(forApplicationAt: application.path) {
+            let result = await checkElectronManifest(application, provider: provider)
+            if [.updateAvailable, .upToDate].contains(result.availability), result.latestVersion != nil {
+                return result.availability == .upToDate && homebrewIsNewer
                     ? result.held(candidate: homebrewVersion, reason: .vendorNotOffering) : result
             }
         }
@@ -1399,9 +1448,11 @@ struct UpdateCheckService: Sendable {
         for release: GitHubLatestRelease,
         provider: CatalogVersionProvider
     ) -> String? {
-        if let prefix = provider.versionPrefix,
-           !release.tagName.hasPrefix(prefix) {
-            return nil
+        if let prefix = provider.versionPrefix, !release.tagName.hasPrefix(prefix) {
+            // Projects drop the "v" from their tags now and then; the number is still the version.
+            guard prefix == "v", provider.versionRegex == nil,
+                  release.tagName.first?.isNumber == true else { return nil }
+            return release.tagName
         }
         if let pattern = provider.versionRegex {
             let source = [release.tagName, release.name].compactMap { $0 }.joined(separator: "\n")
@@ -1917,8 +1968,22 @@ private struct GitHubLatestRelease: Decodable {
     let body: String?
     let prerelease: Bool?
     let draft: Bool?
+    let assets: [Asset]?
+
+    struct Asset: Decodable {
+        let name: String
+        let url: URL
+        let digest: String?
+        let size: Int64?
+
+        enum CodingKeys: String, CodingKey {
+            case name, digest, size
+            case url = "browser_download_url"
+        }
+    }
 
     enum CodingKeys: String, CodingKey {
+        case assets
         case tagName = "tag_name"
         case name
         case htmlURL = "html_url"
