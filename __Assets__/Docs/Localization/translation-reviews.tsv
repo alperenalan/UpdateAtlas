@@ -15931,3 +15931,232 @@ app:Update Atlas will download this version from %@, check the publisher’s che
 app:macOS did not allow replacing the app. Allow Update Atlas in System Settings under Privacy & Security, App Management, then try again. Nothing was changed.	fr	39ac1cbbb9a16e27	af315f7ca4ee2087	anthropic:claude-opus-5.6	2026-12-27	ok	
 app:macOS did not allow replacing the app. Allow Update Atlas in System Settings under Privacy & Security, App Management, then try again. Nothing was changed.	ja	57818dde8a567465	af315f7ca4ee2087	anthropic:claude-opus-5.6	2026-12-27	ok	
 app:macOS did not allow replacing the app. Allow Update Atlas in System Settings under Privacy & Security, App Management, then try again. Nothing was changed.	zh-Hans	cf15809d1b8b2b6d	af315f7ca4ee2087	anthropic:claude-opus-5.6	2026-12-27	ok	
+app:After you confirm, Update Atlas downloads the publisher’s package, checks its signature and replaces the app. Quit the app first.	de	c062dbe5d3a4b650	0ea08aa1b783f2cf	google:gemini-4-neon-high	2026-12-30	ok	
+app:After you confirm, Update Atlas downloads the publisher’s package, checks its signature and replaces the app. Quit the app first.	ru	88273afb9261b633	0ea08aa1b783f2cf	google:gemini-4-neon-high	2026-12-30	fix	[C23] После подтверждения Update Atlas загрузит пакет разработчика, проверит его подпись и заменит приложение. Сначала завершите работу приложения.
+app:After you confirm, Update Atlas downloads the publisher’s package, checks its signature and replaces the app. Quit the app first.	tr	9548c0fe326c1b12	0ea08aa1b783f2cf	google:gemini-4-neon-high	2026-12-30	ok	
+app:Checking the download…	de	5c3ffb14b8a34a00	35a01090f101bc25	google:gemini-4-neon-high	2026-12-30	ok	
+app:Checking the download…	ru	2a946c21711a2668	35a01090f101bc25	google:gemini-4-neon-high	2026-12-30	ok	
+app:Checking the download…	tr	cbf8be714f3de659	35a01090f101bc25	google:gemini-4-neon-high	2026-12-30	ok	
+app:Downloading update…	de	a80b8165685e655d	b99a39070daf5a5b	google:gemini-4-neon-high	2026-12-30	ok	
+app:Downloading update…	ru	f75e927d0371f3af	b99a39070daf5a5b	google:gemini-4-neon-high	2026-12-30	ok	
+app:Downloading update…	tr	fa0e3dedc2728bc2	b99a39070daf5a5b	google:gemini-4-neon-high	2026-12-30	ok	
+app:Installing update…	de	d24fc4db93c360e2	29e74e90ba1b0c9b	google:gemini-4-neon-high	2026-12-30	ok	
+app:Installing update…	ru	6857926fd9c5be01	29e74e90ba1b0c9b	google:gemini-4-neon-high	2026-12-30	ok	
+app:Installing update…	tr	3f79cf05e8e13fc8	29e74e90ba1b0c9b	google:gemini-4-neon-high	2026-12-30	ok	
+app:The download does not match the publisher’s checksum. Nothing was changed.	de	5df5e957fa95f418	b8faa984ae076342	google:gemini-4-neon-high	2026-12-30	ok	
+app:The download does not match the publisher’s checksum. Nothing was changed.	ru	dea0ebb5fb733eb3	b8faa984ae076342	google:gemini-4-neon-high	2026-12-30	ok	
+app:The download does not match the publisher’s checksum. Nothing was changed.	tr	b64d28537495211c	b8faa984ae076342	google:gemini-4-neon-high	2026-12-30	ok	
+app:The downloaded app’s signature, identity or version could not be confirmed. Nothing was changed.	de	f741beab07c28084	ad7388050b828602	google:gemini-4-neon-high	2026-12-30	ok	
+app:The downloaded app’s signature, identity or version could not be confirmed. Nothing was changed.	ru	8f87397a9e6a882d	ad7388050b828602	google:gemini-4-neon-high	2026-12-30	ok	
+app:The downloaded app’s signature, identity or version could not be confirmed. Nothing was changed.	tr	56340a21384d186f	ad7388050b828602	google:gemini-4-neon-high	2026-12-30	ok	
+app:The new version could not be put in place. The previous app is in the Trash; use Put Back to restore it.	de	43f2d5663b2728cd	9aa21891d2cb7304	google:gemini-4-neon-high	2026-12-30	fix	[C23] Die neue Version konnte nicht installiert werden. Die bisherige App liegt im Papierkorb; mit „Zurücklegen“ stellst du sie wieder her.
+app:The new version could not be put in place. The previous app is in the Trash; use Put Back to restore it.	ru	ad839532a2d10968	9aa21891d2cb7304	google:gemini-4-neon-high	2026-12-30	ok	
+app:The new version could not be put in place. The previous app is in the Trash; use Put Back to restore it.	tr	759b0c9782f79045	9aa21891d2cb7304	google:gemini-4-neon-high	2026-12-30	ok	
+app:The new version needs a newer macOS. Nothing was changed.	de	e563736d0a31e035	ca32eb3e020cb3dd	google:gemini-4-neon-high	2026-12-30	ok	
+app:The new version needs a newer macOS. Nothing was changed.	ru	8e1ace6aeae6acae	ca32eb3e020cb3dd	google:gemini-4-neon-high	2026-12-30	ok	
+app:The new version needs a newer macOS. Nothing was changed.	tr	8d1e650ceb9925bc	ca32eb3e020cb3dd	google:gemini-4-neon-high	2026-12-30	ok	
+app:The publisher is releasing it gradually, so the app itself may not offer it yet.	de	688b7036a4c6f81c	f70e26f34a028e83	google:gemini-4-neon-high	2026-12-30	fix	[C23] Der Herausgeber verteilt diese Version schrittweise; die App selbst bietet sie daher möglicherweise noch nicht an.
+app:The publisher is releasing it gradually, so the app itself may not offer it yet.	ru	8201425b47923185	f70e26f34a028e83	google:gemini-4-neon-high	2026-12-30	ok	
+app:The publisher is releasing it gradually, so the app itself may not offer it yet.	tr	51bacdbebac163d8	f70e26f34a028e83	google:gemini-4-neon-high	2026-12-30	ok	
+app:The update could not be downloaded or unpacked. Nothing was changed.	de	0477bce2bbd754be	b4750d2406c39280	google:gemini-4-neon-high	2026-12-30	ok	
+app:The update could not be downloaded or unpacked. Nothing was changed.	ru	3404b4289c8d75f6	b4750d2406c39280	google:gemini-4-neon-high	2026-12-30	ok	
+app:The update could not be downloaded or unpacked. Nothing was changed.	tr	ab10f94bcdea5727	b4750d2406c39280	google:gemini-4-neon-high	2026-12-30	ok	
+app:The update source is named in the app’s own bundle.	de	cc0abf1392190de0	b0c1d67fa87c1f4e	google:gemini-4-neon-high	2026-12-30	ok	
+app:The update source is named in the app’s own bundle.	ru	0296d9c0326a6498	b0c1d67fa87c1f4e	google:gemini-4-neon-high	2026-12-30	ok	
+app:The update source is named in the app’s own bundle.	tr	88853bd3f77a7457	b0c1d67fa87c1f4e	google:gemini-4-neon-high	2026-12-30	ok	
+app:Update Atlas will download this version from %@, check the publisher’s checksum and signature, and replace the app. The current version moves to the Trash. Continue?	de	d745a88dd375c1f5	75de61076723f6c0	google:gemini-4-neon-high	2026-12-30	ok	
+app:Update Atlas will download this version from %@, check the publisher’s checksum and signature, and replace the app. The current version moves to the Trash. Continue?	ru	a1b4b7b21ce04748	75de61076723f6c0	google:gemini-4-neon-high	2026-12-30	ok	
+app:Update Atlas will download this version from %@, check the publisher’s checksum and signature, and replace the app. The current version moves to the Trash. Continue?	tr	227e6fb6b78e6e44	75de61076723f6c0	google:gemini-4-neon-high	2026-12-30	ok	
+app:macOS did not allow replacing the app. Allow Update Atlas in System Settings under Privacy & Security, App Management, then try again. Nothing was changed.	de	d65e295c955a69af	af315f7ca4ee2087	google:gemini-4-neon-high	2026-12-30	fix	[C21][C23] macOS hat das Ersetzen der App nicht erlaubt. Erlaube Update Atlas den Zugriff in den Systemeinstellungen unter „Datenschutz & Sicherheit“ > „App-Verwaltung“ und versuche es dann erneut. Es wurde nichts geändert.
+app:macOS did not allow replacing the app. Allow Update Atlas in System Settings under Privacy & Security, App Management, then try again. Nothing was changed.	ru	c64d043a23caa812	af315f7ca4ee2087	google:gemini-4-neon-high	2026-12-30	ok	
+app:macOS did not allow replacing the app. Allow Update Atlas in System Settings under Privacy & Security, App Management, then try again. Nothing was changed.	tr	e79231ca2a9658c6	af315f7ca4ee2087	google:gemini-4-neon-high	2026-12-30	ok	
+app:After you confirm, Update Atlas downloads the publisher’s package, checks its signature and replaces the app. Quit the app first.	fr	e77ecc4da7d20f08	0ea08aa1b783f2cf	google:gemini-4-neon-high	2026-12-30	ok	
+app:After you confirm, Update Atlas downloads the publisher’s package, checks its signature and replaces the app. Quit the app first.	ja	8070415e74fe3208	0ea08aa1b783f2cf	google:gemini-4-neon-high	2026-12-30	ok	
+app:After you confirm, Update Atlas downloads the publisher’s package, checks its signature and replaces the app. Quit the app first.	zh-Hans	91fbce41fc3590ff	0ea08aa1b783f2cf	google:gemini-4-neon-high	2026-12-30	ok	
+app:Checking the download…	fr	0da890d2b7455564	35a01090f101bc25	google:gemini-4-neon-high	2026-12-30	ok	
+app:Checking the download…	ja	93f20dac6bc1deb0	35a01090f101bc25	google:gemini-4-neon-high	2026-12-30	ok	
+app:Checking the download…	zh-Hans	5e56a30b256deaff	35a01090f101bc25	google:gemini-4-neon-high	2026-12-30	ok	
+app:Downloading update…	fr	ee62a7eeb3d72e37	b99a39070daf5a5b	google:gemini-4-neon-high	2026-12-30	ok	
+app:Downloading update…	ja	40f16bb99a60c5c6	b99a39070daf5a5b	google:gemini-4-neon-high	2026-12-30	ok	
+app:Downloading update…	zh-Hans	b2857363096ffd5e	b99a39070daf5a5b	google:gemini-4-neon-high	2026-12-30	ok	
+app:Installing update…	fr	6a6c6da7b8aabb90	29e74e90ba1b0c9b	google:gemini-4-neon-high	2026-12-30	ok	
+app:Installing update…	ja	ca142f3606c95710	29e74e90ba1b0c9b	google:gemini-4-neon-high	2026-12-30	ok	
+app:Installing update…	zh-Hans	b535f269e7d6e227	29e74e90ba1b0c9b	google:gemini-4-neon-high	2026-12-30	ok	
+app:The download does not match the publisher’s checksum. Nothing was changed.	fr	4563d923c83c41a0	b8faa984ae076342	google:gemini-4-neon-high	2026-12-30	ok	
+app:The download does not match the publisher’s checksum. Nothing was changed.	ja	53ecc24786228a76	b8faa984ae076342	google:gemini-4-neon-high	2026-12-30	ok	
+app:The download does not match the publisher’s checksum. Nothing was changed.	zh-Hans	90827ca989b33638	b8faa984ae076342	google:gemini-4-neon-high	2026-12-30	ok	
+app:The downloaded app’s signature, identity or version could not be confirmed. Nothing was changed.	fr	3caa20fff3909c3c	ad7388050b828602	google:gemini-4-neon-high	2026-12-30	ok	
+app:The downloaded app’s signature, identity or version could not be confirmed. Nothing was changed.	ja	6e31167de4fc2248	ad7388050b828602	google:gemini-4-neon-high	2026-12-30	ok	
+app:The downloaded app’s signature, identity or version could not be confirmed. Nothing was changed.	zh-Hans	2b7fd1f3ba364a61	ad7388050b828602	google:gemini-4-neon-high	2026-12-30	ok	
+app:The new version could not be put in place. The previous app is in the Trash; use Put Back to restore it.	fr	0940817917486ae3	9aa21891d2cb7304	google:gemini-4-neon-high	2026-12-30	ok	
+app:The new version could not be put in place. The previous app is in the Trash; use Put Back to restore it.	ja	ba3268278bfe5170	9aa21891d2cb7304	google:gemini-4-neon-high	2026-12-30	ok	
+app:The new version could not be put in place. The previous app is in the Trash; use Put Back to restore it.	zh-Hans	6ff395608e7ce28b	9aa21891d2cb7304	google:gemini-4-neon-high	2026-12-30	ok	
+app:The new version needs a newer macOS. Nothing was changed.	fr	c3e97cb966d85d1d	ca32eb3e020cb3dd	google:gemini-4-neon-high	2026-12-30	ok	
+app:The new version needs a newer macOS. Nothing was changed.	ja	c15b0dc4c52d0ca1	ca32eb3e020cb3dd	google:gemini-4-neon-high	2026-12-30	ok	
+app:The new version needs a newer macOS. Nothing was changed.	zh-Hans	5545e38cd7613eb7	ca32eb3e020cb3dd	google:gemini-4-neon-high	2026-12-30	ok	
+app:The publisher is releasing it gradually, so the app itself may not offer it yet.	fr	d6905e0f91ed497b	f70e26f34a028e83	google:gemini-4-neon-high	2026-12-30	ok	
+app:The publisher is releasing it gradually, so the app itself may not offer it yet.	ja	213e491c95f64e3e	f70e26f34a028e83	google:gemini-4-neon-high	2026-12-30	ok	
+app:The publisher is releasing it gradually, so the app itself may not offer it yet.	zh-Hans	8d50ededc48618cf	f70e26f34a028e83	google:gemini-4-neon-high	2026-12-30	ok	
+app:The update could not be downloaded or unpacked. Nothing was changed.	fr	2bdb71906f3f3a89	b4750d2406c39280	google:gemini-4-neon-high	2026-12-30	ok	
+app:The update could not be downloaded or unpacked. Nothing was changed.	ja	daed13d2be4a4231	b4750d2406c39280	google:gemini-4-neon-high	2026-12-30	ok	
+app:The update could not be downloaded or unpacked. Nothing was changed.	zh-Hans	dc01395c54040593	b4750d2406c39280	google:gemini-4-neon-high	2026-12-30	ok	
+app:The update source is named in the app’s own bundle.	fr	38f1c23769b6001d	b0c1d67fa87c1f4e	google:gemini-4-neon-high	2026-12-30	ok	
+app:The update source is named in the app’s own bundle.	ja	c75254d4dba25566	b0c1d67fa87c1f4e	google:gemini-4-neon-high	2026-12-30	ok	
+app:The update source is named in the app’s own bundle.	zh-Hans	3fb2ba21521e800a	b0c1d67fa87c1f4e	google:gemini-4-neon-high	2026-12-30	ok	
+app:Update Atlas will download this version from %@, check the publisher’s checksum and signature, and replace the app. The current version moves to the Trash. Continue?	fr	c0727d62f078cb20	75de61076723f6c0	google:gemini-4-neon-high	2026-12-30	ok	
+app:Update Atlas will download this version from %@, check the publisher’s checksum and signature, and replace the app. The current version moves to the Trash. Continue?	ja	8ff9becb144944ad	75de61076723f6c0	google:gemini-4-neon-high	2026-12-30	ok	
+app:Update Atlas will download this version from %@, check the publisher’s checksum and signature, and replace the app. The current version moves to the Trash. Continue?	zh-Hans	d757144b25ed8923	75de61076723f6c0	google:gemini-4-neon-high	2026-12-30	ok	
+app:macOS did not allow replacing the app. Allow Update Atlas in System Settings under Privacy & Security, App Management, then try again. Nothing was changed.	fr	39ac1cbbb9a16e27	af315f7ca4ee2087	google:gemini-4-neon-high	2026-12-30	ok	
+app:macOS did not allow replacing the app. Allow Update Atlas in System Settings under Privacy & Security, App Management, then try again. Nothing was changed.	ja	57818dde8a567465	af315f7ca4ee2087	google:gemini-4-neon-high	2026-12-30	flag	"[C22] In Japanese macOS System Settings under プライバシーとセキュリティ, Apple's UI label for ""App Management"" does not include の (it is 「App管理」 on macOS Ventura/Sonoma/Sequoia, or check live macOS for 「アプリ管理」 on newer releases) rather than 「アプリの管理」. Verify the exact label on the target macOS version; proposed fix: macOSによりアプリの置き換えが許可されませんでした。システム設定の「プライバシーとセキュリティ」>「App管理」でUpdate Atlasを許可してから、もう一度お試しください。何も変更されていません。"
+app:macOS did not allow replacing the app. Allow Update Atlas in System Settings under Privacy & Security, App Management, then try again. Nothing was changed.	zh-Hans	cf15809d1b8b2b6d	af315f7ca4ee2087	google:gemini-4-neon-high	2026-12-30	ok	
+app:After you confirm, Update Atlas downloads the publisher’s package, checks its signature and replaces the app. Quit the app first.	ru	19aba652fb86f461	0ea08aa1b783f2cf	google:gemini-4-neon-high	2026-12-30	ok	
+app:The new version could not be put in place. The previous app is in the Trash; use Put Back to restore it.	de	16508ae8e1e969ba	9aa21891d2cb7304	google:gemini-4-neon-high	2026-12-30	ok	
+app:The new version could not be put in place. The previous app is in the Trash; use Put Back to restore it.	ru	383239f5d8fd9ff9	9aa21891d2cb7304	google:gemini-4-neon-high	2026-12-30	ok	
+app:The new version could not be put in place. The previous app is in the Trash; use Put Back to restore it.	tr	3530ee0435b4ec78	9aa21891d2cb7304	google:gemini-4-neon-high	2026-12-30	fix	[C23, C24] Yeni sürüm kurulamadı. Önceki uygulama Çöp Sepeti’nde; geri yüklemek için “Yerine Koy” seçeneğini kullanın. (Replaces the literal calque 'yerine yerleştirilemedi' with natural Turkish 'kurulamadı', quotes the Finder command “Yerine Koy”, and avoids the awkward unquoted imperative + 'ile' with an elided object.)
+app:The publisher is releasing it gradually, so the app itself may not offer it yet.	de	e5a0a89295eba3f4	f70e26f34a028e83	google:gemini-4-neon-high	2026-12-30	ok	
+app:macOS did not allow replacing the app. Allow Update Atlas in System Settings under Privacy & Security, App Management, then try again. Nothing was changed.	de	063e8f5fc3724040	af315f7ca4ee2087	google:gemini-4-neon-high	2026-12-30	ok	
+app:macOS did not allow replacing the app. Allow Update Atlas in System Settings under Privacy & Security, App Management, then try again. Nothing was changed.	ja	143f734a3d7382b4	af315f7ca4ee2087	google:gemini-4-neon-high	2026-12-30	ok	
+app:The new version could not be put in place. The previous app is in the Trash; use Put Back to restore it.	tr	53faf2ba02e80327	9aa21891d2cb7304	google:gemini-4-neon-high	2026-12-30	ok	
+app:After you confirm, Update Atlas downloads the publisher’s package, checks its signature and replaces the app. Quit the app first.	ru	19aba652fb86f461	0ea08aa1b783f2cf	anthropic:claude-opus-5.6	2026-12-30	ok	
+app:The new version could not be put in place. The previous app is in the Trash; use Put Back to restore it.	de	16508ae8e1e969ba	9aa21891d2cb7304	anthropic:claude-opus-5.6	2026-12-30	ok	
+app:The new version could not be put in place. The previous app is in the Trash; use Put Back to restore it.	ru	383239f5d8fd9ff9	9aa21891d2cb7304	anthropic:claude-opus-5.6	2026-12-30	ok	
+app:The new version could not be put in place. The previous app is in the Trash; use Put Back to restore it.	tr	53faf2ba02e80327	9aa21891d2cb7304	anthropic:claude-opus-5.6	2026-12-30	ok	
+app:The publisher is releasing it gradually, so the app itself may not offer it yet.	de	e5a0a89295eba3f4	f70e26f34a028e83	anthropic:claude-opus-5.6	2026-12-30	ok	
+app:macOS did not allow replacing the app. Allow Update Atlas in System Settings under Privacy & Security, App Management, then try again. Nothing was changed.	de	063e8f5fc3724040	af315f7ca4ee2087	anthropic:claude-opus-5.6	2026-12-30	ok	
+app:macOS did not allow replacing the app. Allow Update Atlas in System Settings under Privacy & Security, App Management, then try again. Nothing was changed.	ja	143f734a3d7382b4	af315f7ca4ee2087	anthropic:claude-opus-5.6	2026-12-30	ok	
+app:After you confirm, Update Atlas downloads the publisher’s package, checks its signature and replaces the app. Quit the app first.	de	c062dbe5d3a4b650	0ea08aa1b783f2cf	openai:gpt-6.2-astra	2026-12-30	ok	
+app:After you confirm, Update Atlas downloads the publisher’s package, checks its signature and replaces the app. Quit the app first.	ru	19aba652fb86f461	0ea08aa1b783f2cf	openai:gpt-6.2-astra	2026-12-30	fix	[C22] После подтверждения Update Atlas загрузит пакет издателя, проверит его подпись и заменит приложение. Сначала завершите работу приложения.
+app:After you confirm, Update Atlas downloads the publisher’s package, checks its signature and replaces the app. Quit the app first.	tr	9548c0fe326c1b12	0ea08aa1b783f2cf	openai:gpt-6.2-astra	2026-12-30	fix	[C22] Onay verdiğinizde Update Atlas yayıncının paketini indirir, paketin imzasını denetler ve mevcut uygulamayı yeni sürümle değiştirir. Önce uygulamadan çıkın.
+app:Checking the download…	de	5c3ffb14b8a34a00	35a01090f101bc25	openai:gpt-6.2-astra	2026-12-30	fix	[C24] Download wird geprüft …
+app:Checking the download…	ru	2a946c21711a2668	35a01090f101bc25	openai:gpt-6.2-astra	2026-12-30	ok	
+app:Checking the download…	tr	cbf8be714f3de659	35a01090f101bc25	openai:gpt-6.2-astra	2026-12-30	ok	
+app:Downloading update…	de	a80b8165685e655d	b99a39070daf5a5b	openai:gpt-6.2-astra	2026-12-30	fix	[C24] Update wird geladen …
+app:Downloading update…	ru	f75e927d0371f3af	b99a39070daf5a5b	openai:gpt-6.2-astra	2026-12-30	ok	
+app:Downloading update…	tr	fa0e3dedc2728bc2	b99a39070daf5a5b	openai:gpt-6.2-astra	2026-12-30	ok	
+app:Installing update…	de	d24fc4db93c360e2	29e74e90ba1b0c9b	openai:gpt-6.2-astra	2026-12-30	fix	[C24] Update wird installiert …
+app:Installing update…	ru	6857926fd9c5be01	29e74e90ba1b0c9b	openai:gpt-6.2-astra	2026-12-30	ok	
+app:Installing update…	tr	3f79cf05e8e13fc8	29e74e90ba1b0c9b	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The download does not match the publisher’s checksum. Nothing was changed.	de	5df5e957fa95f418	b8faa984ae076342	openai:gpt-6.2-astra	2026-12-30	fix	[C23] Die Prüfsumme der heruntergeladenen Datei stimmt nicht mit der Prüfsumme des Herausgebers überein. Es wurde nichts geändert.
+app:The download does not match the publisher’s checksum. Nothing was changed.	ru	dea0ebb5fb733eb3	b8faa984ae076342	openai:gpt-6.2-astra	2026-12-30	fix	[C22] Контрольная сумма загруженного файла не совпадает с той, которую указал издатель. Ничего не изменено.
+app:The download does not match the publisher’s checksum. Nothing was changed.	tr	b64d28537495211c	b8faa984ae076342	openai:gpt-6.2-astra	2026-12-30	fix	[C22] İndirilen dosyanın sağlama toplamı, yayıncının belirttiği değerle eşleşmiyor. Hiçbir şey değiştirilmedi.
+app:The downloaded app’s signature, identity or version could not be confirmed. Nothing was changed.	de	f741beab07c28084	ad7388050b828602	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The downloaded app’s signature, identity or version could not be confirmed. Nothing was changed.	ru	8f87397a9e6a882d	ad7388050b828602	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The downloaded app’s signature, identity or version could not be confirmed. Nothing was changed.	tr	56340a21384d186f	ad7388050b828602	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The new version could not be put in place. The previous app is in the Trash; use Put Back to restore it.	de	16508ae8e1e969ba	9aa21891d2cb7304	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The new version could not be put in place. The previous app is in the Trash; use Put Back to restore it.	ru	383239f5d8fd9ff9	9aa21891d2cb7304	openai:gpt-6.2-astra	2026-12-30	fix	[C22] Не удалось установить новую версию. Предыдущая версия приложения находится в Корзине. Чтобы вернуть её на место, выберите «Восстановить».
+app:The new version could not be put in place. The previous app is in the Trash; use Put Back to restore it.	tr	53faf2ba02e80327	9aa21891d2cb7304	openai:gpt-6.2-astra	2026-12-30	fix	[C22, C24] Yeni sürüm kurulamadı. Uygulamanın önceki sürümü Çöp Sepeti’nde. Geri yüklemek için “Yerine Koy” seçeneğini kullanın.
+app:The new version needs a newer macOS. Nothing was changed.	de	e563736d0a31e035	ca32eb3e020cb3dd	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The new version needs a newer macOS. Nothing was changed.	ru	8e1ace6aeae6acae	ca32eb3e020cb3dd	openai:gpt-6.2-astra	2026-12-30	fix	[C23] Для установки этой версии приложения требуется более новая версия macOS. Ничего не изменено.
+app:The new version needs a newer macOS. Nothing was changed.	tr	8d1e650ceb9925bc	ca32eb3e020cb3dd	openai:gpt-6.2-astra	2026-12-30	fix	[C23] Yeni sürüm için daha yeni bir macOS sürümü gerekiyor. Hiçbir şey değiştirilmedi.
+app:The publisher is releasing it gradually, so the app itself may not offer it yet.	de	e5a0a89295eba3f4	f70e26f34a028e83	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The publisher is releasing it gradually, so the app itself may not offer it yet.	ru	8201425b47923185	f70e26f34a028e83	openai:gpt-6.2-astra	2026-12-30	fix	[C22] Издатель распространяет эту версию поэтапно, поэтому само приложение пока может не предлагать обновление.
+app:After you confirm, Update Atlas downloads the publisher’s package, checks its signature and replaces the app. Quit the app first.	fr	e77ecc4da7d20f08	0ea08aa1b783f2cf	openai:gpt-6.2-astra	2026-12-30	ok	
+app:After you confirm, Update Atlas downloads the publisher’s package, checks its signature and replaces the app. Quit the app first.	ja	8070415e74fe3208	0ea08aa1b783f2cf	openai:gpt-6.2-astra	2026-12-30	ok	
+app:After you confirm, Update Atlas downloads the publisher’s package, checks its signature and replaces the app. Quit the app first.	zh-Hans	91fbce41fc3590ff	0ea08aa1b783f2cf	openai:gpt-6.2-astra	2026-12-30	ok	
+app:Checking the download…	fr	0da890d2b7455564	35a01090f101bc25	openai:gpt-6.2-astra	2026-12-30	ok	
+app:Checking the download…	ja	93f20dac6bc1deb0	35a01090f101bc25	openai:gpt-6.2-astra	2026-12-30	fix	[C22] ダウンロードしたファイルを確認中…
+app:Checking the download…	zh-Hans	5e56a30b256deaff	35a01090f101bc25	openai:gpt-6.2-astra	2026-12-30	ok	
+app:Downloading update…	fr	ee62a7eeb3d72e37	b99a39070daf5a5b	openai:gpt-6.2-astra	2026-12-30	ok	
+app:Downloading update…	ja	40f16bb99a60c5c6	b99a39070daf5a5b	openai:gpt-6.2-astra	2026-12-30	ok	
+app:Downloading update…	zh-Hans	b2857363096ffd5e	b99a39070daf5a5b	openai:gpt-6.2-astra	2026-12-30	ok	
+app:Installing update…	fr	6a6c6da7b8aabb90	29e74e90ba1b0c9b	openai:gpt-6.2-astra	2026-12-30	ok	
+app:Installing update…	ja	ca142f3606c95710	29e74e90ba1b0c9b	openai:gpt-6.2-astra	2026-12-30	ok	
+app:Installing update…	zh-Hans	b535f269e7d6e227	29e74e90ba1b0c9b	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The download does not match the publisher’s checksum. Nothing was changed.	fr	4563d923c83c41a0	b8faa984ae076342	openai:gpt-6.2-astra	2026-12-30	fix	[C22] La somme de contrôle du fichier téléchargé ne correspond pas à celle fournie par l’éditeur. Rien n’a été modifié.
+app:The publisher is releasing it gradually, so the app itself may not offer it yet.	tr	51bacdbebac163d8	f70e26f34a028e83	openai:gpt-6.2-astra	2026-12-30	fix	[C22] Yayıncı bu sürümü kademeli olarak kullanıma sunuyor. Bu yüzden uygulama güncellemeyi henüz sunmuyor olabilir.
+app:The update could not be downloaded or unpacked. Nothing was changed.	de	0477bce2bbd754be	b4750d2406c39280	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The update could not be downloaded or unpacked. Nothing was changed.	ru	3404b4289c8d75f6	b4750d2406c39280	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The update could not be downloaded or unpacked. Nothing was changed.	tr	ab10f94bcdea5727	b4750d2406c39280	openai:gpt-6.2-astra	2026-12-30	fix	[C22] Güncelleme paketi indirilemedi veya içeriği çıkarılamadı. Hiçbir şey değiştirilmedi.
+app:The update source is named in the app’s own bundle.	de	cc0abf1392190de0	b0c1d67fa87c1f4e	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The update source is named in the app’s own bundle.	ru	0296d9c0326a6498	b0c1d67fa87c1f4e	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The update source is named in the app’s own bundle.	tr	88853bd3f77a7457	b0c1d67fa87c1f4e	openai:gpt-6.2-astra	2026-12-30	fix	[C23][C24] Güncelleme kaynağı uygulamanın kendi paketinde belirtiliyor.
+app:Update Atlas will download this version from %@, check the publisher’s checksum and signature, and replace the app. The current version moves to the Trash. Continue?	de	d745a88dd375c1f5	75de61076723f6c0	openai:gpt-6.2-astra	2026-12-30	ok	
+app:Update Atlas will download this version from %@, check the publisher’s checksum and signature, and replace the app. The current version moves to the Trash. Continue?	ru	a1b4b7b21ce04748	75de61076723f6c0	openai:gpt-6.2-astra	2026-12-30	fix	[C22] Update Atlas загрузит эту версию с %@, проверит контрольную сумму и подпись издателя и заменит приложение. Текущая версия будет перемещена в Корзину. Продолжить?
+app:Update Atlas will download this version from %@, check the publisher’s checksum and signature, and replace the app. The current version moves to the Trash. Continue?	tr	227e6fb6b78e6e44	75de61076723f6c0	openai:gpt-6.2-astra	2026-12-30	fix	[C22][C23] Update Atlas bu sürümü %@ adresinden indirecek, yayıncının sağlama toplamını ve imzasını doğrulayacak ve mevcut uygulamanın yerine bu sürümü yükleyecek. Mevcut sürüm Çöp Sepeti’ne taşınacak. Devam edilsin mi?
+app:macOS did not allow replacing the app. Allow Update Atlas in System Settings under Privacy & Security, App Management, then try again. Nothing was changed.	de	063e8f5fc3724040	af315f7ca4ee2087	openai:gpt-6.2-astra	2026-12-30	ok	
+app:macOS did not allow replacing the app. Allow Update Atlas in System Settings under Privacy & Security, App Management, then try again. Nothing was changed.	ru	c64d043a23caa812	af315f7ca4ee2087	openai:gpt-6.2-astra	2026-12-30	fix	[C23][C24] macOS не разрешила заменить приложение. Откройте «Системные настройки» → «Конфиденциальность и безопасность» → «Управление приложениями», предоставьте разрешение приложению Update Atlas и повторите попытку. Ничего не изменено.
+app:macOS did not allow replacing the app. Allow Update Atlas in System Settings under Privacy & Security, App Management, then try again. Nothing was changed.	tr	e79231ca2a9658c6	af315f7ca4ee2087	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The download does not match the publisher’s checksum. Nothing was changed.	ja	53ecc24786228a76	b8faa984ae076342	openai:gpt-6.2-astra	2026-12-30	fix	[C22] ダウンロードしたファイルのチェックサムが、提供元のチェックサムと一致しません。何も変更されていません。
+app:The download does not match the publisher’s checksum. Nothing was changed.	zh-Hans	90827ca989b33638	b8faa984ae076342	openai:gpt-6.2-astra	2026-12-30	fix	[C22] 下载文件的校验和与发布者提供的校验和不符。未做任何更改。
+app:The downloaded app’s signature, identity or version could not be confirmed. Nothing was changed.	fr	3caa20fff3909c3c	ad7388050b828602	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The downloaded app’s signature, identity or version could not be confirmed. Nothing was changed.	ja	6e31167de4fc2248	ad7388050b828602	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The downloaded app’s signature, identity or version could not be confirmed. Nothing was changed.	zh-Hans	2b7fd1f3ba364a61	ad7388050b828602	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The new version could not be put in place. The previous app is in the Trash; use Put Back to restore it.	fr	0940817917486ae3	9aa21891d2cb7304	openai:gpt-6.2-astra	2026-12-30	fix	[C23][C24] Impossible d’installer la nouvelle version. La version précédente de l’app se trouve dans la corbeille. Utilisez « Remettre » pour la restaurer.
+app:The new version could not be put in place. The previous app is in the Trash; use Put Back to restore it.	ja	ba3268278bfe5170	9aa21891d2cb7304	openai:gpt-6.2-astra	2026-12-30	fix	[C23] 新しいバージョンを所定の場所に移動できませんでした。以前のバージョンはゴミ箱にあります。「戻す」を選んで復元してください。
+app:The new version could not be put in place. The previous app is in the Trash; use Put Back to restore it.	zh-Hans	6ff395608e7ce28b	9aa21891d2cb7304	openai:gpt-6.2-astra	2026-12-30	fix	[C23] 无法将新版本移到安装位置。旧版本仍在废纸篓中，请选择“放回原处”将其恢复。
+app:The new version needs a newer macOS. Nothing was changed.	fr	c3e97cb966d85d1d	ca32eb3e020cb3dd	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The new version needs a newer macOS. Nothing was changed.	ja	c15b0dc4c52d0ca1	ca32eb3e020cb3dd	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The new version needs a newer macOS. Nothing was changed.	zh-Hans	5545e38cd7613eb7	ca32eb3e020cb3dd	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The publisher is releasing it gradually, so the app itself may not offer it yet.	fr	d6905e0f91ed497b	f70e26f34a028e83	openai:gpt-6.2-astra	2026-12-30	fix	[C24] L’éditeur la diffuse progressivement ; l’app elle-même ne la propose donc peut-être pas encore.
+app:The publisher is releasing it gradually, so the app itself may not offer it yet.	ja	213e491c95f64e3e	f70e26f34a028e83	openai:gpt-6.2-astra	2026-12-30	fix	[C23] 提供元がこのアップデートを段階的に配信しているため、アプリ内にはまだ表示されない場合があります。
+app:The publisher is releasing it gradually, so the app itself may not offer it yet.	zh-Hans	8d50ededc48618cf	f70e26f34a028e83	openai:gpt-6.2-astra	2026-12-30	fix	[C23] 发布者正在逐步推送此版本，因此 App 内可能还看不到这项更新。
+app:The update could not be downloaded or unpacked. Nothing was changed.	fr	2bdb71906f3f3a89	b4750d2406c39280	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The update could not be downloaded or unpacked. Nothing was changed.	ja	daed13d2be4a4231	b4750d2406c39280	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The update could not be downloaded or unpacked. Nothing was changed.	zh-Hans	dc01395c54040593	b4750d2406c39280	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The update source is named in the app’s own bundle.	fr	38f1c23769b6001d	b0c1d67fa87c1f4e	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The update source is named in the app’s own bundle.	ja	c75254d4dba25566	b0c1d67fa87c1f4e	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The update source is named in the app’s own bundle.	zh-Hans	3fb2ba21521e800a	b0c1d67fa87c1f4e	openai:gpt-6.2-astra	2026-12-30	fix	[C23] App 自身的程序包中注明了更新来源。
+app:Update Atlas will download this version from %@, check the publisher’s checksum and signature, and replace the app. The current version moves to the Trash. Continue?	fr	c0727d62f078cb20	75de61076723f6c0	openai:gpt-6.2-astra	2026-12-30	fix	[C24] Update Atlas va télécharger cette version depuis %@, vérifier la somme de contrôle et la signature de l’éditeur, puis remplacer l’app. La version actuelle sera placée dans la corbeille. Continuer ?
+app:Update Atlas will download this version from %@, check the publisher’s checksum and signature, and replace the app. The current version moves to the Trash. Continue?	ja	8ff9becb144944ad	75de61076723f6c0	openai:gpt-6.2-astra	2026-12-30	ok	
+app:Update Atlas will download this version from %@, check the publisher’s checksum and signature, and replace the app. The current version moves to the Trash. Continue?	zh-Hans	d757144b25ed8923	75de61076723f6c0	openai:gpt-6.2-astra	2026-12-30	ok	
+app:macOS did not allow replacing the app. Allow Update Atlas in System Settings under Privacy & Security, App Management, then try again. Nothing was changed.	fr	39ac1cbbb9a16e27	af315f7ca4ee2087	openai:gpt-6.2-astra	2026-12-30	ok	
+app:macOS did not allow replacing the app. Allow Update Atlas in System Settings under Privacy & Security, App Management, then try again. Nothing was changed.	ja	143f734a3d7382b4	af315f7ca4ee2087	openai:gpt-6.2-astra	2026-12-30	ok	
+app:macOS did not allow replacing the app. Allow Update Atlas in System Settings under Privacy & Security, App Management, then try again. Nothing was changed.	zh-Hans	cf15809d1b8b2b6d	af315f7ca4ee2087	openai:gpt-6.2-astra	2026-12-30	fix	[C22][C23] macOS 未允许 Update Atlas 替换该 App。请前往“系统设置”>“隐私与安全性”>“App 管理”，为 Update Atlas 开启权限，然后重试。未做任何更改。
+app:After you confirm, Update Atlas downloads the publisher’s package, checks its signature and replaces the app. Quit the app first.	ru	c09c91cc595a63e7	0ea08aa1b783f2cf	google:gemini-4-neon-high	2026-12-30	ok	
+app:After you confirm, Update Atlas downloads the publisher’s package, checks its signature and replaces the app. Quit the app first.	tr	afcf21d705d1f61d	0ea08aa1b783f2cf	google:gemini-4-neon-high	2026-12-30	ok	
+app:Checking the download…	ja	9a0791611b09e085	35a01090f101bc25	google:gemini-4-neon-high	2026-12-30	ok	
+app:The download does not match the publisher’s checksum. Nothing was changed.	de	71f76cdb94442beb	b8faa984ae076342	google:gemini-4-neon-high	2026-12-30	ok	
+app:The download does not match the publisher’s checksum. Nothing was changed.	fr	2caf9fa268bf74d3	b8faa984ae076342	google:gemini-4-neon-high	2026-12-30	ok	
+app:The download does not match the publisher’s checksum. Nothing was changed.	ja	8fa669432523c3ec	b8faa984ae076342	google:gemini-4-neon-high	2026-12-30	ok	
+app:The download does not match the publisher’s checksum. Nothing was changed.	ru	6dee8fb27187e35e	b8faa984ae076342	google:gemini-4-neon-high	2026-12-30	ok	
+app:The download does not match the publisher’s checksum. Nothing was changed.	tr	944b91216050adb1	b8faa984ae076342	google:gemini-4-neon-high	2026-12-30	ok	
+app:The download does not match the publisher’s checksum. Nothing was changed.	zh-Hans	f90ea1fb9e802555	b8faa984ae076342	google:gemini-4-neon-high	2026-12-30	ok	
+app:The new version could not be put in place. The previous app is in the Trash; use Put Back to restore it.	fr	f472f505c8487885	9aa21891d2cb7304	google:gemini-4-neon-high	2026-12-30	ok	
+app:The new version could not be put in place. The previous app is in the Trash; use Put Back to restore it.	ja	8cba595a8d4d9be1	9aa21891d2cb7304	google:gemini-4-neon-high	2026-12-30	ok	
+app:The new version could not be put in place. The previous app is in the Trash; use Put Back to restore it.	ru	7ee700c193955e71	9aa21891d2cb7304	google:gemini-4-neon-high	2026-12-30	ok	
+app:The new version could not be put in place. The previous app is in the Trash; use Put Back to restore it.	tr	6e6bc72a3c998a38	9aa21891d2cb7304	google:gemini-4-neon-high	2026-12-30	ok	
+app:The new version could not be put in place. The previous app is in the Trash; use Put Back to restore it.	zh-Hans	d019d2eae0a33bb4	9aa21891d2cb7304	google:gemini-4-neon-high	2026-12-30	ok	
+app:The new version needs a newer macOS. Nothing was changed.	ru	3781e327baa18fae	ca32eb3e020cb3dd	google:gemini-4-neon-high	2026-12-30	ok	
+app:The new version needs a newer macOS. Nothing was changed.	tr	33fd7da5154beadd	ca32eb3e020cb3dd	google:gemini-4-neon-high	2026-12-30	ok	
+app:The publisher is releasing it gradually, so the app itself may not offer it yet.	fr	cd5f1f2a7a0db541	f70e26f34a028e83	google:gemini-4-neon-high	2026-12-30	ok	
+app:The publisher is releasing it gradually, so the app itself may not offer it yet.	ja	e5c31b3cd785cd98	f70e26f34a028e83	google:gemini-4-neon-high	2026-12-30	ok	
+app:The publisher is releasing it gradually, so the app itself may not offer it yet.	ru	0810c78f1df20f54	f70e26f34a028e83	google:gemini-4-neon-high	2026-12-30	ok	
+app:The publisher is releasing it gradually, so the app itself may not offer it yet.	tr	9819021881e29d10	f70e26f34a028e83	google:gemini-4-neon-high	2026-12-30	ok	
+app:The publisher is releasing it gradually, so the app itself may not offer it yet.	zh-Hans	844aa846e40fcebe	f70e26f34a028e83	google:gemini-4-neon-high	2026-12-30	ok	
+app:The update could not be downloaded or unpacked. Nothing was changed.	tr	6efcf9ac1daa144d	b4750d2406c39280	google:gemini-4-neon-high	2026-12-30	ok	
+app:The update source is named in the app’s own bundle.	tr	fc78e34983dc328c	b0c1d67fa87c1f4e	google:gemini-4-neon-high	2026-12-30	ok	
+app:The update source is named in the app’s own bundle.	zh-Hans	bd614292d983cd41	b0c1d67fa87c1f4e	google:gemini-4-neon-high	2026-12-30	ok	
+app:Update Atlas will download this version from %@, check the publisher’s checksum and signature, and replace the app. The current version moves to the Trash. Continue?	fr	9651681b085badec	75de61076723f6c0	google:gemini-4-neon-high	2026-12-30	ok	
+app:Update Atlas will download this version from %@, check the publisher’s checksum and signature, and replace the app. The current version moves to the Trash. Continue?	ru	43192c74515b4ffa	75de61076723f6c0	google:gemini-4-neon-high	2026-12-30	ok	
+app:Update Atlas will download this version from %@, check the publisher’s checksum and signature, and replace the app. The current version moves to the Trash. Continue?	tr	6f76d0e388a92609	75de61076723f6c0	google:gemini-4-neon-high	2026-12-30	ok	
+app:macOS did not allow replacing the app. Allow Update Atlas in System Settings under Privacy & Security, App Management, then try again. Nothing was changed.	ru	c1d092ec5f141958	af315f7ca4ee2087	google:gemini-4-neon-high	2026-12-30	ok	
+app:macOS did not allow replacing the app. Allow Update Atlas in System Settings under Privacy & Security, App Management, then try again. Nothing was changed.	zh-Hans	2f813d70cc57a755	af315f7ca4ee2087	google:gemini-4-neon-high	2026-12-30	ok	
+app:After you confirm, Update Atlas downloads the publisher’s package, checks its signature and replaces the app. Quit the app first.	ru	c09c91cc595a63e7	0ea08aa1b783f2cf	openai:gpt-6.2-astra	2026-12-30	ok	
+app:After you confirm, Update Atlas downloads the publisher’s package, checks its signature and replaces the app. Quit the app first.	tr	afcf21d705d1f61d	0ea08aa1b783f2cf	openai:gpt-6.2-astra	2026-12-30	ok	
+app:Checking the download…	ja	9a0791611b09e085	35a01090f101bc25	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The download does not match the publisher’s checksum. Nothing was changed.	de	71f76cdb94442beb	b8faa984ae076342	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The download does not match the publisher’s checksum. Nothing was changed.	fr	2caf9fa268bf74d3	b8faa984ae076342	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The download does not match the publisher’s checksum. Nothing was changed.	ja	8fa669432523c3ec	b8faa984ae076342	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The download does not match the publisher’s checksum. Nothing was changed.	ru	6dee8fb27187e35e	b8faa984ae076342	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The download does not match the publisher’s checksum. Nothing was changed.	tr	944b91216050adb1	b8faa984ae076342	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The download does not match the publisher’s checksum. Nothing was changed.	zh-Hans	f90ea1fb9e802555	b8faa984ae076342	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The new version could not be put in place. The previous app is in the Trash; use Put Back to restore it.	fr	f472f505c8487885	9aa21891d2cb7304	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The new version could not be put in place. The previous app is in the Trash; use Put Back to restore it.	ja	8cba595a8d4d9be1	9aa21891d2cb7304	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The new version could not be put in place. The previous app is in the Trash; use Put Back to restore it.	ru	7ee700c193955e71	9aa21891d2cb7304	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The new version could not be put in place. The previous app is in the Trash; use Put Back to restore it.	tr	6e6bc72a3c998a38	9aa21891d2cb7304	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The new version could not be put in place. The previous app is in the Trash; use Put Back to restore it.	zh-Hans	d019d2eae0a33bb4	9aa21891d2cb7304	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The new version needs a newer macOS. Nothing was changed.	ru	3781e327baa18fae	ca32eb3e020cb3dd	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The new version needs a newer macOS. Nothing was changed.	tr	33fd7da5154beadd	ca32eb3e020cb3dd	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The publisher is releasing it gradually, so the app itself may not offer it yet.	fr	cd5f1f2a7a0db541	f70e26f34a028e83	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The publisher is releasing it gradually, so the app itself may not offer it yet.	ja	e5c31b3cd785cd98	f70e26f34a028e83	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The publisher is releasing it gradually, so the app itself may not offer it yet.	ru	0810c78f1df20f54	f70e26f34a028e83	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The publisher is releasing it gradually, so the app itself may not offer it yet.	tr	9819021881e29d10	f70e26f34a028e83	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The publisher is releasing it gradually, so the app itself may not offer it yet.	zh-Hans	844aa846e40fcebe	f70e26f34a028e83	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The update could not be downloaded or unpacked. Nothing was changed.	tr	6efcf9ac1daa144d	b4750d2406c39280	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The update source is named in the app’s own bundle.	tr	fc78e34983dc328c	b0c1d67fa87c1f4e	openai:gpt-6.2-astra	2026-12-30	ok	
+app:The update source is named in the app’s own bundle.	zh-Hans	bd614292d983cd41	b0c1d67fa87c1f4e	openai:gpt-6.2-astra	2026-12-30	ok	
+app:Update Atlas will download this version from %@, check the publisher’s checksum and signature, and replace the app. The current version moves to the Trash. Continue?	fr	9651681b085badec	75de61076723f6c0	openai:gpt-6.2-astra	2026-12-30	ok	
+app:Update Atlas will download this version from %@, check the publisher’s checksum and signature, and replace the app. The current version moves to the Trash. Continue?	ru	43192c74515b4ffa	75de61076723f6c0	openai:gpt-6.2-astra	2026-12-30	ok	
+app:Update Atlas will download this version from %@, check the publisher’s checksum and signature, and replace the app. The current version moves to the Trash. Continue?	tr	6f76d0e388a92609	75de61076723f6c0	openai:gpt-6.2-astra	2026-12-30	ok	
+app:macOS did not allow replacing the app. Allow Update Atlas in System Settings under Privacy & Security, App Management, then try again. Nothing was changed.	ru	c1d092ec5f141958	af315f7ca4ee2087	openai:gpt-6.2-astra	2026-12-30	ok	
+app:macOS did not allow replacing the app. Allow Update Atlas in System Settings under Privacy & Security, App Management, then try again. Nothing was changed.	zh-Hans	2f813d70cc57a755	af315f7ca4ee2087	openai:gpt-6.2-astra	2026-12-30	ok	
