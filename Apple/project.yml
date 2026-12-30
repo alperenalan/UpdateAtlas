@@ -31,7 +31,6 @@ targets:
     sources:
       - path: UpdateAtlas
         excludes:
-          - AppIcons
           - CLI
           - Resources
       - path: UpdateAtlas/Resources

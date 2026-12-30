@@ -227,7 +227,7 @@ The local [catalog editor](../../Web/catalog-editor/README.md) provides searchab
 ## Repository
 
 - `Apple/UpdateAtlas/`: application source, editable `.icon` documents, and bundled bootstrap data.
-- `Apple/UpdateAtlas/Assets.xcassets/AppIcon.appiconset/`: generated icon sizes; its tracked 1024 px PNG is byte-identical to the local high-resolution source in `__Assets__/Design/AppIcons/`.
+- `Apple/UpdateAtlas/Assets.xcassets/AppIcon.appiconset/`: generated icon sizes; its 1024 px PNG is the high-resolution source.
 - `Apple/UpdateAtlasTests/`: catalog transport, detection, version-provider, inventory presentation, and preference tests.
 - `Assets/Contentgen/Catalog/`: public remote-catalog contract and sample data.
 - `__Assets__/Docs/`: architecture, catalog, branding, design QA notes, and the changelog.

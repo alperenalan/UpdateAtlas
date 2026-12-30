@@ -2,8 +2,9 @@
 .temporary_files/
 __Builds__/
 
-# ---- __Assets__ buckets that are never tracked — one line each, never __Assets__ wholesale
-__Assets__/Design/
+# ---- picture originals and private or third-party archive material: local only
+Assets/Images/Originals/
+Assets/Archive/
 
 # ---- the regenerable half of the mixed buckets
 Assets/Contentgen/Raw/
@@ -58,6 +59,7 @@ Apple/UpdateAtlas/Info.plist
 # ---- private maintainer sources; Jira/Confluence own active project management
 # ---- historical originals and release instructions are backed up privately
 /PROJECT_*.md
+!/PROJECT_RULES.md
 __Assets__/Archive/
 /.doclinks-ignore
 __Assets__/Docs/History/
