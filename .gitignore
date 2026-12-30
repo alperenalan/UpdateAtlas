@@ -1,6 +1,6 @@
 # ---- scratch and finished builds
 .temporary_files/
-__Builds__/
+/Build/
 
 # ---- picture originals and private or third-party archive material: local only
 Assets/Images/Originals/
