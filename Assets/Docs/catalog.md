@@ -140,7 +140,7 @@ Manager-owned components may still have providers. For example, ComfyUI is
 discovered from Comfy Desktop's local `installations.json`, compared with the
 stable ComfyUI GitHub release, and kept linked to Comfy Desktop for installation.
 
-The bundled revision 3 rules add ES-DE's official release document plus stable
+The bundled rules include ES-DE's official release document plus stable
 GitHub releases for RetroArch, Jellyfin Server, and Open Design. RetroArch cores,
 launcher-owned games, and similar children remain manager-owned records; the
 application release provider is not reused as evidence for the child version.

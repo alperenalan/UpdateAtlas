@@ -48,6 +48,20 @@ final class CLIContractTests: XCTestCase {
         XCTAssertEqual(defaults.string(forKey: "unrelated"), "keep")
     }
 
+    func testUnsetSettingsReportTheDefaultsTheAppUses() throws {
+        let suite = "CLIContractTests." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let preferences = CLIPreferences(defaults: defaults)
+        XCTAssertEqual(try preferences.get("notifications"), .bool(UpdateNotificationSettings.isEnabled(in: defaults)))
+        XCTAssertEqual(try preferences.get("notification-sound"), .bool(UpdateNotificationSettings.defaultSound))
+        XCTAssertEqual(try preferences.get("background-checks"), .bool(BackgroundCheckSettings.defaultEnabled))
+        XCTAssertEqual(try preferences.get("check-interval-hours"),
+                       .integer(BackgroundCheckSettings.interval(in: defaults).rawValue))
+        try preferences.set("notifications", value: "false")
+        XCTAssertFalse(UpdateNotificationSettings.isEnabled(in: defaults))
+    }
+
     func testMenuIconCLISettingUsesTheOnboardingAndMenuKey() throws {
         let suite = "CLIContractTests." + UUID().uuidString
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

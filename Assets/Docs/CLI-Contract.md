@@ -1,7 +1,6 @@
 # CLI contract — schema 1
 
-The bundled `update-atlas` helper resolves its containing app through symlinks. Installed Build
-28 predates this contract; new source requires a separately authorized signed app replacement.
+The bundled `update-atlas` helper resolves its containing app through symlinks.
 The CLI never installs software. Help/version are text; operational commands emit one JSON
 object on stdout. Progress, confirmation hashes and human errors use stderr. Fields are additive;
 ignore unknown fields. Breaking changes require a new schemaVersion.
@@ -56,10 +55,12 @@ update-atlas catalog disable ENTRY_ID
 update-atlas catalog enable ENTRY_ID
 ```
 
-Settings allowlist: `include-system`, `allow-prerelease`, `docker`, `menu-bar`,
+Settings allowlist: `include-system`, `hide-system-python`, `allow-prerelease`, `docker`, `menu-bar`,
+`menu-bar-icons`, `launch-in-menu-bar`,
 `background-checks`, `notifications`, `notification-sound`, `separate-major-upgrades`,
 `show-homebrew-only` accept only `true`/`false`;
-`check-interval-hours` accepts 1, 6, 12 or 24. Reset removes only that saved preference.
+`check-interval-hours` accepts 1, 3, 6, 12 or 24. A setting the user never changed reports the
+default the app uses. Reset removes only that saved preference.
 Folders are canonical absolute directories, deduplicated and capped at 16; unrelated settings
 and persisted identifiers are preserved. A running GUI may require reopening or its next scan
 to observe externally changed preferences. CLI enabling notifications does not grant native

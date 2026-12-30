@@ -87,7 +87,7 @@ Its bundled CLI remains inside the Dev app for direct testing.
    on your Mac. Nothing is executed from the apps it finds.
 2. **Identify.** Each item is matched by stable identifiers, such as bundle ID and code-signing
    team, never by display name, against built-in rules and a public, data-only
-   [software catalog](__Assets__/Docs/catalog.md).
+   [software catalog](Assets/Docs/catalog.md).
 3. **Check.** Latest versions come from the item's real update source: Sparkle feeds, GitHub
    releases, the App Store, Homebrew, package registries or official vendor pages.
 4. **Report.** Each item shows whether an update is available, it is up to date, its updates are
@@ -118,7 +118,7 @@ update-atlas skill > SKILL.md            # an Agent Skill for AI coding assistan
 ```
 
 The CLI never installs updates. The JSON contract, exit codes and filters are documented in the
-[CLI contract](__Assets__/Docs/CLI-Contract.md).
+[CLI contract](Assets/Docs/CLI-Contract.md).
 
 ## Missing or wrong app?
 
@@ -145,7 +145,7 @@ xcodebuild test -project UpdateAtlas.xcodeproj -scheme UpdateAtlas \
 
 The Xcode project is generated: edit `Apple/project.yml`, not the `.xcodeproj`. The app sandbox
 is off because Update Atlas has to read app bundles outside its container. More detail lives in
-[architecture](__Assets__/Docs/architecture.md) and the [technical notes](__Assets__/Docs/Technical-Notes.md).
+[architecture](Assets/Docs/architecture.md) and the [technical notes](Assets/Docs/Technical-Notes.md).
 
 ## Project workflow
 

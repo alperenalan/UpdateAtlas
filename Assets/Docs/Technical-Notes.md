@@ -16,7 +16,7 @@ Detailed behaviour notes for contributors. The overview is the root [README](../
 - Inventories requested Homebrew formulae, global top-level npm packages, Python environments and their installed pip packages (including dependencies), Conda environment receipts, persistent pipx and uv tools, and Cargo-installed binaries. Multiple known npm and Python environments stay distinct.
 - Finds reviewed standalone CLI footprints at their documented default paths. Broken launchers appear as installation remnants, not installed tools. Discovery does not execute binaries. Verified Claude Code native links and Codex CLI standalone release links expose installed versions; Anthropic's configured release-channel pointer and OpenAI's stable GitHub release provide update comparisons. Other tools still need product-specific version evidence and sources.
 - Detects App Store receipts, Sparkle, Squirrel/Electron, Google Updater, external managers, and system-owned apps.
-- Separates Hermes Desktop from a live, source-installed Hermes Agent. A main-branch Agent checkout is checked by Git commit against the official repository; placeholder desktop versions are never compared with Agent releases. Packaged desktop update availability remains source-pending until a verified desktop feed is available.
+- Separates Hermes Desktop from a live, source-installed Hermes Agent. An Agent checkout is compared by release tag or, on the `main` channel, by Git commit; placeholder desktop versions are never compared with Agent releases. A packaged desktop build is checked against the source named in its own bundle, and stays source-pending without one.
 - Checks Homebrew, global npm, installed pip packages, public Sparkle appcasts, and official Chrome channel versions. Conda receipts establish installed versions only; pipx, uv tool and Cargo inventory is shown as source-pending until a verified latest-version provider is available.
 - Reads Android Studio's complete release version from its own bundle and checks Google's official stable release page first. Homebrew is only a guarded fallback; its extra package revision cannot trigger a false IDE update.
 - Checks qBittorrent against the macOS DMG section of its official download page, not its newer cross-platform source tag.
@@ -28,7 +28,7 @@ Detailed behaviour notes for contributors. The overview is the root [README](../
 - Uses an AppKit table for native column headers, drag resizing, double-click width fitting, sort indicators, column visibility controls, row selection and Up/Down keyboard navigation. Column widths persist; narrow windows scroll horizontally instead of redistributing widths.
 - The sidebar lists **Updates**, **History** and the categories of the **Library**, with a compact support link below. Settings open from the app menu (⌘,). A footer reports a partial scan and lists what could not be checked.
 - Groups the inventory by provider support, update status, or update source.
-- Offers a Company menu and column for installed software whose publisher can be identified from the catalog or specific local identities. The Company filter combines with search and retains owner rows needed for hierarchy; it does not alter update matching. Apple uses the system-provided symbol; known company symbols and the fallback behavior are listed in [Company filter notes](__Assets__/Docs/Brand-Filters.md).
+- Offers a Company menu and column for installed software whose publisher can be identified from the catalog or specific local identities. The Company filter combines with search and retains owner rows needed for hierarchy; it does not alter update matching. Apple uses the system-provided symbol and every other company a text initial; see [the branding notes](branding.md#company-names-and-logos).
 - Updates lists only confirmed updates, one row each with the version change and one recommended action. New major versions wait in their own section. Rejected candidates are listed with the reason. While a scan runs, confirmed results appear as they arrive.
 - The Library holds every scanned source. The sidebar narrows it to apps, games, command-line tools, packages, extensions and mods, or everything else; company and mechanism filters are in the toolbar menu.
 - Keeps update status separate from mechanism coverage. Updates is the default launch page and can be changed in Settings.
@@ -59,9 +59,9 @@ The app bundles a read-only `update-atlas` command-line tool. Choose **Update At
 
 Output filters can be combined: `--updates-only`, `--kind KIND`, and either `--manager OPAQUE_ID` (owner plus descendants) or `--children-of OPAQUE_ID` (descendants only). Obtain IDs from an unfiltered inventory. Unknown owner IDs fail with exit code 2; an existing owner with no matching children returns an empty `items` array successfully. Filtering occurs after scanning/checking, so it does not limit network access or scan scope.
 
-Node installations retain their actual owners: Homebrew's `node` formula is separate from a Hermes-bundled Node runtime. Each verified npm installation has a manager row with its `npx` executable as evidence; npx is part of npm, not a second package manager. Global top-level packages are children of their exact npm environment. The skills CLI can be invoked through npx without becoming a global npm package: installed skills are read from the global skills lock only when their skill file exists. Their upstream versions remain unverified. See [the Node/npm/skills PoC](__Assets__/Docs/Node-NPM-Agent-Skills-PoC.md).
+Node installations retain their actual owners: Homebrew's `node` formula is separate from a Hermes-bundled Node runtime. Each verified npm installation has a manager row with its `npx` executable as evidence; npx is part of npm, not a second package manager. Global top-level packages are children of their exact npm environment. The skills CLI can be invoked through npx without becoming a global npm package: installed skills are read from the global skills lock only when their skill file exists. Their upstream versions remain unverified. See [Product sources](Product-Sources.md#node-npm-and-agent-skills).
 
-Python environments are children of their observed installer when that link can be verified: this Mac's Homebrew `pyenv` owns its installed Python version, while Homebrew's Python is a separate installation. Pip packages belong under the exact Python environment; the list includes dependencies, although pip, setuptools and wheel are omitted as bootstrap tools. Conda environments are separate rows built from local `conda-meta` receipts, with Conda-recorded packages beneath them. Packages reported only by that environment's pip are also children of the Conda environment and retain pip provenance. The scanner does not infer a Conda update from an installed receipt or run an update command. See [the Python environment PoC](__Assets__/Docs/Python-Environments-PoC.md).
+Python environments are children of their observed installer when that link can be verified: this Mac's Homebrew `pyenv` owns its installed Python version, while Homebrew's Python is a separate installation. Pip packages belong under the exact Python environment; the list includes dependencies, although pip, setuptools and wheel are omitted as bootstrap tools. Conda environments are separate rows built from local `conda-meta` receipts, with Conda-recorded packages beneath them. Packages reported only by that environment's pip are also children of the Conda environment and retain pip provenance. The scanner does not infer a Conda update from an installed receipt or run an update command. See [Product sources](Product-Sources.md#python-and-conda).
 
 ```sh
 update-atlas check --updates-only
@@ -90,14 +90,9 @@ The current source resolves the executable's symlink before locating the contain
 catalog and version metadata. Shell installation through `~/.local/bin/update-atlas`, relative
 link chains and renamed app bundles use the actual app resources. Commands validate the usable
 local catalog before starting package discovery; an absent/invalid catalog still exits with code
-3 with a schema-v1 JSON error envelope. No catalog is adopted from the caller's current directory. Older Build
-28 helpers have a symlink lookup bug; until a new build is installed, invoke the helper directly:
+3 with a schema-v1 JSON error envelope. No catalog is adopted from the caller's current directory.
 
-```sh
-"/Applications/Update Atlas.app/Contents/MacOS/Helpers/update-atlas" scan
-```
-
-Schema-v1 output adds a `summary` object: `inventoryItemCount`, `availableUpdateCount`, `sourcePendingCount` and `checkFailedCount` describe the full inventory; `returnedItemCount` and `returnedUpdateCount` describe the filtered output. Existing item fields and opaque-ID hashing are unchanged. Counts represent inventory items, including managed children, rather than a count of top-level apps. New consumers should tolerate additive JSON fields. The additive `coverage` object counts full-inventory items, verified current/newer versions, unverified items, failed checks and manager-owned items; `scanDiagnostics` exposes path-free discovery failures. Partial scans retain their JSON but exit with code 5. Expected offline skips and source-pending versions alone are not failures. Invalid CLI arguments return a JSON error and code 2. `--fail-on-updates` returns code 10 for otherwise complete results containing confirmed updates; cancellation returns 130. See the [CLI contract](../../__Assets__/Docs/CLI-Contract.md) for precedence and all commands.
+Schema-v1 output adds a `summary` object: `inventoryItemCount`, `availableUpdateCount`, `sourcePendingCount` and `checkFailedCount` describe the full inventory; `returnedItemCount` and `returnedUpdateCount` describe the filtered output. Existing item fields and opaque-ID hashing are unchanged. Counts represent inventory items, including managed children, rather than a count of top-level apps. New consumers should tolerate additive JSON fields. The additive `coverage` object counts full-inventory items, verified current/newer versions, unverified items, failed checks and manager-owned items; `scanDiagnostics` exposes path-free discovery failures. Partial scans retain their JSON but exit with code 5. Expected offline skips and source-pending versions alone are not failures. Invalid CLI arguments return a JSON error and code 2. `--fail-on-updates` returns code 10 for otherwise complete results containing confirmed updates; cancellation returns 130. See the [CLI contract](CLI-Contract.md) for precedence and all commands.
 
 The CLI supports a real offline mode, allowlisted shared settings, folder preferences and catalog matching/rule management. The official catalog source is fixed. Watch mode remains deferred; background checks belong to the running GUI app. `scan` and `check` return JSON to the local caller; the CLI has no catalog-coverage report command or submission action. New discovery, classification, version checks and status fields must be supported and regression-tested in both GUI and CLI before an iteration is considered complete; visual-only features do not need a terminal equivalent.
 
@@ -105,7 +100,7 @@ The first release includes the read-only CLI and an optional Agent Skill. The ap
 
 For direct distribution, use an Xcode archive and Developer ID export with [`Apple/exportOptions.plist`](../../Apple/exportOptions.plist), then notarize the exported app, staple its ticket, and create the ZIP. A plain `xcodebuild build` can leave Sparkle helpers ad-hoc signed and is not a distribution artifact. Verified ZIPs and DMGs are published as this repository's versioned GitHub Releases assets. The app's stable client-facing signed feed and catalog URLs live on `updateatlas.alperenalan.com`; publication copies are staged and checked against those URLs.
 
-Scans remain read-only and run at launch, on request or on an explicitly enabled 1/6/12/24-hour schedule (default interval 6 hours). The schedule only runs while Update Atlas is running, including with its main window closed in the menu bar. It pauses during sleep, performs at most one overdue check after wake, avoids overlapping scans/install sessions and stops on Quit. Eligible standalone Stable Sparkle apps have an explicit GUI update action: their embedded HTTPS feed/EdDSA key and valid installed code signature are required, the app must be closed first, and Sparkle asks before downloading/installing. Homebrew-owned Stable items and supported Microsoft AutoUpdate apps additionally have explicit manager confirmation flows described below. App Store apps open their identity-matched product page. No real third-party installation has been verified yet. Firmware, full game-client breadth and CLI watch remain later scope. Scans share a time budget, report progress in the GUI and preserve the previous GUI inventory on cancellation; package subprocesses also enforce per-command deadlines and output limits.
+Scans remain read-only and run at launch, on request or on an explicitly enabled 1/3/6/12/24-hour schedule (default interval 6 hours). The schedule only runs while Update Atlas is running, including with its main window closed in the menu bar. It pauses during sleep, performs at most one overdue check after wake, avoids overlapping scans/install sessions and stops on Quit. Eligible standalone Stable Sparkle apps have an explicit GUI update action: their embedded HTTPS feed/EdDSA key and valid installed code signature are required, the app must be closed first, and Sparkle asks before downloading/installing. Homebrew-owned Stable items and supported Microsoft AutoUpdate apps additionally have explicit manager confirmation flows described below. App Store apps open their identity-matched product page. No real third-party installation has been verified yet. Firmware, full game-client breadth and CLI watch remain later scope. Scans share a time budget, report progress in the GUI and preserve the previous GUI inventory on cancellation; package subprocesses also enforce per-command deadlines and output limits.
 
 ## Publisher packages
 
@@ -186,6 +181,30 @@ schedule or notify; they already expose the same update facts used for notificat
 Native macOS permission/banner and end-to-end sleep/window behavior still need signed-app testing;
 service fixtures and a real AppKit timer are verified without changing the user's notification permission.
 
+## Installation and update history
+
+Update Atlas stores a local observation log named `installation-history-v1.json` in its UpdateAtlas
+folder under the user's Library Application Support directory.
+The first scan records a baseline without claiming that existing software was installed at that time.
+Later scans record a newly detected item, an item seen again after absence, or a changed installed version. A successful
+one-item reread after an update can record the version change immediately. The record is independent of update
+availability: a newer version offered by a publisher is not an installed update.
+
+The timestamp is when Update Atlas observed the item or version. It is not the time an installer ran, and earlier
+installation times cannot be reconstructed. Cancelled scans do not modify the log. The main window
+shows all events under **History**; each item's inspector shows that item's events.
+
+Some sources can stay unreadable, for example a folder that macOS protects. The log continues without them:
+
+- No item is marked absent while a source is unread.
+- When a source fails for the first time, that scan records nothing. If the next scan reads it again, no change is lost.
+- When it fails twice in a row, the log goes on without it. Unknown items in that scan, and in the scan that can
+  read the source again, join the baseline without an event, because they may have been installed all along.
+
+The history includes apps, games and other versioned software in the inventory, but excludes containers and virtual
+machines. The app does not upload this file. A missing file starts a fresh baseline; an unreadable or unsupported
+file is preserved and history writes stop with an in-app warning.
+
 ## Remote catalog contract
 
 The app reads a single HTTPS JSON document matching [`Assets/Contentgen/Catalog/catalog-v1.schema.json`](../../Assets/Contentgen/Catalog/catalog-v1.schema.json) from the fixed official URL `https://updateatlas.alperenalan.com/api/update-atlas/catalog-v1.json`. The catalog lives in `Web/site/api/update-atlas/catalog-v1.json` and is served as a static file.
@@ -209,7 +228,7 @@ Catalog entries may use the legacy singular `provider` field or an ordered `prov
 
 GitHub-backed monorepos can filter product-specific tag prefixes and extract a comparable semantic version from release names, avoiding stale `releases/latest` pointers and unrelated product tags. A `platformDownloadPage` provider can instead scope a version capture to one OS heading on an official download page; the bundled qBittorrent rule uses it so a Windows/Linux/source release cannot trigger a Mac update.
 
-See [`__Assets__/Docs/catalog.md`](../../__Assets__/Docs/catalog.md) for producer guidance and [`Assets/Contentgen/Catalog/example.catalog.json`](../../Assets/Contentgen/Catalog/example.catalog.json) for a minimal payload.
+See the [catalog guide](catalog.md) for producer guidance and [`Assets/Contentgen/Catalog/example.catalog.json`](../../Assets/Contentgen/Catalog/example.catalog.json) for a minimal payload.
 
 The local [catalog editor](../../Web/catalog-editor/README.md) provides searchable table and rule forms. It saves validated drafts outside Git and exports a complete JSON candidate for the existing staging and publication gates; it does not publish.
 
@@ -226,11 +245,12 @@ The local [catalog editor](../../Web/catalog-editor/README.md) provides searchab
 
 ## Repository
 
-- `Apple/UpdateAtlas/`: application source, editable `.icon` documents, and bundled bootstrap data.
+- `Apple/UpdateAtlas/`: application source and bundled bootstrap data.
 - `Apple/UpdateAtlas/Assets.xcassets/AppIcon.appiconset/`: generated icon sizes; its 1024 px PNG is the high-resolution source.
 - `Apple/UpdateAtlasTests/`: catalog transport, detection, version-provider, inventory presentation, and preference tests.
 - `Assets/Contentgen/Catalog/`: public remote-catalog contract and sample data.
-- `__Assets__/Docs/`: architecture, catalog, branding, design QA notes, and the changelog.
+- `Assets/Docs/`: architecture, technical notes, product sources, CLI and catalog contracts, translation records, and the changelog.
+- `Assets/Scripts/`: checks and release helpers.
 - `.github/`: CI, issue forms, pull-request guidance, and the contributing and security notes.
 
 ## License
@@ -255,4 +275,4 @@ Ollama CLI links are represented beneath the discovered Ollama app only when the
 resolved binary matches that app. A bounded, identity-checked app plist supplies the version;
 standalone binaries do not borrow it. The existing npm package cf is displayed as Cloudflare
 CLI (cf), retaining its provenance-derived ID and npm-owned update evidence. These additions
-do not introduce a CLI update action. See [the read-only probes](Ollama-Cloudflare-CLI-PoC.md).
+do not introduce a CLI update action. See [Product sources](Product-Sources.md#ollama-and-cloudflare-cli).

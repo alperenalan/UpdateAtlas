@@ -22,7 +22,7 @@ notes merge-base --is-ancestor "origin/$BRANCH" HEAD || {
   echo "Backup refused: remote has changes; reconcile without overwriting." >&2; exit 1;
 }
 for path in __Assets__/Archive/Management __Assets__/Archive/History __Assets__/Archive/QA \
-            __Assets__/Docs/Publishing.md __Assets__/Docs/Self-Maintenance.md .doclinks-ignore; do
+            Assets/Docs/Private .doclinks-ignore; do
   if [ -e "$ROOT/$path" ]; then
     notes add -f -- "$path"
   elif notes ls-files --error-unmatch -- "$path" >/dev/null 2>&1; then
@@ -32,7 +32,8 @@ done
 for path in PROJECT_PLAN.md PROJECT_DESIGN.md PROJECT_HANDOFF.md PROJECT_MARKET_RESEARCH.md \
             PROJECT_STRUCTURE_AND_FILES.md __Assets__/Docs/History __Assets__/Docs/plans \
             __Assets__/Docs/qa __Assets__/Docs/Backlog.md __Assets__/Docs/design-qa.md \
-            __Assets__/Docs/design-qa-build15.md; do
+            __Assets__/Docs/design-qa-build15.md __Assets__/Docs/Publishing.md \
+            __Assets__/Docs/Self-Maintenance.md; do
   if notes ls-files --error-unmatch -- "$path" >/dev/null 2>&1; then
     [ ! -e "$ROOT/$path" ] || {
       echo "Backup refused: obsolete management source is active: $path" >&2; exit 1;

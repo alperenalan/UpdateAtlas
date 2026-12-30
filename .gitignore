@@ -62,13 +62,7 @@ Apple/UpdateAtlas/Info.plist
 !/PROJECT_RULES.md
 __Assets__/Archive/
 /.doclinks-ignore
-__Assets__/Docs/History/
-__Assets__/Docs/plans/
-__Assets__/Docs/qa/
-__Assets__/Docs/Backlog.md
-__Assets__/Docs/design-qa*.md
-__Assets__/Docs/Publishing.md
-__Assets__/Docs/Self-Maintenance.md
+Assets/Docs/Private/
 
 # ---- the internal notes' own git directory (pushed to the private UpdateAtlas-archive repo)
 /.internal-notes.git/

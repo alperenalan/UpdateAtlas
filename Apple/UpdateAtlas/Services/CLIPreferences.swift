@@ -33,7 +33,8 @@ struct CLIPreferences {
                                      fallback: .bool(LaunchAtLoginSettings.defaultOpenInMenuBarOnly)),
         "background-checks": .init(key: "background-checks.enabled-v1", fallback: .bool(false)),
         "check-interval-hours": .init(key: "background-checks.interval-v1", fallback: .integer(6)),
-        "notifications": .init(key: "notifications.updates-enabled-v1", fallback: .bool(false)),
+        // The settings models are not in the CLI target; CLIContractTests compares these four with them.
+        "notifications": .init(key: "notifications.updates-enabled-v1", fallback: .bool(true)),
         "notification-sound": .init(key: "notifications.sound-enabled-v1", fallback: .bool(false))
     ]
     func settings() -> [String: Value] {

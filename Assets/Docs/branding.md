@@ -1,4 +1,16 @@
-# Company filter and logos
+# Branding
+
+## Application icon
+
+Update Atlas uses a single dark navy icon with a blue segmented package mark. The package represents the complete software inventory; separated top panels suggest multiple update sources being resolved into one coherent view.
+
+The high-resolution transparent source is `Apple/UpdateAtlas/Assets.xcassets/AppIcon.appiconset/icon_1024x1024.png`; Xcode consumes the generated 16–1024 px representations in that asset catalog for Finder, Dock, and application metadata.
+
+## Optional support link
+
+The sidebar uses a compact native support link, and the one-time reminder uses an SF Symbol. Both open Alperen's supplied Buy Me a Coffee page. The third-party Buy Me a Coffee button graphic was removed from the repository before relicensing.
+
+## Company names and logos
 
 The Company menu is in the Library’s More Filters menu. It contains only companies found in the current installed inventory. The Company column and menu show the name and a 16 pt symbol. Search matches software names and company names. A selected company narrows the table while retaining ancestor rows needed for the ownership tree.
 

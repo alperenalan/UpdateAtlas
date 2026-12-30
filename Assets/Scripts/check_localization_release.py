@@ -13,11 +13,11 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-REVIEWS = ROOT / "__Assets__/Docs/Localization/translation-reviews.tsv"
-RUNTIME_QA = ROOT / "__Assets__/Docs/Localization/runtime-qa.tsv"
-BASELINE = ROOT / "__Assets__/Docs/Localization/pre-review-baseline.json"
+REVIEWS = ROOT / "Assets/Docs/Localization/translation-reviews.tsv"
+RUNTIME_QA = ROOT / "Assets/Docs/Localization/runtime-qa.tsv"
+BASELINE = ROOT / "Assets/Docs/Localization/pre-review-baseline.json"
 BASELINE_SHA256 = "d76289426080e2263bd0e8a0926878a556c04e23ab2043a4e48999078604421c"
-DISMISSALS = ROOT / "__Assets__/Docs/Localization/review-dismissals.tsv"
+DISMISSALS = ROOT / "Assets/Docs/Localization/review-dismissals.tsv"
 REVIEW_FIELDS = ["item", "field", "hash", "source_hash", "reader", "date", "verdict", "note"]
 SECOND_READERS = {"openai", "anthropic"}
 APP_LOCALES = ("en", "tr", "ru", "de", "fr", "zh-Hans", "ja")

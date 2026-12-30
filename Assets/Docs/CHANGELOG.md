@@ -30,6 +30,7 @@ All notable changes to Update Atlas are documented here. The project follows sem
   have a working source again (Cursor, Docker Desktop, Tailscale, Wireshark and others). 6 discontinued apps
   and 16 apps without a verified source no longer claim to be checked.
 - An app is no longer called up to date because of a Homebrew entry that Homebrew has withdrawn.
+- `update-atlas settings` reports notifications as on when they were never changed, like the app does.
 - In a narrow window the buttons of an update move below its text instead of cutting the name and version.
 
 ### Changed

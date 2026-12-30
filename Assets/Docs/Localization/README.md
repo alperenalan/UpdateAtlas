@@ -67,12 +67,3 @@ tracked-source scan as its build command, and deploys `main` to production autom
 when a push touches `Web/` (watch path `Web/*`; Pages matches `*` recursively). Pushes outside
 `Web/` appear in the dashboard as skipped deployments, which is the filter working, not a stuck
 queue. Preview deployments are off.
-
-**Current state (2026-10-24):** current source has 776 referenced String Catalog keys with six
-filled translations and 63 site copy rows in seven languages. All 441 site cells have
-current-text reads from both required families; the site text gate passes. The app
-catalog has 1,084/4,656 current-text clearances. A signed Build35 QA ZIP was opened in
-seven languages; this was an existing-user main-window inspection, so no clean-user,
-all-surface archive-bound native QA pass is recorded. Bundled CLI
-human copy and the generated skill guide are English-only. The app localization
-release check therefore still fails.
