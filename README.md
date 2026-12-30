@@ -84,7 +84,8 @@ Its bundled CLI remains inside the Dev app for direct testing.
 ## How it works
 
 1. **Scan.** Update Atlas reads app bundles, package-manager records and game-library manifests
-   on your Mac. Nothing is executed from the apps it finds.
+   on your Mac. It asks package managers such as Homebrew and npm for their own lists and never
+   opens the apps it finds.
 2. **Identify.** Each item is matched by stable identifiers, such as bundle ID and code-signing
    team, never by display name, against built-in rules and a public, data-only
    [software catalog](Assets/Docs/catalog.md).
@@ -147,24 +148,42 @@ The Xcode project is generated: edit `Apple/project.yml`, not the `.xcodeproj`. 
 is off because Update Atlas has to read app bundles outside its container. More detail lives in
 [architecture](Assets/Docs/architecture.md) and the [technical notes](Assets/Docs/Technical-Notes.md).
 
-## Project workflow
+## Where things are
 
-Maintainer work uses [Jira ATLAS](https://alperen-alan.atlassian.net/jira/software/projects/ATLAS/boards/3)
-and the [Confluence project home](https://alperen-alan.atlassian.net/wiki/spaces/ATLAS/overview).
-Read the [working method](https://alperen-alan.atlassian.net/wiki/spaces/ATLAS/pages/3342376)
-and the relevant issue before starting. Public bug reports and contributions still use GitHub.
+| Looking for | Place |
+|---|---|
+| Bug reports, catalog requests, contributions | [GitHub issues](https://github.com/alperenalan/UpdateAtlas/issues) and [CONTRIBUTING](.github/CONTRIBUTING.md) |
+| What changed in each version | [Changelog](Assets/Docs/CHANGELOG.md) |
+| How the app works inside | [Architecture](Assets/Docs/architecture.md) and [technical notes](Assets/Docs/Technical-Notes.md) |
+| Where each product's versions come from | [Product sources](Assets/Docs/Product-Sources.md) |
+| Catalog and CLI contracts | [Catalog](Assets/Docs/catalog.md) and [CLI contract](Assets/Docs/CLI-Contract.md) |
+| Translations and who read them | [Localization](Assets/Docs/Localization/README.md) |
+| Rules for changing this repository | [PROJECT_RULES](PROJECT_RULES.md) |
+| Maintainer tasks and test records | [Jira ATLAS](https://alperen-alan.atlassian.net/jira/software/projects/ATLAS/boards/3) |
+| Maintainer decisions, design and research | [Confluence](https://alperen-alan.atlassian.net/wiki/spaces/ATLAS/overview), starting with the [working method](https://alperen-alan.atlassian.net/wiki/spaces/ATLAS/pages/3342376) |
 
-Ideas → To Do → In Progress → In Review → Waiting for Publish → Done.
-Accepted work stays in Waiting for Publish until its relevant release is public; Done needs
-dated live release evidence. Tasks, comments and QA belong in Jira; durable product, design and
-research knowledge belongs in Confluence. Do not create another Markdown plan or backlog.
+<details>
+<summary><b>The folder tree</b></summary>
 
-Code-linked contracts, localization ledgers, build/release tools and their inputs stay beside
-the source. Historical maintainer notes live only in the private archive repository. Original
-icon PNGs and private catalog drafts remain local and ignored; compiled app assets and public
-catalog sources stay in Git.
-Maintainer archive restoration and backup are documented in
-[Confluence](https://alperen-alan.atlassian.net/wiki/spaces/ATLAS/pages/3997699).
+```
+Apple/                  the macOS app and its command-line tool
+├── project.yml         what XcodeGen makes the Xcode project from
+├── UpdateAtlas/        App · CLI · Models · Services · ViewModels · Views · Resources
+└── UpdateAtlasTests/   the app's tests
+Web/                    the website, the update feed and the published catalog
+├── site/               what is live; its pages are generated
+├── site_copy.psv       the site's texts, seven languages
+├── generate_site.py    makes the pages from the texts
+├── catalog-contract/   the copy of the catalog contract the site is checked against
+└── catalog-editor/     a local page for preparing catalog changes
+Assets/                 everything around the app; no build ships it from here
+├── Contentgen/Catalog/ the catalog's schema and an example
+├── Docs/               the documents in the table above
+└── Scripts/            checks and release helpers
+.github/                CI, issue forms, contributing and security notes
+```
+
+</details>
 
 ## Contributing
 
