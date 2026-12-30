@@ -1,6 +1,6 @@
 # Remote Catalog
 
-The public contract is `__Assets__/Contentgen/Catalog/catalog-v1.schema.json`. Any producer may publish it: a Google Sheet exporter, GitHub Pages build, or a static HTTPS file.
+The public contract is `Assets/Contentgen/Catalog/catalog-v1.schema.json`. Any producer may publish it: a Google Sheet exporter, GitHub Pages build, or a static HTTPS file.
 
 ## Producer rules
 

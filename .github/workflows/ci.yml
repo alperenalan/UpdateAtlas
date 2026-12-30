@@ -19,10 +19,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Validate localization catalog and selected-language usage
         working-directory: .
-        run: python3 __Assets__/Scripts/Apple/check_localizations.py
+        run: python3 Assets/Scripts/check_localizations.py
       - name: Require Codex and Gemini review for new or changed translations
         working-directory: .
-        run: python3 __Assets__/Scripts/Apple/check_localization_release.py --scope changed
+        run: python3 Assets/Scripts/check_localization_release.py --scope changed
       - name: Verify generated seven-language site is current
         working-directory: .
         run: python3 Web/generate_site.py --check
@@ -31,7 +31,7 @@ jobs:
         run: node Web/catalog-contract/Scripts/validate_site_catalog.mjs
       - name: Check tracked public-source boundary
         working-directory: .
-        run: python3 __Assets__/Scripts/check_public_tree.py
+        run: python3 Assets/Scripts/check_public_tree.py
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate project
@@ -51,13 +51,13 @@ jobs:
           test "$(lipo -archs "$BUILD_DIR/Debug/Update Atlas.app/Contents/MacOS/Update Atlas")" = "arm64"
       - name: Test distribution channel validation
         working-directory: .
-        run: node --test __Assets__/Scripts/tests/*.test.mjs
+        run: node --test Assets/Scripts/tests/*.test.mjs
       - name: Validate bundled catalog against published v1 contract
         working-directory: .
         run: >-
           node --input-type=module -e
-          "import fs from 'node:fs'; import { validateCatalog } from './__Assets__/Scripts/validate_channels.mjs';
+          "import fs from 'node:fs'; import { validateCatalog } from './Assets/Scripts/validate_channels.mjs';
           console.log(validateCatalog(fs.readFileSync('Apple/UpdateAtlas/Resources/BootstrapCatalog.json')));"
       - name: Test archive extraction boundary
         working-directory: .
-        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s __Assets__/Scripts/tests -p "test_*.py"
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s Assets/Scripts/tests -p "test_*.py"

@@ -8,11 +8,11 @@ from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[3]
 SPEC = importlib.util.spec_from_file_location(
-    "localization_release", ROOT / "__Assets__/Scripts/Apple/check_localization_release.py")
+    "localization_release", ROOT / "Assets/Scripts/check_localization_release.py")
 GATE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(GATE)
 PREPARE_SPEC = importlib.util.spec_from_file_location(
-    "prepare_for_localization_test", ROOT / "__Assets__/Scripts/Apple/prepare_appcast.py")
+    "prepare_for_localization_test", ROOT / "Assets/Scripts/prepare_appcast.py")
 PREPARE = importlib.util.module_from_spec(PREPARE_SPEC)
 PREPARE_SPEC.loader.exec_module(PREPARE)
 

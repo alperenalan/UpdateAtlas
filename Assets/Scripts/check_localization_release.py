@@ -12,7 +12,7 @@ from pathlib import Path
 import re
 import sys
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[2]
 REVIEWS = ROOT / "__Assets__/Docs/Localization/translation-reviews.tsv"
 RUNTIME_QA = ROOT / "__Assets__/Docs/Localization/runtime-qa.tsv"
 BASELINE = ROOT / "__Assets__/Docs/Localization/pre-review-baseline.json"

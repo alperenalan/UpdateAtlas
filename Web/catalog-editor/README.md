@@ -30,7 +30,7 @@ değiştirirse eski sekmenin kaydı reddedilir. **JSON dışa aktar** aynı doğ
 tam katalog dosyasını indirir. Kaynak site dosyası ve paketlenmiş katalog editör tarafından
 asla değiştirilmez.
 
-İndirilen dosyayı mevcut [`stage_channel.py`](../../__Assets__/Scripts/Apple/stage_channel.py)
+İndirilen dosyayı mevcut [`stage_channel.py`](../../Assets/Scripts/stage_channel.py)
 akışına `--catalog` olarak verin. Bu adım canlı siteyi güncellemez: ürün sitesindeki
 değişiklik, içerik incelemesi, sahibin yayın onayı ve canlı SHA-256 karşılaştırması hâlâ
 zorunludur. Breaking şema değişiklikleri bu v1 editörünün kapsamı dışındadır.

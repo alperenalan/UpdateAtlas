@@ -6,7 +6,7 @@ import re
 import sys
 from collections import Counter
 
-ROOT = pathlib.Path(__file__).resolve().parents[3]
+ROOT = pathlib.Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "Apple/UpdateAtlas"
 CATALOG = SOURCE / "Resources/Localizable.xcstrings"
 LOCALES = ("tr", "ru", "de", "fr", "zh-Hans", "ja")

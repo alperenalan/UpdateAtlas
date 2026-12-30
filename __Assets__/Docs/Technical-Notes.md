@@ -188,11 +188,11 @@ service fixtures and a real AppKit timer are verified without changing the user'
 
 ## Remote catalog contract
 
-The app reads a single HTTPS JSON document matching [`__Assets__/Contentgen/Catalog/catalog-v1.schema.json`](../../__Assets__/Contentgen/Catalog/catalog-v1.schema.json) from the fixed official URL `https://updateatlas.alperenalan.com/api/update-atlas/catalog-v1.json`. The catalog lives in `Web/site/api/update-atlas/catalog-v1.json` and is served as a static file.
+The app reads a single HTTPS JSON document matching [`Assets/Contentgen/Catalog/catalog-v1.schema.json`](../../Assets/Contentgen/Catalog/catalog-v1.schema.json) from the fixed official URL `https://updateatlas.alperenalan.com/api/update-atlas/catalog-v1.json`. The catalog lives in `Web/site/api/update-atlas/catalog-v1.json` and is served as a static file.
 
 The catalog is data-only: it cannot contain shell commands or executable install recipes. Entries match bundle identifier first and may additionally constrain signing team and path suffix. A monotonically increasing `revision` prevents a previously cached catalog from being silently replaced by an older revision.
 
-To publish a complete new snapshot, stage and validate it with [`stage_channel.py`](../../__Assets__/Scripts/Apple/stage_channel.py), copy the staged catalog and hash contract into `Web/`, and run the catalog-gated site build. After publishing, compare the live HTTPS bytes with the staged hash. Keep the v1 URL available to installed clients if a later schema or host changes.
+To publish a complete new snapshot, stage and validate it with [`stage_channel.py`](../../Assets/Scripts/stage_channel.py), copy the staged catalog and hash contract into `Web/`, and run the catalog-gated site build. After publishing, compare the live HTTPS bytes with the staged hash. Keep the v1 URL available to installed clients if a later schema or host changes.
 
 Bundled rules work offline. At launch, before online checks and every six hours while the app process runs, the client:
 
@@ -209,7 +209,7 @@ Catalog entries may use the legacy singular `provider` field or an ordered `prov
 
 GitHub-backed monorepos can filter product-specific tag prefixes and extract a comparable semantic version from release names, avoiding stale `releases/latest` pointers and unrelated product tags. A `platformDownloadPage` provider can instead scope a version capture to one OS heading on an official download page; the bundled qBittorrent rule uses it so a Windows/Linux/source release cannot trigger a Mac update.
 
-See [`__Assets__/Docs/catalog.md`](../../__Assets__/Docs/catalog.md) for producer guidance and [`__Assets__/Contentgen/Catalog/example.catalog.json`](../../__Assets__/Contentgen/Catalog/example.catalog.json) for a minimal payload.
+See [`__Assets__/Docs/catalog.md`](../../__Assets__/Docs/catalog.md) for producer guidance and [`Assets/Contentgen/Catalog/example.catalog.json`](../../Assets/Contentgen/Catalog/example.catalog.json) for a minimal payload.
 
 The local [catalog editor](../../Web/catalog-editor/README.md) provides searchable table and rule forms. It saves validated drafts outside Git and exports a complete JSON candidate for the existing staging and publication gates; it does not publish.
 
@@ -221,7 +221,7 @@ The local [catalog editor](../../Web/catalog-editor/README.md) provides searchab
 - `UpdateDetectionEngine`: deterministic classification with provenance-first precedence.
 - `RemoteCatalogService`: transport, validation, rollback protection, and caching.
 - `AppInventoryViewModel`: presentation state, grouping, filtering, and scan orchestration.
-- `__Assets__/Contentgen/Catalog/`: public schema and an example producer output.
+- `Assets/Contentgen/Catalog/`: public schema and an example producer output.
 - `Web/catalog-editor/`: local browser editor for preparing validated catalog candidates.
 
 ## Repository
@@ -229,7 +229,7 @@ The local [catalog editor](../../Web/catalog-editor/README.md) provides searchab
 - `Apple/UpdateAtlas/`: application source, editable `.icon` documents, and bundled bootstrap data.
 - `Apple/UpdateAtlas/Assets.xcassets/AppIcon.appiconset/`: generated icon sizes; its tracked 1024 px PNG is byte-identical to the local high-resolution source in `__Assets__/Design/AppIcons/`.
 - `Apple/UpdateAtlasTests/`: catalog transport, detection, version-provider, inventory presentation, and preference tests.
-- `__Assets__/Contentgen/Catalog/`: public remote-catalog contract and sample data.
+- `Assets/Contentgen/Catalog/`: public remote-catalog contract and sample data.
 - `__Assets__/Docs/`: architecture, catalog, branding, design QA notes, and the changelog.
 - `.github/`: CI, issue forms, pull-request guidance, and the contributing and security notes.
 

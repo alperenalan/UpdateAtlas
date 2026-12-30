@@ -16,7 +16,7 @@ from urllib.parse import urlparse
 import xml.etree.ElementTree as ET
 import zipfile
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[2]
 SPARKLE = "http://www.andymatuschak.org/xml-namespaces/sparkle"
 # The existing Ed25519 key keeps its historical Keychain account name. This is
 # only a local key label; it is not the application's CFBundleIdentifier.
@@ -92,7 +92,7 @@ def prepare(archive, existing_feed, download_url, output, tools):
     validate_zip(archive)
     # A full catalog alone is insufficient: require two text readers and native QA
     # of this exact distributable before feed staging.
-    result = subprocess.run([sys.executable, str(ROOT / "__Assets__/Scripts/Apple/check_localization_release.py"),
+    result = subprocess.run([sys.executable, str(ROOT / "Assets/Scripts/check_localization_release.py"),
                              "--scope", "app", "--archive", str(archive)],
                             capture_output=True, text=True, timeout=120)
     if result.returncode:

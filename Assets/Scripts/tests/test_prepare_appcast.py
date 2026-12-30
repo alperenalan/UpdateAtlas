@@ -7,7 +7,7 @@ import unittest
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[3]
-SPEC = importlib.util.spec_from_file_location('prepare', ROOT / '__Assets__/Scripts/Apple/prepare_appcast.py')
+SPEC = importlib.util.spec_from_file_location('prepare', ROOT / 'Assets/Scripts/prepare_appcast.py')
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 

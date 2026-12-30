@@ -30,7 +30,7 @@ Edit `Apple/project.yml`, then regenerate the Xcode project. Do not hand-edit th
 
 ## Catalog contributions
 
-Catalog changes should include the vendor's canonical source, a stable bundle identifier, and signing-team evidence when available. Validate entries against `__Assets__/Contentgen/Catalog/catalog-v1.schema.json` and explain how the source was verified.
+Catalog changes should include the vendor's canonical source, a stable bundle identifier, and signing-team evidence when available. Validate entries against `Assets/Contentgen/Catalog/catalog-v1.schema.json` and explain how the source was verified.
 
 ## Pull requests
 

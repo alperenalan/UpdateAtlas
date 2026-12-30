@@ -10,15 +10,15 @@ import tempfile
 import xml.etree.ElementTree as ET
 
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[2]
 SCRATCH = ROOT / ".temporary_files"
-VALIDATOR = ROOT / "__Assets__/Scripts/validate_channels.mjs"
+VALIDATOR = ROOT / "Assets/Scripts/validate_channels.mjs"
 BUNDLED = ROOT / "Apple/UpdateAtlas/Resources/BootstrapCatalog.json"
 SITE_CONTRACT = {
-    Path("Scripts/validate_channels.mjs"): ROOT / "__Assets__/Scripts/validate_channels.mjs",
-    Path("Scripts/validate_site_catalog.mjs"): ROOT / "__Assets__/Scripts/validate_site_catalog.mjs",
+    Path("Scripts/validate_channels.mjs"): ROOT / "Assets/Scripts/validate_channels.mjs",
+    Path("Scripts/validate_site_catalog.mjs"): ROOT / "Assets/Scripts/validate_site_catalog.mjs",
     Path("Contentgen/Catalog/catalog-v1.schema.json"):
-        ROOT / "__Assets__/Contentgen/Catalog/catalog-v1.schema.json",
+        ROOT / "Assets/Contentgen/Catalog/catalog-v1.schema.json",
     Path("Contentgen/Catalog/BootstrapCatalog.json"): BUNDLED,
 }
 FEED_RELATIVE = Path("appcast.xml")

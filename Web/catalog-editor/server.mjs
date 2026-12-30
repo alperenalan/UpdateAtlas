@@ -7,13 +7,13 @@ import { randomBytes, randomUUID, createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { validateCatalog } from '../../__Assets__/Scripts/validate_channels.mjs';
+import { validateCatalog } from '../../Assets/Scripts/validate_channels.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');
 const BUNDLED = resolve(ROOT, 'Apple/UpdateAtlas/Resources/BootstrapCatalog.json');
 const SITE = resolve(ROOT, 'Web/site/api/update-atlas/catalog-v1.json');
-const DRAFT = resolve(ROOT, '__Assets__/Contentgen/Catalog/private/editor-draft.json');
+const DRAFT = resolve(ROOT, 'Assets/Contentgen/Catalog/private/editor-draft.json');
 const LIMIT = 2 * 1024 * 1024;
 const ASSETS = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
@@ -99,7 +99,7 @@ export async function createEditor({ sourcePath = existsSync(SITE) ? SITE : BUND
       }
       if (request.method === 'GET' && url.pathname === '/api/state') {
         const [sourceBytes, bundled, schema] = await Promise.all([readFile(sourcePath), readJSON(BUNDLED),
-          readJSON(resolve(ROOT, '__Assets__/Contentgen/Catalog/catalog-v1.schema.json'))]);
+          readJSON(resolve(ROOT, 'Assets/Contentgen/Catalog/catalog-v1.schema.json'))]);
         const source = JSON.parse(sourceBytes);
         const draftBytes = existsSync(draftPath) ? await readFile(draftPath) : null;
         const catalog = draftBytes ? JSON.parse(draftBytes) : source;

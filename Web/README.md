@@ -40,7 +40,7 @@ App screenshots live in `site/assets/shots/` as `main-light.png`/`main-dark.png`
 ## Publishing a catalog revision
 
 Every published snapshot must raise `revision` and keep every existing entry ID. Stage and
-validate it with `__Assets__/Scripts/Apple/stage_channel.py`, copy the staged catalog and its
+validate it with `Assets/Scripts/stage_channel.py`, copy the staged catalog and its
 contract into `Web/`, deploy, then compare the live bytes with the staged SHA-256. See the
 [catalog guide](../__Assets__/Docs/catalog.md). The local [catalog editor](catalog-editor/README.md)
 helps prepare a candidate; it never publishes.

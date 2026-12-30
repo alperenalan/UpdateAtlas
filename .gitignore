@@ -6,10 +6,10 @@ __Builds__/
 __Assets__/Design/
 
 # ---- the regenerable half of the mixed buckets
-__Assets__/Contentgen/Raw/
+Assets/Contentgen/Raw/
 # catalog working files: generated output and private drafts stay out of the public contract
-__Assets__/Contentgen/Catalog/generated/
-__Assets__/Contentgen/Catalog/private/
+Assets/Contentgen/Catalog/generated/
+Assets/Contentgen/Catalog/private/
 
 # ---- secrets: never, anywhere in the tree. Each real secrets file has a committed
 # ---- example beside it (Secrets.example.xcconfig, .env.example) with the keys and no values.

@@ -13,7 +13,7 @@ decided 2026-10-25); the gate reports them as notes, not blockers.
 1. Add app-owned text to the String Catalog in all six translations, or site text to all
    seven columns in `site_copy.psv`. Use a full message with placeholders rather than
    assembling English fragments. Keep persisted and protocol identifiers unchanged.
-2. Run `python3 __Assets__/Scripts/Apple/check_localizations.py` and
+2. Run `python3 Assets/Scripts/check_localizations.py` and
    `python3 Web/generate_site.py --check`. The first check catches missing catalog
    translations, leading or trailing spaces, obsolete keys, placeholder differences
    and many uncataloged SwiftUI literals. Its
@@ -56,12 +56,12 @@ decided 2026-10-25); the gate reports them as notes, not blockers.
 Before preparing an appcast, run:
 
 ```sh
-python3 __Assets__/Scripts/Apple/check_localization_release.py --scope app --archive PATH_TO_SIGNED_ZIP
+python3 Assets/Scripts/check_localization_release.py --scope app --archive PATH_TO_SIGNED_ZIP
 ```
 
 `prepare_appcast.py` runs that same gate. Before pushing site changes, run
 `python3 Web/generate_site.py --check` and
-`python3 __Assets__/Scripts/Apple/check_localization_release.py --scope site`.
+`python3 Assets/Scripts/check_localization_release.py --scope site`.
 The Git-connected `updateatlas-git` Pages project runs both checks and the
 tracked-source scan as its build command, and deploys `main` to production automatically
 when a push touches `Web/` (watch path `Web/*`; Pages matches `*` recursively). Pushes outside

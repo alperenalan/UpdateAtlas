@@ -18,4 +18,4 @@ jobs:
           curl --fail --silent --show-error --max-time 30 https://updateatlas.alperenalan.com/appcast.xml -o .temporary_files/channels/appcast.xml
           curl --fail --silent --show-error --max-time 30 https://updateatlas.alperenalan.com/api/update-atlas/catalog-v1.json -o .temporary_files/channels/catalog.json
       - name: Verify signed feed, Stable policy and catalog
-        run: node __Assets__/Scripts/validate_channels.mjs .temporary_files/channels/appcast.xml .temporary_files/channels/catalog.json
+        run: node Assets/Scripts/validate_channels.mjs .temporary_files/channels/appcast.xml .temporary_files/channels/catalog.json

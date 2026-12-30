@@ -11,7 +11,7 @@ from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[3]
-SPEC = importlib.util.spec_from_file_location('stage_channel', ROOT / '__Assets__/Scripts/Apple/stage_channel.py')
+SPEC = importlib.util.spec_from_file_location('stage_channel', ROOT / 'Assets/Scripts/stage_channel.py')
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 
