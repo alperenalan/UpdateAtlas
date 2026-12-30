@@ -9,6 +9,7 @@ final class AppInventoryViewModel: ObservableObject {
     @Published private(set) var directInstallRemnants: [DirectInstallRemnant] = []
     @Published private(set) var isScanning = false
     @Published private(set) var isForegroundScan = false
+    @Published private(set) var isRemoving = false
     @Published private(set) var isSupportReminderPresented = false
     @Published private(set) var lastScanDate: Date?
     @Published private(set) var catalogSnapshot: CatalogSnapshot? {
@@ -19,6 +20,7 @@ final class AppInventoryViewModel: ObservableObject {
     @Published private(set) var scanPhase: String = ""
     @Published private(set) var historyEvents: [InstallationHistoryEvent] = []
     @Published private(set) var historyError: String?
+    @Published private(set) var notesError: String?
     let liveScan = LiveScan()
     private var completedScanSequence = 0
     private var pendingNotificationIDs: [String]?
@@ -77,6 +79,7 @@ final class AppInventoryViewModel: ObservableObject {
     private let catalogService: RemoteCatalogService
     private let updateChecker: UpdateCheckService
     private var historyStore: InstallationHistoryStore
+    private var notesStore: LibraryNotesStore
 
     init(
         scanner: ApplicationScanner = ApplicationScanner(),
@@ -85,7 +88,8 @@ final class AppInventoryViewModel: ObservableObject {
         updateChecker: UpdateCheckService = UpdateCheckService(),
         initialApplications: [InstalledApplication] = [],
         supportPreferences: SupportPreferences = SupportPreferences(),
-        historyStore: InstallationHistoryStore? = nil
+        historyStore: InstallationHistoryStore? = nil,
+        notesStore: LibraryNotesStore? = nil
     ) {
         self.supportPreferences = supportPreferences
         self.scanner = scanner
@@ -94,6 +98,9 @@ final class AppInventoryViewModel: ObservableObject {
         self.updateChecker = updateChecker
         self.historyStore = historyStore ?? InstallationHistoryStore(
             fileURL: initialApplications.isEmpty ? InstallationHistoryStore.defaultURL : nil
+        )
+        self.notesStore = notesStore ?? LibraryNotesStore(
+            fileURL: initialApplications.isEmpty ? LibraryNotesStore.defaultURL : nil
         )
         let savedMode = UserDefaults.standard.string(forKey: GroupingMode.defaultsKey)
         groupingMode = GroupingMode(rawValue: savedMode ?? "") ?? .mechanismStatus
@@ -121,6 +128,51 @@ final class AppInventoryViewModel: ObservableObject {
 
     var selectedApplication: InstalledApplication? {
         applications.first(where: { $0.id == selectedApplicationID })
+    }
+
+    // MARK: - Notes and favorites
+
+    func note(for application: InstalledApplication) -> String { notesStore.entry(for: application)?.note ?? "" }
+    func isFavorite(_ application: InstalledApplication) -> Bool { notesStore.entry(for: application)?.isFavorite == true }
+
+    func setNote(_ note: String, for application: InstalledApplication) {
+        changeNotes(of: application) { $0.note = note }
+    }
+
+    func toggleFavorite(_ application: InstalledApplication) {
+        changeNotes(of: application) { $0.isFavorite.toggle() }
+        clearSelectionIfHidden()
+    }
+
+    private func changeNotes(of application: InstalledApplication, _ change: (inout LibraryNotesStore.Entry) -> Void) {
+        objectWillChange.send()
+        do {
+            try notesStore.update(application, change)
+            notesError = nil
+        } catch {
+            notesError = AppL10n.text("Your notes could not be read or saved.")
+        }
+    }
+
+    // MARK: - Removal
+
+    /// Only the app itself goes to the Trash, and its row disappears once it is really gone from its place.
+    func requestRemoval(of application: InstalledApplication) {
+        guard !isScanning, !isRemoving, DirectUpdateService.shared.activeApplicationID == nil else { return }
+        isRemoving = true
+        Task {
+            let outcome = await ApplicationRemovalService.remove(application)
+            if outcome == .removed { forgetRemoved(application) }
+            isRemoving = false
+            await ApplicationRemovalService.report(outcome, for: application)
+        }
+    }
+
+    func forgetRemoved(_ application: InstalledApplication) {
+        guard !application.existsOnDisk else { return }
+        if selectedApplicationID == application.id { selectedApplicationID = nil }
+        applications.removeAll { $0.id == application.id || $0.path.hasPrefix(application.path + "/") }
+        UpdateAtlasMenuBarController.shared.refresh()
     }
 
     func historyEvents(for applicationID: String) -> [InstallationHistoryEvent] {
@@ -433,15 +485,32 @@ final class AppInventoryViewModel: ObservableObject {
         }
     }
 
+    var personalFilters: [InventoryFilter] {
+        PersonalList.allCases.map { list in
+            InventoryFilter(id: list.id, title: list.title, symbolName: list.symbolName,
+                            count: applications.lazy.filter { self.includes($0, in: list) }.count, kind: .personal(list))
+        }
+    }
+
+    private func includes(_ application: InstalledApplication, in list: PersonalList) -> Bool {
+        switch list {
+        case .favorites: isFavorite(application)
+        case .unopened: application.isUnopened
+        }
+    }
+
     var filters: [InventoryFilter] {
-        categoryFilters + libraryFilters + updateStatusFilters + updateStatsFilters + gameFilters
+        personalFilters + categoryFilters + libraryFilters + updateStatusFilters + updateStatsFilters + gameFilters
             + packageManagerFilters + groupingFilters
     }
 
     /// The filters of the library's toolbar menu: everything without a permanent row in the sidebar.
     var specialFilters: [InventoryFilter] {
         filters.filter { filter in
-            if case .category = filter.kind { return false }
+            switch filter.kind {
+            case .category, .personal: return false
+            default: break
+            }
             return filter.id != InventoryScope.allInOne.id && filter.id != DefaultInventoryView.updateAvailable.filterID
         }
     }
@@ -508,6 +577,8 @@ final class AppInventoryViewModel: ObservableObject {
             return mechanism.explanation
         case .category(let category):
             return category.title
+        case .personal(let list):
+            return list.explanation
         case .brand(let name):
             return String(format: String(localized: "Installed software associated with %@.", bundle: AppL10n.bundle, locale: AppL10n.locale), name)
         case .updateStat(.applications):
@@ -545,6 +616,8 @@ final class AppInventoryViewModel: ObservableObject {
                 matchesFilter = companyName(for: application) == name
             case .category(let category):
                 matchesFilter = LibraryCategory(application) == category
+            case .personal(let list):
+                matchesFilter = includes(application, in: list)
             }
 
             let matchesCompany = selectedCompany == nil || companyName(for: application) == selectedCompany
@@ -552,8 +625,15 @@ final class AppInventoryViewModel: ObservableObject {
             let matchesSearch = query.isEmpty
                 || application.name.localizedCaseInsensitiveContains(query)
                 || companyName(for: application)?.localizedCaseInsensitiveContains(query) == true
+                || searchableText(of: application).contains { $0.localizedCaseInsensitiveContains(query) }
             return matchesFilter && matchesCompany && matchesSearch
         }
+    }
+
+    /// What people remember when the name is gone: what it is for, and what they wrote about it.
+    private func searchableText(of application: InstalledApplication) -> [String] {
+        [application.localFacts.category?.title, application.packageProvenance?.summary, note(for: application)]
+            .compactMap { $0 }
     }
 
     private var matchingApplications: [InstalledApplication] {
@@ -562,7 +642,7 @@ final class AppInventoryViewModel: ObservableObject {
         let directlyMatched = directlyMatchedApplications
         var includedIDs = Set(directlyMatched.map(\.id))
         switch selectedFilter {
-        case .updateAvailability(.upToDate), .category:
+        case .updateAvailability(.upToDate), .category, .personal:
             // An outdated owner must not appear in Up to Date just to provide hierarchy,
             // and a category shows exactly the items its chip counts.
             break
@@ -708,6 +788,16 @@ final class AppInventoryViewModel: ObservableObject {
         }
     }
 
+    /// The ready updates that Update Atlas can install itself after one confirmation.
+    var batchUpdates: [InstalledApplication] { UpdateBatch.items(from: readyUpdates) }
+
+    func requestAllUpdates() {
+        guard !isScanning else { return }
+        DirectUpdateService.shared.requestUpdates(batchUpdates, current: { [weak self] id in
+            self?.applications.first { $0.id == id }
+        }, refresh: { [weak self] application in await self?.refreshApplication(application) })
+    }
+
     /// A completed installer refreshes one installation, never the whole inventory.
     /// Injectable dependencies let tests prove that unrelated rows/sources stay untouched.
     func refreshApplication(
@@ -745,7 +835,8 @@ final class AppInventoryViewModel: ObservableObject {
                     throw ApplicationRefreshService.Failure.identityChanged
                 }
                 guard !Task.isCancelled, !control.shouldStop else { self.finishInterruptedScan(control); return }
-                self.applyApplicationRefresh(updated)
+                let described = await LocalFactsReader.adding(to: [updated])
+                self.applyApplicationRefresh(described.first ?? updated)
             } catch {
                 guard !Task.isCancelled, !control.shouldStop else { self.finishInterruptedScan(control); return }
                 // Keep the row/identity but replace its stale success/update result with a failure.
@@ -826,6 +917,7 @@ final class AppInventoryViewModel: ObservableObject {
         let checked = await updateChecker.check(detected, control: control, checked: { id, result in
             Task { @MainActor in live.finished(id, result, generation: generation) }
         })
+        let described = await LocalFactsReader.adding(to: checked)
         guard !Task.isCancelled, !control.shouldStop else { finishInterruptedScan(control); return }
 
         let scanDate = Date()
@@ -838,7 +930,7 @@ final class AppInventoryViewModel: ObservableObject {
             historyError = String(localized: "History could not be read or saved.", bundle: AppL10n.bundle, locale: AppL10n.locale)
         }
         catalogSnapshot = snapshot
-        applications = checked
+        applications = described
         directInstallRemnants = scanResult.directInstallRemnants
         lastScanDate = scanDate
         expandedManagerIDs = []
@@ -1141,6 +1233,7 @@ final class AppInventoryViewModel: ObservableObject {
     }
 
     private func orderedWithBranchesFirst(_ lhs: InstalledApplication, _ rhs: InstalledApplication) -> Bool {
+        guard !sortColumn.ranksEveryItem else { return ordered(lhs, rhs) }
         let leftHasChildren = childrenByParentID[lhs.id]?.isEmpty == false
         let rightHasChildren = childrenByParentID[rhs.id]?.isEmpty == false
         if leftHasChildren != rightHasChildren { return leftHasChildren }
@@ -1150,6 +1243,18 @@ final class AppInventoryViewModel: ObservableObject {
     private func ordered(_ lhs: InstalledApplication, _ rhs: InstalledApplication) -> Bool {
         let comparison: ComparisonResult
         switch sortColumn {
+        case .lastOpened:
+            // An app without a recorded opening is the first candidate for a forgotten one.
+            func date(_ item: InstalledApplication) -> Date? {
+                item.localFacts.lastOpenedAt ?? (item.localFacts.hasNoRecordedOpening ? .distantPast : nil)
+            }
+            return ranked(lhs, rhs, by: date)
+        case .added: return ranked(lhs, rhs) { $0.localFacts.addedAt }
+        case .size: return ranked(lhs, rhs) { $0.localFacts.sizeBytes }
+        case .category:
+            let titles = (lhs.localFacts.category?.title, rhs.localFacts.category?.title)
+            guard let left = titles.0, let right = titles.1 else { return ranked(lhs, rhs) { $0.localFacts.category?.title } }
+            comparison = left.localizedStandardCompare(right)
         case .name:
             comparison = lhs.name.localizedStandardCompare(rhs.name)
         case .company:
@@ -1177,6 +1282,17 @@ final class AppInventoryViewModel: ObservableObject {
             return lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending
         }
         return sortAscending ? comparison == .orderedAscending : comparison == .orderedDescending
+    }
+
+    /// Unknown values stay at the end in both directions.
+    private func ranked<Value: Comparable>(_ lhs: InstalledApplication, _ rhs: InstalledApplication,
+                                           by value: (InstalledApplication) -> Value?) -> Bool {
+        switch (value(lhs), value(rhs)) {
+        case (let left?, let right?) where left != right: return sortAscending ? left < right : left > right
+        case (.some, nil): return true
+        case (nil, .some): return false
+        default: return lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending
+        }
     }
 
     private func openSourceSortValue(_ application: InstalledApplication) -> String {

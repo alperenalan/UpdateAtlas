@@ -12,11 +12,14 @@ struct InspectorView: View {
             if let application = viewModel.selectedApplication {
                 Form {
                     Section { identity(application) }
-                    Section {
-                        ForEach(EvidenceStep.steps(for: application)) { EvidenceStepRow(step: $0) }
+                    // An update comes first; otherwise the question is what this item is.
+                    if application.updateCheck.availability == .updateAvailable {
+                        updateSections(application)
+                        personalSections(application)
+                    } else {
+                        personalSections(application)
+                        updateSections(application)
                     }
-                    whatsNew(application)
-                    Section { actions(application) }
                     Section {
                         DisclosureGroup("Technical Details", isExpanded: $isTechnicalDetailsExpanded) {
                             VStack(alignment: .leading, spacing: 10) {
@@ -42,6 +45,32 @@ struct InspectorView: View {
         .accessibilityLabel(AppL10n.text("Details"))
     }
 
+    @ViewBuilder
+    private func updateSections(_ application: InstalledApplication) -> some View {
+        Section {
+            ForEach(EvidenceStep.steps(for: application)) { EvidenceStepRow(step: $0) }
+        }
+        whatsNew(application)
+        Section { actions(application) }
+    }
+
+    @ViewBuilder
+    private func personalSections(_ application: InstalledApplication) -> some View {
+        LocalFactsSection(application: application)
+        NoteSection(application: application, viewModel: viewModel)
+    }
+
+    private func favoriteButton(_ application: InstalledApplication) -> some View {
+        let isFavorite = viewModel.isFavorite(application)
+        let title = isFavorite ? AppL10n.text("Remove from Favorites") : AppL10n.text("Add to Favorites")
+        return Button { viewModel.toggleFavorite(application) } label: {
+            Label(title, systemImage: isFavorite ? "star.fill" : "star").labelStyle(.iconOnly)
+                .foregroundStyle(isFavorite ? AnyShapeStyle(.yellow) : AnyShapeStyle(.secondary))
+        }
+        .buttonStyle(.borderless)
+        .help(title)
+    }
+
     private func identity(_ application: InstalledApplication) -> some View {
         HStack(spacing: 12) {
             ApplicationIcon(application: application, size: 48)
@@ -54,6 +83,7 @@ struct InspectorView: View {
                 }
             }
             Spacer(minLength: 0)
+            favoriteButton(application)
             links(application)
         }
     }
@@ -280,9 +310,30 @@ struct InspectorView: View {
                 }
                 wide(AppL10n.text("Show in Finder")) { viewModel.showInFinder(application) }
                     .disabled(!application.existsOnDisk)
+                removal(application)
             }
         }
         .controlSize(.large)
+    }
+
+    /// Only an installation that nothing else manages can be moved to the Trash here.
+    @ViewBuilder
+    private func removal(_ application: InstalledApplication) -> some View {
+        switch RemovalPolicy(for: application) {
+        case .moveToTrash:
+            wide(AppL10n.text("Move to Trash…")) { viewModel.requestRemoval(of: application) }
+                .disabled(viewModel.isScanning || viewModel.isRemoving || directUpdater.activeApplicationID != nil)
+        case .homebrew(let command):
+            explanation(AppL10n.text("Homebrew installed this app. Remove it with Homebrew, so that its records stay correct."))
+            wide(AppL10n.text("Copy remove command")) {
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(command, forType: .string)
+            }
+            .help(command)
+        case .manager(let name):
+            explanation(String(format: AppL10n.text("To remove it, use %@."), name))
+        case nil: EmptyView()
+        }
     }
 
     private func wide(_ title: String, action: @escaping () -> Void) -> some View {
@@ -306,6 +357,10 @@ struct InspectorView: View {
                     viewModel.openManager(for: application)
                 }
                 .disabled(directUpdater.activeApplicationID == application.id)
+            }
+            if application.updateCheck.availability == .updateAvailable, RemovalPolicy(for: application) == .moveToTrash {
+                Button(AppL10n.text("Move to Trash…")) { viewModel.requestRemoval(of: application) }
+                    .disabled(viewModel.isScanning || viewModel.isRemoving || directUpdater.activeApplicationID != nil)
             }
             if application.mechanism == .appStore {
                 Button("Open App Store Page") { viewModel.openAppStore(for: application) }

@@ -1,0 +1,259 @@
+import Foundation
+import Testing
+@testable import UpdateAtlas
+
+@Suite("Facts, notes, lists and removal")
+@MainActor
+struct SoftwareAtlasTests {
+    private let now = Date(timeIntervalSince1970: 1_800_000_000)
+    private func days(_ count: Double) -> Date { now.addingTimeInterval(-count * 86_400) }
+
+    private func item(_ name: String, path: String? = nil, bundle: String? = nil, kind: InventoryItemKind = .application,
+                      platform: GamePlatformKind? = nil, manager: (id: String, name: String)? = nil,
+                      package: PackageProvenance? = nil, facts: LocalFacts = LocalFacts()) -> InstalledApplication {
+        var application = InstalledApplication(
+            inventoryID: "application:" + (path ?? "/Applications/\(name).app"), path: path ?? "/Applications/\(name).app",
+            name: name, bundleIdentifier: bundle ?? "test.\(name)", displayVersion: "1.0", buildVersion: "1",
+            teamIdentifier: nil, status: .supported, mechanism: .sparkle, mechanismName: "Sparkle", confidence: .high,
+            evidence: [], parentManagerBundleIdentifier: manager?.id, parentManagerName: manager?.name, vendorURL: nil,
+            catalogEntryID: nil, notes: "", kind: kind, gamePlatform: platform, packageProvenance: package)
+        application.localFacts = facts
+        return application
+    }
+
+    private func cask(_ token: String, summary: String? = nil) -> PackageProvenance {
+        PackageProvenance(identifier: token, manager: .homebrewCask, managerExecutablePath: "/opt/homebrew/bin/brew",
+                          installLocation: nil, explicitlyInstalled: true, homepage: nil, summary: summary, isOutdated: false)
+    }
+
+    /// A real bundle in the project's scratch folder, never in an Applications folder.
+    private func makeApp(_ name: String, bundle: String) throws -> URL {
+        let root = URL(fileURLWithPath: testSettingsName("app")), app = root.appendingPathComponent("\(name).app")
+        try FileManager.default.createDirectory(at: app.appendingPathComponent("Contents"), withIntermediateDirectories: true)
+        let info: [String: Any] = ["CFBundleIdentifier": bundle, "LSApplicationCategoryType": "public.app-category.video"]
+        try PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0)
+            .write(to: app.appendingPathComponent("Contents/Info.plist"))
+        return app
+    }
+
+    // MARK: - Facts
+
+    @Test("A publisher's category is read, a game genre counts as a game, anything else stays unknown")
+    func categories() {
+        #expect(SoftwareCategory(declared: "public.app-category.developer-tools") == .developerTools)
+        #expect(SoftwareCategory(declared: "public.app-category.board-games") == .games)
+        #expect(SoftwareCategory(declared: "public.app-category.games") == .games)
+        for value in [nil, "", "video", "public.app-category.", "public.app-category.new-thing"] as [String?] {
+            #expect(SoftwareCategory(declared: value) == nil)
+        }
+    }
+
+    @Test("Only a known, old date makes an app look forgotten")
+    func unopened() {
+        #expect(!LocalFacts().isUnopened(at: now))
+        #expect(!LocalFacts(lastOpenedAt: days(29.9)).isUnopened(at: now))
+        #expect(LocalFacts(lastOpenedAt: days(30)).isUnopened(at: now))
+        #expect(!LocalFacts(addedAt: days(3)).isUnopened(at: now))
+        #expect(LocalFacts(addedAt: days(40)).isUnopened(at: now))
+        #expect(!LocalFacts(lastOpenedAt: days(1), addedAt: days(400)).isUnopened(at: now))
+        #expect(LocalFacts(addedAt: days(3)).hasNoRecordedOpening)
+        #expect(!LocalFacts().hasNoRecordedOpening)
+    }
+
+    @Test("A running app is in use, whatever date macOS recorded")
+    func runningApp() throws {
+        let app = try makeApp("Runner", bundle: "test.runner")
+        defer { try? FileManager.default.removeItem(at: app.deletingLastPathComponent()) }
+        let path = app.resolvingSymlinksInPath().path
+        #expect(LocalFactsReader.read(appAt: app.path, runningPaths: [path], now: now).lastOpenedAt == now)
+        let closed = LocalFactsReader.read(appAt: app.path, runningPaths: [], now: now)
+        #expect(closed.lastOpenedAt != now)
+        #expect(closed.category == .video)
+    }
+
+    @Test("Unknown values stay at the end in both directions")
+    func sorting() {
+        let model = AppInventoryViewModel(initialApplications: [
+            item("Package"), item("Old", facts: LocalFacts(lastOpenedAt: days(90), addedAt: days(100), sizeBytes: 10)),
+            item("New", facts: LocalFacts(lastOpenedAt: days(1), addedAt: days(2), sizeBytes: 500)),
+            item("Never", facts: LocalFacts(addedAt: days(50), sizeBytes: 90))
+        ])
+        model.selectedFilterID = InventoryScope.allInOne.id
+        func order(_ column: InventoryColumn, _ ascending: Bool) -> [String] {
+            model.sortColumn = column
+            model.sortAscending = ascending
+            return model.visibleApplications.map(\.name)
+        }
+        #expect(order(.lastOpened, true) == ["Never", "Old", "New", "Package"])
+        #expect(order(.lastOpened, false) == ["New", "Old", "Never", "Package"])
+        #expect(order(.size, false) == ["New", "Never", "Old", "Package"])
+        #expect(order(.added, true) == ["Old", "Never", "New", "Package"])
+    }
+
+    // MARK: - Lists and search
+
+    @Test("The two personal lists show exactly what they count and leave out Apple's apps and packages")
+    func personalLists() {
+        let old = LocalFacts(lastOpenedAt: Date().addingTimeInterval(-60 * 86_400), addedAt: .distantPast)
+        let kept = item("Kept", facts: old)
+        let model = AppInventoryViewModel(initialApplications: [
+            kept, item("Chess", bundle: "com.apple.Chess", facts: old), item("tool", kind: .package, facts: old), item("Fresh")
+        ])
+        model.toggleFavorite(model.applications[3])
+        #expect(model.personalFilters.map(\.count) == [1, 1])
+        model.openFilter(PersonalList.unopened.id)
+        #expect(model.visibleApplications.map(\.name) == ["Kept"])
+        model.openFilter(PersonalList.favorites.id)
+        #expect(model.visibleApplications.map(\.name) == ["Fresh"])
+        #expect(!model.specialFilters.contains { $0.id.hasPrefix("personal.") })
+        model.toggleFavorite(model.applications[3])
+        #expect(model.visibleApplications.isEmpty)
+    }
+
+    @Test("Search finds an item by its note, its category and its package description")
+    func search() {
+        let noted = item("Handbrake"), model = AppInventoryViewModel(initialApplications: [
+            noted, item("IINA", facts: LocalFacts(category: .weather)), item("ffmpeg", package: cask("ffmpeg", summary: "Record and convert audio"))
+        ])
+        model.selectedFilterID = InventoryScope.allInOne.id
+        model.setNote("For the holiday films", for: noted)
+        for (query, name) in [("holiday", "Handbrake"), (SoftwareCategory.weather.title, "IINA"), ("convert", "ffmpeg")] {
+            model.searchText = query
+            #expect(model.visibleApplications.map(\.name) == [name])
+        }
+    }
+
+    // MARK: - Notes
+
+    @Test("A note survives a restart, a move and an uninstall, and an empty entry is dropped")
+    func notesPersist() throws {
+        let file = URL(fileURLWithPath: testSettingsName("notes") + ".json")
+        defer { try? FileManager.default.removeItem(at: file) }
+        var store = LibraryNotesStore(fileURL: file)
+        try store.update(item("App")) { $0.note = "  why  "; $0.isFavorite = true }
+        let moved = item("App", path: "/Users/someone/Applications/App.app")
+        #expect(LibraryNotesStore(fileURL: file).entry(for: moved)?.note == "why")
+        #expect(LibraryNotesStore(fileURL: file).entry(for: moved)?.isFavorite == true)
+        try store.update(moved) { $0.note = ""; $0.isFavorite = false }
+        #expect(LibraryNotesStore(fileURL: file).entry(for: moved) == nil)
+    }
+
+    @Test("Notes that cannot be read are never overwritten")
+    func unreadableNotes() throws {
+        for content in ["not json", #"{"schemaVersion":2,"entries":{}}"#] {
+            let file = URL(fileURLWithPath: testSettingsName("notes") + ".json")
+            defer { try? FileManager.default.removeItem(at: file) }
+            try Data(content.utf8).write(to: file)
+            let model = AppInventoryViewModel(initialApplications: [item("App")], notesStore: LibraryNotesStore(fileURL: file))
+            model.setNote("new", for: model.applications[0])
+            #expect(model.notesError != nil)
+            #expect(try String(contentsOf: file, encoding: .utf8) == content)
+        }
+    }
+
+    // MARK: - Removal
+
+    @Test("Only an app that nothing else keeps records of goes to the Trash")
+    func removalPolicy() throws {
+        let app = try makeApp("Real", bundle: "test.real")
+        defer { try? FileManager.default.removeItem(at: app.deletingLastPathComponent()) }
+        let steam = (id: "com.valvesoftware.steam", name: "Steam")
+        #expect(RemovalPolicy(for: item("Real", path: app.path)) == .moveToTrash)
+        #expect(RemovalPolicy(for: item("Real", path: app.path, package: cask("real")))
+                == .homebrew(command: "/opt/homebrew/bin/brew uninstall --cask real"))
+        #expect(RemovalPolicy(for: item("Real", path: app.path, package: cask("real; rm -rf ~"))) == nil)
+        #expect(RemovalPolicy(for: item("Real", path: app.path, kind: .game, manager: steam)) == .manager(name: "Steam"))
+        #expect(RemovalPolicy(for: item("Real", path: app.path, bundle: "com.apple.Safari")) == nil)
+        #expect(RemovalPolicy(for: item("Real", path: app.path, bundle: "com.alperenalan.updateatlas.dev")) == nil)
+        #expect(RemovalPolicy(for: item("Real", path: app.path, kind: .extension)) == nil)
+        #expect(RemovalPolicy(for: item("Missing", path: app.path + "x.app")) == nil)
+        // An updater does not own an app that lies directly in an Applications folder.
+        let updater = (id: "com.microsoft.autoupdate2", name: "Microsoft AutoUpdate")
+        let home = app.deletingLastPathComponent().deletingLastPathComponent()
+        #expect(RemovalPolicy(for: item("Real", path: app.path, manager: updater), home: home) == .manager(name: updater.name))
+        let inApplications = home.appendingPathComponent("Applications/Real.app")
+        try FileManager.default.createDirectory(at: inApplications, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: inApplications.deletingLastPathComponent()) }
+        #expect(RemovalPolicy(for: item("Real", path: inApplications.path, manager: updater), home: home) == .moveToTrash)
+    }
+
+    @Test("Nothing moves without a yes, while the app runs, or after another app took its place")
+    func removalStops() async throws {
+        let app = try makeApp("Real", bundle: "test.Real")
+        defer { try? FileManager.default.removeItem(at: app.deletingLastPathComponent()) }
+        let target = item("Real", path: app.path)
+        var moves = 0
+        let recycle: (URL) async throws -> Void = { _ in moves += 1 }
+        #expect(await ApplicationRemovalService.remove(target, confirm: { _ in false }, isRunning: { _ in false }, recycle: recycle) == .cancelled)
+        #expect(await ApplicationRemovalService.remove(target, confirm: { _ in true }, isRunning: { _ in true }, recycle: recycle) == .stillRunning)
+        let replaced = item("Real", path: app.path, bundle: "test.other")
+        #expect(await ApplicationRemovalService.remove(replaced, confirm: { _ in true }, isRunning: { _ in false }, recycle: recycle) == .failed)
+        #expect(moves == 0)
+        // The system call returns without an error but the app is still there: that is not a success.
+        #expect(await ApplicationRemovalService.remove(target, confirm: { _ in true }, isRunning: { _ in false }, recycle: recycle) == .failed)
+        #expect(moves == 1)
+    }
+
+    @Test("A removed app leaves the library with what was inside it, and its note stays")
+    func removalSucceeds() async throws {
+        let app = try makeApp("Real", bundle: "test.Real")
+        defer { try? FileManager.default.removeItem(at: app.deletingLastPathComponent()) }
+        let target = item("Real", path: app.path), other = item("Other")
+        let model = AppInventoryViewModel(initialApplications: [target, item("Helper", path: app.path + "/Contents/Helper.app"), other])
+        model.setNote("keep", for: target)
+        model.forgetRemoved(target)
+        #expect(model.applications.count == 3)
+        #expect(await ApplicationRemovalService.remove(target, confirm: { _ in true }, isRunning: { _ in false },
+                                                       recycle: { try FileManager.default.removeItem(at: $0) }) == .removed)
+        model.forgetRemoved(target)
+        #expect(model.applications.map(\.name) == ["Other"])
+        #expect(model.note(for: target) == "keep")
+    }
+
+    // MARK: - Several updates
+
+    private func ready(_ name: String, latest: String = "2.0") -> InstalledApplication {
+        var application = item(name)
+        application.updateCheck = UpdateCheckResult(availability: .updateAvailable, installedVersion: "1.0", latestVersion: latest,
+                                                    checkedAt: Date(), source: .homebrewCaskCatalog, detail: "")
+        return application
+    }
+
+    @Test("Only verified updates without a window of their own can run together")
+    func batchItems() {
+        let actions: [String: ManagerUpdatePolicy.Action] = [
+            "Brew": .homebrewConfirmation, "Package": .publisherPackageConfirmation, "Tool": .cliUpdateConfirmation,
+            "Office": .microsoftAutoUpdateConfirmation, "Store": .appStorePage, "Sparkle": .sparkleConfirmation, "Current": .homebrewConfirmation
+        ]
+        let items = ["Brew", "Package", "Tool", "Office", "Store", "Sparkle", "Unknown"].map { ready($0) } + [item("Current")]
+        #expect(UpdateBatch.items(from: items) { actions[$0.name] }.map(\.name) == ["Brew", "Package", "Tool", "Office"])
+    }
+
+    @Test("A failure does not stop the rest, and only the confirmed version is installed")
+    func batchRun() async {
+        let confirmed = ["A", "B", "C", "D"].map { ready($0) }
+        var ran: [String] = []
+        let results = await UpdateBatch.run(confirmed, current: { id in
+            switch id {
+            case confirmed[1].id: ready("B", latest: "3.0")
+            case confirmed[3].id: nil
+            default: confirmed.first { $0.id == id }
+            }
+        }) { application in
+            ran.append(application.name)
+            return application.name == "A" ? .notUpdated(reason: "x") : .updated
+        }
+        #expect(ran == ["A", "C"])
+        #expect(results.map { $0.outcome == .updated } == [false, false, true, false])
+    }
+
+    @Test("Stopping lets the running update finish and starts no other")
+    func batchStops() async {
+        let confirmed = ["A", "B"].map { ready($0) }
+        var ran: [String] = []
+        let results = await UpdateBatch.run(confirmed, current: { id in confirmed.first { $0.id == id } },
+                                            shouldStop: { !ran.isEmpty }) { ran.append($0.name); return .updated }
+        #expect(ran == ["A"])
+        #expect(results.count == 2 && results[1].outcome != .updated)
+    }
+}

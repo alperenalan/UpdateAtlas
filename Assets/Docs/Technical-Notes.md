@@ -113,6 +113,12 @@ Scans remain read-only and run at launch, on request or on an explicitly enabled
   the macOS question about access to the Documents folder. Someone has to answer it on the screen.
 - **A CI run that fails with no steps and no log** never got a machine. Read the run's annotation first: it was
   an account limit in October 2026 and a shortage of macOS arm64 runners in December 2026.
+- **An alert that opens empty.** `NSAlert.runModal()` called inside a `Task` holds the main queue, so the window
+  shows without its text and buttons. Use `await alert.present()`, which starts the alert from the run loop.
+- **A build that Xcode cancels, or a run with 0 tests**, right after `xcodegen generate`: the project was reloading.
+  Generate first, then build.
+- **An Xcode build rewrites `Localizable.xcstrings`** and drops the plain text that stands beside plural forms.
+  `check_localizations.py` then reports those texts as missing. Restore the file and add only your own lines.
 
 ## Publisher packages
 

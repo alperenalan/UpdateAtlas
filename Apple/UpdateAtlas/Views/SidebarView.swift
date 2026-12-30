@@ -27,6 +27,7 @@ struct SidebarView: View {
             Section(AppL10n.text("Library")) {
                 row(AppL10n.text("All"), symbol: "square.grid.2x2", id: InventoryScope.allInOne.id,
                     count: viewModel.applications.count)
+                ForEach(viewModel.personalFilters) { row($0.title, symbol: $0.symbolName, id: $0.id, count: $0.count) }
                 ForEach(viewModel.categoryFilters) { row($0.title, symbol: $0.symbolName, id: $0.id, count: $0.count) }
                 if let filter = viewModel.selectedSpecialFilter {
                     row(filter.title, symbol: filter.symbolName, id: filter.id, count: filter.count)

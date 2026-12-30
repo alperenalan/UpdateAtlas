@@ -47,6 +47,10 @@ struct InventoryTableCell: View {
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(spacing: 5) {
                         Text(app.name).fontWeight(.medium).lineLimit(1)
+                        if viewModel.isFavorite(app) {
+                            Image(systemName: "star.fill").font(.caption2).stateColor(.yellow)
+                                .accessibilityLabel(AppL10n.text("Favorite"))
+                        }
                         if app.inventoryReleaseChannel != "notApplicable", app.releaseChannel.kind != .stable {
                             ChannelBadge(channel: app.releaseChannel, compact: true)
                         }
@@ -75,6 +79,14 @@ struct InventoryTableCell: View {
             } else {
                 Text(verbatim: "—").foregroundStyle(.secondary)
             }
+        case .lastOpened:
+            Text(app.localFacts.lastOpenedText).foregroundStyle(.secondary).lineLimit(1)
+        case .added:
+            Text(app.localFacts.addedText).foregroundStyle(.secondary).lineLimit(1)
+        case .size:
+            Text(app.localFacts.sizeText).monospacedDigit().foregroundStyle(.secondary).lineLimit(1)
+        case .category:
+            Text(app.localFacts.category?.title ?? "—").foregroundStyle(.secondary).lineLimit(1)
         case .type: Text(app.kind.title).lineLimit(1)
         case .parent: Text(app.parentManagerName ?? "—").lineLimit(1)
         case .updateMechanism:

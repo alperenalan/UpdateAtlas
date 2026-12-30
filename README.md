@@ -51,6 +51,10 @@ reliable version check. Anything it cannot verify stays clearly labelled.
 - **Knows who owns each update.** App Store, Sparkle, Homebrew, Microsoft AutoUpdate, Steam,
   the developer's website. For supported apps you can start the update from Update Atlas after
   confirming; scans themselves never install anything.
+- **Remember what you installed.** Category, last opened, date added and size for each app, your own
+  note and favorites, and a list of apps you have not opened lately. Move an app to the Trash from the
+  same place.
+- **Update several at once.** Confirm once, and the ready updates are installed one after another.
 - **Apps and what is inside them.** Extensions, plug-ins and helpers stay grouped under the app
   that manages them, for example VS Code extensions under VS Code.
 - **Homebrew and companies in context.** Homebrew itself heads the packages it manages. The

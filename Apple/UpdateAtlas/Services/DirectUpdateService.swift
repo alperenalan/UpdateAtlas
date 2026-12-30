@@ -13,6 +13,71 @@ final class DirectUpdateService: ObservableObject {
     private var session: DirectUpdateSession?
     private var outputSessionID = UUID()
     private var managerTask: Task<Void, Never>?
+    /// The position in a run of several updates, or nil when none is running.
+    @Published private(set) var batchProgress: (current: Int, total: Int)?
+    @Published private(set) var isStoppingBatch = false
+
+    /// One confirmation for all listed items. The busy lock is held until the last one is finished.
+    func requestUpdates(_ applications: [InstalledApplication],
+                        current: @escaping @MainActor (String) -> InstalledApplication?,
+                        refresh: @escaping @MainActor (InstalledApplication) async -> Void) {
+        guard activeApplicationID == nil, let first = applications.first, UpdateBatch.confirm(applications),
+              activeApplicationID == nil else { return }
+        activeApplicationID = first.id
+        isStoppingBatch = false
+        managerTask = Task {
+            var position = 0
+            let results = await UpdateBatch.run(applications, current: current, shouldStop: { isStoppingBatch }) { application in
+                position = (applications.firstIndex { $0.id == application.id } ?? position) + 1
+                batchProgress = (position, applications.count)
+                activeApplicationID = application.id
+                return await perform(application, refresh: { await refresh(application) })
+            }
+            batchProgress = nil
+            isStoppingBatch = false
+            activeApplicationID = nil
+            managerTask = nil
+            await UpdateBatch.report(results)
+        }
+    }
+
+    /// The installation that is running finishes; a half-replaced app would be worse than a late stop.
+    func stopBatch() { if batchProgress != nil { isStoppingBatch = true } }
+
+    /// Runs an update that the user already confirmed. The caller holds and releases the busy lock.
+    private func perform(_ application: InstalledApplication, refresh: @escaping @MainActor () async -> Void) async -> UpdateOutcome {
+        let action = ManagerUpdatePolicy.action(for: application)
+        switch action {
+        case .homebrewConfirmation, .microsoftAutoUpdateConfirmation:
+            guard let action, Self.validateManagerTarget(application, action: action) else { return .notUpdated(reason: Self.unverifiedTarget) }
+            return await performManagerUpdate(application, action: action, refresh: refresh)
+        case .cliUpdateConfirmation:
+            guard let kind = PublisherCLIUpdatePolicy.kind(for: application) else { return .notUpdated(reason: Self.unverifiedTarget) }
+            return await performPublisherCLIUpdate(application, kind: kind, refresh: refresh)
+        case .publisherPackageConfirmation:
+            guard let package = PackageUpdatePolicy.package(for: application) else { return .notUpdated(reason: Self.unverifiedTarget) }
+            return await performPackageUpdate(application, package: package, refresh: refresh)
+        default: return .notUpdated(reason: Self.unverifiedTarget)
+        }
+    }
+
+    private static var unverifiedTarget: String {
+        String(localized: "The app or manager could not be verified, or the app is still running. Quit it and scan again.", bundle: AppL10n.bundle, locale: AppL10n.locale)
+    }
+
+    /// One confirmed update with its own result alert.
+    private func start(_ application: InstalledApplication, _ work: @escaping @MainActor () async -> UpdateOutcome) {
+        activeApplicationID = application.id
+        managerTask = Task {
+            let outcome = await work()
+            activeApplicationID = nil
+            managerTask = nil
+            switch outcome {
+            case .updated: showError(String(localized: "The installed version changed successfully.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+            case .notUpdated(let reason): showError(reason)
+            }
+        }
+    }
 
     func requestUpdate(_ application: InstalledApplication, refresh: @escaping @MainActor () async -> Void) {
         guard activeApplicationID == nil else { return }
@@ -92,26 +157,26 @@ final class DirectUpdateService: ObservableObject {
             return
         }
         guard confirmation.runModal() == .alertFirstButtonReturn else { return }
-        activeApplicationID = application.id
+        start(application) { await self.performPackageUpdate(application, package: package, refresh: refresh) }
+    }
+
+    private func performPackageUpdate(_ application: InstalledApplication, package: UpdatePackage,
+                                      refresh: @MainActor () async -> Void) async -> UpdateOutcome {
         managerStatus = AppL10n.text("Preparing update…")
-        managerTask = Task {
-            let owner = self
-            let result = await Task.detached(priority: .userInitiated) { [owner] () -> Result<Void, Error> in
-                do {
-                    try await PackageUpdateInstaller.install(application, package: package) { stage in
-                        Task { @MainActor in owner.show(stage) }
-                    }
-                    return .success(())
-                } catch { return .failure(error) }
-            }.value
-            managerStatus = nil
-            await refresh()
-            activeApplicationID = nil
-            managerTask = nil
-            switch result {
-            case .success: showError(AppL10n.text("The installed version changed successfully."))
-            case .failure(let error): showError(error.localizedDescription)
-            }
+        let owner = self
+        let result = await Task.detached(priority: .userInitiated) { [owner] () -> Result<Void, Error> in
+            do {
+                try await PackageUpdateInstaller.install(application, package: package) { stage in
+                    Task { @MainActor in owner.show(stage) }
+                }
+                return .success(())
+            } catch { return .failure(error) }
+        }.value
+        managerStatus = nil
+        await refresh()
+        switch result {
+        case .success: return .updated
+        case .failure(let error): return .notUpdated(reason: error.localizedDescription)
         }
     }
 
@@ -135,46 +200,45 @@ final class DirectUpdateService: ObservableObject {
         confirmation.addButton(withTitle: String(localized: "Cancel", bundle: AppL10n.bundle, locale: AppL10n.locale))
         guard confirmation.runModal() == .alertFirstButtonReturn else { return }
         guard Self.validateManagerTarget(application, action: action) else {
-            showError(String(localized: "The app or manager could not be verified, or the app is still running. Quit it and scan again.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+            showError(Self.unverifiedTarget)
             return
         }
-        activeApplicationID = application.id
+        start(application) { await self.performManagerUpdate(application, action: action, refresh: refresh) }
+    }
+
+    private func performManagerUpdate(_ application: InstalledApplication, action: ManagerUpdatePolicy.Action,
+                                      refresh: @MainActor () async -> Void) async -> UpdateOutcome {
         let outputSession = UUID()
         outputSessionID = outputSession
         managerOutput = ""
         managerApplicationID = application.id
-        managerStatus = String(localized: "Preparing update…", bundle: AppL10n.bundle, locale: AppL10n.locale)
-        managerTask = Task {
-            managerStatus = String(localized: "Updating with the package manager…", bundle: AppL10n.bundle, locale: AppL10n.locale)
-            let owner = self
-            let result = await Task.detached(priority: .userInitiated) { [owner] in
-                Result {
-                    try ManagerUpdateExecutor.execute(application, action: action, run: { command, timeout in
-                        try PackageCommandRunner.run(executable: command.executable, arguments: command.arguments,
-                            timeout: timeout, control: ScanControl(timeout: timeout), maximumOutputBytes: 16 * 1024 * 1024,
-                            environmentOverrides: command.environment, mergeStandardError: command.arguments.first != "info", outputReceived: { data in
-                                let output = String(decoding: data, as: UTF8.self)
-                                Task { @MainActor [owner] in
-                                    guard owner.outputSessionID == outputSession else { return }
-                                    owner.appendManagerOutput(output)
-                                }
-                            })
-                    }, validate: { Self.validateManagerTarget(application, action: action) }, installedVersion: {
-                        Self.bundleVersion(at: application.path)
-                    }, installedBuild: { Self.bundleBuild(at: application.path) })
-                }
-            }.value
-            managerStatus = nil
-            // The installer has returned. Retain the busy lock during the one-item refresh.
-            await refresh()
-            activeApplicationID = nil
-            managerTask = nil
-            switch result {
-            case .success(.verified): showError(String(localized: "The installed version changed successfully.", bundle: AppL10n.bundle, locale: AppL10n.locale))
-            case .success(.unchanged): showError(String(localized: "The manager reports no update for this item.", bundle: AppL10n.bundle, locale: AppL10n.locale))
-            case .success(.submitted): showError(String(localized: "The manager returned, but installation is not yet verified. It may still be pending in the manager. Review its output and scan again.", bundle: AppL10n.bundle, locale: AppL10n.locale))
-            case .failure(let error): showError(error.localizedDescription + "\n\n" + String(localized: "Installation may be incomplete or still running in the manager. Review its output and scan again.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+        managerStatus = String(localized: "Updating with the package manager…", bundle: AppL10n.bundle, locale: AppL10n.locale)
+        let owner = self
+        let result = await Task.detached(priority: .userInitiated) { [owner] in
+            Result {
+                try ManagerUpdateExecutor.execute(application, action: action, run: { command, timeout in
+                    try PackageCommandRunner.run(executable: command.executable, arguments: command.arguments,
+                        timeout: timeout, control: ScanControl(timeout: timeout), maximumOutputBytes: 16 * 1024 * 1024,
+                        environmentOverrides: command.environment, mergeStandardError: command.arguments.first != "info", outputReceived: { data in
+                            let output = String(decoding: data, as: UTF8.self)
+                            Task { @MainActor [owner] in
+                                guard owner.outputSessionID == outputSession else { return }
+                                owner.appendManagerOutput(output)
+                            }
+                        })
+                }, validate: { Self.validateManagerTarget(application, action: action) }, installedVersion: {
+                    Self.bundleVersion(at: application.path)
+                }, installedBuild: { Self.bundleBuild(at: application.path) })
             }
+        }.value
+        managerStatus = nil
+        // The installer has returned. Retain the busy lock during the one-item refresh.
+        await refresh()
+        switch result {
+        case .success(.verified): return .updated
+        case .success(.unchanged): return .notUpdated(reason: String(localized: "The manager reports no update for this item.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+        case .success(.submitted): return .notUpdated(reason: String(localized: "The manager returned, but installation is not yet verified. It may still be pending in the manager. Review its output and scan again.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+        case .failure(let error): return .notUpdated(reason: error.localizedDescription + "\n\n" + String(localized: "Installation may be incomplete or still running in the manager. Review its output and scan again.", bundle: AppL10n.bundle, locale: AppL10n.locale))
         }
     }
 
@@ -188,50 +252,47 @@ final class DirectUpdateService: ObservableObject {
         confirmation.addButton(withTitle: String(localized: "Cancel", bundle: AppL10n.bundle, locale: AppL10n.locale))
         guard confirmation.runModal() == .alertFirstButtonReturn,
               PublisherCLIUpdatePolicy.kind(for: application) == kind else { return }
+        start(application) { await self.performPublisherCLIUpdate(application, kind: kind, refresh: refresh) }
+    }
 
-        activeApplicationID = application.id
+    private func performPublisherCLIUpdate(_ application: InstalledApplication, kind: PublisherCLIUpdatePolicy.Kind,
+                                           refresh: @MainActor () async -> Void) async -> UpdateOutcome {
         managerApplicationID = application.id
         managerOutput = ""
         let outputSession = UUID()
         outputSessionID = outputSession
-        managerStatus = String(localized: "Preparing update…", bundle: AppL10n.bundle, locale: AppL10n.locale)
-        managerTask = Task {
-            managerStatus = String(localized: "Running CLI update…", bundle: AppL10n.bundle, locale: AppL10n.locale)
-            let owner = self
-            let result = await Task.detached(priority: .userInitiated) { [owner] in
-                Result {
-                    try PublisherCLIUpdateExecutor.execute(application, kind: kind, run: { command, timeout in
-                        try PackageCommandRunner.run(executable: command.executable, arguments: command.arguments,
-                            timeout: timeout, control: ScanControl(timeout: timeout), maximumOutputBytes: 4 * 1_024 * 1_024,
-                            environmentOverrides: command.environment,
-                            mergeStandardError: command.arguments != ["--version"], outputReceived: { data in
-                                let output = String(decoding: data, as: UTF8.self)
-                                Task { @MainActor [owner] in
-                                    guard owner.outputSessionID == outputSession else { return }
-                                    owner.appendManagerOutput(output)
-                                }
-                            })
-                    }, validate: { PublisherCLIUpdatePolicy.kind(for: application) == kind }, report: { event in
-                        Task { @MainActor [owner] in
-                            guard owner.outputSessionID == outputSession else { return }
-                            owner.appendManagerOutput(event)
-                        }
-                    })
-                }
-            }.value
-            managerStatus = nil
-            await refresh()
-            activeApplicationID = nil
-            managerTask = nil
-            switch result {
-            case .success(.verified):
-                showError(String(localized: "The installed version changed successfully.", bundle: AppL10n.bundle, locale: AppL10n.locale))
-            case .success(.noUpdateReported):
-                showError(String(localized: "The manager reports no update for this item.", bundle: AppL10n.bundle, locale: AppL10n.locale))
-            case .success(.unverified):
-                showError(String(localized: "The manager returned, but installation is not yet verified. It may still be pending in the manager. Review its output and scan again.", bundle: AppL10n.bundle, locale: AppL10n.locale))
-            case .failure(let error): showError(error.localizedDescription)
+        managerStatus = String(localized: "Running CLI update…", bundle: AppL10n.bundle, locale: AppL10n.locale)
+        let owner = self
+        let result = await Task.detached(priority: .userInitiated) { [owner] in
+            Result {
+                try PublisherCLIUpdateExecutor.execute(application, kind: kind, run: { command, timeout in
+                    try PackageCommandRunner.run(executable: command.executable, arguments: command.arguments,
+                        timeout: timeout, control: ScanControl(timeout: timeout), maximumOutputBytes: 4 * 1_024 * 1_024,
+                        environmentOverrides: command.environment,
+                        mergeStandardError: command.arguments != ["--version"], outputReceived: { data in
+                            let output = String(decoding: data, as: UTF8.self)
+                            Task { @MainActor [owner] in
+                                guard owner.outputSessionID == outputSession else { return }
+                                owner.appendManagerOutput(output)
+                            }
+                        })
+                }, validate: { PublisherCLIUpdatePolicy.kind(for: application) == kind }, report: { event in
+                    Task { @MainActor [owner] in
+                        guard owner.outputSessionID == outputSession else { return }
+                        owner.appendManagerOutput(event)
+                    }
+                })
             }
+        }.value
+        managerStatus = nil
+        await refresh()
+        switch result {
+        case .success(.verified): return .updated
+        case .success(.noUpdateReported):
+            return .notUpdated(reason: String(localized: "The manager reports no update for this item.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+        case .success(.unverified):
+            return .notUpdated(reason: String(localized: "The manager returned, but installation is not yet verified. It may still be pending in the manager. Review its output and scan again.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+        case .failure(let error): return .notUpdated(reason: error.localizedDescription)
         }
     }
 
@@ -297,7 +358,8 @@ final class DirectUpdateService: ObservableObject {
         alert.messageText = String(localized: "Update Application", bundle: AppL10n.bundle, locale: AppL10n.locale)
         alert.informativeText = message
         alert.addButton(withTitle: String(localized: "OK", bundle: AppL10n.bundle, locale: AppL10n.locale))
-        alert.runModal()
+        // Most results arrive inside a task, where a direct runModal() would leave the alert empty.
+        Task { await alert.present() }
     }
 }
 

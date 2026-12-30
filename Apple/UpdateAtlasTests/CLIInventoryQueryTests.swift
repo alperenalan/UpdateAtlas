@@ -105,4 +105,9 @@ final class CLIInventoryQueryTests: XCTestCase {
             )
         )
     }
+
+    func testNotesAreLeftOutUnlessAskedFor() throws {
+        XCTAssertFalse(try CLIInventoryQuery(arguments: ["scan"]).includeNotes)
+        XCTAssertTrue(try CLIInventoryQuery(arguments: ["scan", "--include-notes"]).includeNotes)
+    }
 }

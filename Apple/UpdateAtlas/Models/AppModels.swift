@@ -138,26 +138,31 @@ enum InventoryColumn: String, CaseIterable, Identifiable, Sendable {
     case updateStatus
     case latestVersion
     case checkSource
+    case lastOpened
+    case category
+    case size
+    case added
 
     static let defaultsKey = "inventory.visible-columns"
     static let widthDefaultsKey = "inventory.column-widths"
     static let required: Set<InventoryColumn> = [.name, .installedVersion, .updateStatus]
     static let defaults: Set<InventoryColumn> = [
-        .name, .installedVersion, .latestVersion, .checkSource, .updateStatus
+        .name, .installedVersion, .latestVersion, .updateStatus, .lastOpened
     ]
     /// Order in the table; the case order is history.
     static let displayOrder: [InventoryColumn] = [
         .name, .installedVersion, .latestVersion, .checkSource, .updateStatus,
-        .company, .type, .parent, .updateMechanism, .mechanismStatus, .openSource
+        .lastOpened, .category, .size, .added, .company, .type, .parent, .updateMechanism, .mechanismStatus, .openSource
     ]
-    private static let defaultsBeforeRedesign: Set<InventoryColumn> = [
-        .name, .company, .installedVersion, .updateMechanism, .mechanismStatus, .updateStatus
+    private static let formerDefaults: [Set<InventoryColumn>] = [
+        [.name, .company, .installedVersion, .updateMechanism, .mechanismStatus, .updateStatus],
+        [.name, .installedVersion, .latestVersion, .checkSource, .updateStatus]
     ]
 
     /// Saved columns, unless they are only the former defaults, which nobody chose.
     static func restored(from saved: [String]) -> Set<InventoryColumn> {
         let columns = Set(saved.compactMap(InventoryColumn.init(rawValue:)))
-        return columns.isEmpty || columns == defaultsBeforeRedesign ? defaults : columns.union(required)
+        return columns.isEmpty || formerDefaults.contains(columns) ? defaults : columns.union(required)
     }
 
     var id: String { rawValue }
@@ -174,8 +179,16 @@ enum InventoryColumn: String, CaseIterable, Identifiable, Sendable {
         case .mechanismStatus: String(localized: "Mechanism Status", bundle: AppL10n.bundle, locale: AppL10n.locale)
         case .openSource: String(localized: "Open Source", bundle: AppL10n.bundle, locale: AppL10n.locale)
         case .updateStatus: AppL10n.text("Status")
+        case .lastOpened: AppL10n.text("Last opened")
+        case .category: AppL10n.text("Category")
+        case .size: AppL10n.text("Size")
+        case .added: AppL10n.text("Added")
         }
     }
+    /// Facts of the item itself: sorting by them ranks every item, and an unknown value comes last.
+    var ranksEveryItem: Bool { [.lastOpened, .category, .size, .added].contains(self) }
+    /// The first click on the header shows the largest or newest item first.
+    var startsDescending: Bool { self == .size || self == .added }
     var isRequired: Bool { Self.required.contains(self) }
 
     var defaultWidth: CGFloat {
@@ -190,6 +203,9 @@ enum InventoryColumn: String, CaseIterable, Identifiable, Sendable {
         case .mechanismStatus: 140
         case .openSource: 105
         case .updateStatus: 155
+        case .lastOpened, .added: 130
+        case .category: 150
+        case .size: 90
         }
     }
 
@@ -197,7 +213,8 @@ enum InventoryColumn: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .name: 240
         case .company: 105
-        case .installedVersion, .latestVersion, .type, .openSource: 90
+        case .installedVersion, .latestVersion, .type, .openSource, .lastOpened, .added, .category: 90
+        case .size: 70
         case .parent, .checkSource, .updateMechanism, .mechanismStatus, .updateStatus: 110
         }
     }
@@ -1004,6 +1021,7 @@ struct InstalledApplication: Identifiable, Hashable, Sendable {
     let packageProvenance: PackageProvenance?
     let releaseChannel: ReleaseChannel
     var updateCheck: UpdateCheckResult
+    var localFacts = LocalFacts()
 
     init(
         inventoryID: String,
@@ -1172,6 +1190,11 @@ struct InstalledApplication: Identifiable, Hashable, Sendable {
         return "\(displayVersion) (\(buildVersion))"
     }
 
+    /// Apple's own apps come with macOS, so they say nothing about what the user forgot.
+    var isUnopened: Bool {
+        [.application, .gameClient, .game].contains(kind) && !isAppleSoftware && localFacts.isUnopened()
+    }
+
     var existsOnDisk: Bool {
         FileManager.default.fileExists(atPath: path)
     }
@@ -1188,6 +1211,7 @@ struct InventoryFilter: Identifiable, Hashable, Sendable {
         case updateStat(UpdateStatKind)
         case brand(String)
         case category(LibraryCategory)
+        case personal(PersonalList)
     }
 
     let id: String
@@ -1195,6 +1219,34 @@ struct InventoryFilter: Identifiable, Hashable, Sendable {
     let symbolName: String
     let count: Int
     let kind: Kind
+}
+
+/// Two short lists beside the categories, for software that is easy to lose sight of.
+enum PersonalList: String, CaseIterable, Identifiable, Sendable {
+    case favorites, unopened
+
+    var id: String { "personal.\(rawValue)" }
+
+    var title: String {
+        switch self {
+        case .favorites: AppL10n.text("Favorites")
+        case .unopened: AppL10n.text("Not opened lately")
+        }
+    }
+
+    var symbolName: String {
+        switch self {
+        case .favorites: "star"
+        case .unopened: "moon.zzz"
+        }
+    }
+
+    var explanation: String {
+        switch self {
+        case .favorites: AppL10n.text("Software you marked with a star.")
+        case .unopened: AppL10n.text("Apps that macOS has not seen opened for 30 days.")
+        }
+    }
 }
 
 /// Brand is presentation metadata. It never changes catalog matching or update ownership.

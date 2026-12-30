@@ -11,8 +11,10 @@ struct ApplicationListView: View {
         .overlay { if !viewModel.hasMatchingApplications { emptyState } }
         .searchable(text: $viewModel.searchText, placement: .toolbar, prompt: Text(AppL10n.text("Search")))
         .navigationTitle(title)
-        .navigationSubtitle(isShowingAll ? viewModel.coverageText : "")
+        .navigationSubtitle(isShowingAll ? viewModel.coverageText : personalList?.explanation ?? "")
     }
+
+    private var personalList: PersonalList? { PersonalList.allCases.first { $0.id == viewModel.selectedFilterID } }
 
     private var isShowingAll: Bool { viewModel.selectedFilterID == InventoryScope.allInOne.id }
 
@@ -20,14 +22,26 @@ struct ApplicationListView: View {
         isShowingAll ? AppL10n.text("Library") : viewModel.selectedFilterTitle
     }
 
+    /// An empty list without a search is an answer, not a missing result.
+    private var isPersonalListEmpty: Bool {
+        personalList != nil && viewModel.searchText.isEmpty && !viewModel.applications.isEmpty
+    }
+
+    private var emptyListHint: String {
+        personalList == .favorites ? AppL10n.text("Select an item and choose the star in its details.")
+            : AppL10n.text("Every app with a known date was opened or added in the last 30 days.")
+    }
+
     private var emptyState: some View {
         ContentUnavailableView {
             Label(viewModel.lastScanDate == nil && viewModel.applications.isEmpty
                     ? AppL10n.text("Not scanned yet")
+                    : isPersonalListEmpty ? personalList?.title ?? ""
                     : viewModel.searchText.isEmpty ? AppL10n.text("No Software") : AppL10n.text("No Search Results"),
-                  systemImage: "magnifyingglass")
+                  systemImage: isPersonalListEmpty ? personalList?.symbolName ?? "" : "magnifyingglass")
         } description: {
             Text(viewModel.isScanning ? viewModel.scanPhase
+                 : isPersonalListEmpty ? emptyListHint
                  : viewModel.searchText.isEmpty ? AppL10n.text("Try another category or clear the search field.")
                  : AppL10n.text("Try another search or clear the search field."))
         }

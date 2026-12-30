@@ -15,7 +15,8 @@ enum UpdateAtlasCLI {
                    update-atlas skill
                    update-atlas --version
 
-            Options: --offline, --fail-on-updates, --include-system, --include-paths, --updates-only,
+            Options: --offline, --fail-on-updates, --include-system, --include-paths, --include-notes,
+                     --updates-only,
                      --kind KIND, --manager OPAQUE_ID or --children-of OPAQUE_ID,
                      --progress or --no-progress, --folder ABSOLUTE_PATH (repeatable),
                      --docker or --no-docker
@@ -57,7 +58,10 @@ enum UpdateAtlasCLI {
             for this command only; --docker/--no-docker override the saved Docker choice.
             Docker reads the current connection without starting it, entering containers
             or pulling images. discovery exposes local source, state and image identity.
-            Local paths are omitted unless --include-paths is supplied.
+            category, lastOpenedAt, addedAt and sizeBytes are what macOS records about an app;
+            a missing lastOpenedAt means no recorded opening, not proof that it was never used.
+            Local paths are omitted unless --include-paths is supplied, and the user's own
+            notes and favorites unless --include-notes is supplied.
             """, to: .standardOutput)
             return
         }
@@ -136,11 +140,14 @@ enum UpdateAtlasCLI {
         )
         progress.update("Classifying \(inventory.candidates.count) discovered items…")
         let detected = UpdateDetectionEngine().classify(inventory.candidates, catalog: catalog)
-        let items = command == .check && !query.offline ? await UpdateCheckService(allowPrereleaseForStable: ReleaseChannelSettings.current(from: preferences),
+        let checked = command == .check && !query.offline ? await UpdateCheckService(allowPrereleaseForStable: ReleaseChannelSettings.current(from: preferences),
             evidence: .current(from: preferences)).check(
             detected, control: control,
             progress: { done, total in progress.update("Checking update sources · \(done)/\(total) items") }
         ) : detected
+        // The same local facts as in the app: they come from this Mac and need no network.
+        let items = await LocalFactsReader.adding(to: checked)
+        let notes = query.includeNotes ? LibraryNotesStore() : nil
         let selected: [InstalledApplication]
         do {
             selected = try query.selectedItems(in: items)
@@ -163,7 +170,7 @@ enum UpdateAtlasCLI {
             coverage: InventoryCoverageSummary(items),
             scanDiagnostics: inventory.diagnostics + (control.hasTimedOut ? [ScanDiagnostic(source: "Scan", reason: .timedOut)] : []),
             summary: CLIInventorySummary(inventory: items, returned: selected),
-            items: selected.map { Item($0, includePath: includePaths) }
+            items: selected.map { Item($0, includePath: includePaths, personal: notes?.entry(for: $0)) }
         )
         progress.update("Preparing JSON results…")
         let resultExit = CLIContract.scanExit(diagnostics: response.scanDiagnostics,
@@ -323,8 +330,14 @@ enum UpdateAtlasCLI {
         let holdReason: String?
         let path: String?
         let discovery: DiscoveryFacts?
+        let category: String?
+        let lastOpenedAt: String?
+        let addedAt: String?
+        let sizeBytes: Int64?
+        let note: String?
+        let isFavorite: Bool?
 
-        init(_ item: InstalledApplication, includePath: Bool) {
+        init(_ item: InstalledApplication, includePath: Bool, personal: LibraryNotesStore.Entry?) {
             id = opaqueID(item.id)
             name = item.name
             kind = item.kind.rawValue
@@ -354,6 +367,13 @@ enum UpdateAtlasCLI {
             holdReason = item.updateCheck.holdReason?.rawValue
             path = includePath ? item.path : nil
             discovery = item.discovery
+            let dates = ISO8601DateFormatter()
+            category = item.localFacts.category?.rawValue
+            lastOpenedAt = item.localFacts.lastOpenedAt.map(dates.string)
+            addedAt = item.localFacts.addedAt.map(dates.string)
+            sizeBytes = item.localFacts.sizeBytes
+            note = personal.flatMap { $0.note.isEmpty ? nil : $0.note }
+            isFavorite = personal?.isFavorite
         }
     }
 

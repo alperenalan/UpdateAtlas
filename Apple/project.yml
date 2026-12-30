@@ -99,6 +99,7 @@ targets:
       - UpdateAtlas/Models/DiscoveryConfiguration.swift
       - UpdateAtlas/Models/AppModels.swift
       - UpdateAtlas/Models/AppL10n.swift
+      - UpdateAtlas/Models/LocalFacts.swift
       - UpdateAtlas/Models/CLIInventoryQuery.swift
       - UpdateAtlas/Models/DirectUpdatePolicy.swift
       - UpdateAtlas/Models/ManagerUpdatePolicy.swift
@@ -120,6 +121,8 @@ targets:
       - UpdateAtlas/Services/OfflinePackageInventory.swift
       - UpdateAtlas/Models/CLIContract.swift
       - UpdateAtlas/Services/CLIPreferences.swift
+      - UpdateAtlas/Services/InstallationHistoryStore.swift
+      - UpdateAtlas/Services/LibraryNotesStore.swift
       - UpdateAtlas/Services/RemoteCatalogService.swift
       - UpdateAtlas/Services/UpdateCheckService.swift
       - UpdateAtlas/Services/UpdateDetectionEngine.swift

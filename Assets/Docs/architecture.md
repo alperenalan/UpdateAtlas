@@ -39,6 +39,16 @@ Stable installations accept Stable candidates only by default. A Settings opt-in
 
 The interface uses system components: a split view with a source-list sidebar, the window toolbar and search field, an inspector, inset lists, grouped forms and a tabbed Settings window. Colours, fonts and selection come from macOS, so `Theme.swift` holds only the state-symbol colour, the row width limit and the version-change text. `LiveScan` publishes scan progress separately from the inventory ViewModel, so a running scan redraws only the Updates page. The Library remains an AppKit table.
 
+## Local facts, notes and removal
+
+`LocalFactsReader` reads category, last opening, date added and size for app bundles from Spotlight metadata and `Info.plist`; it is shared with the CLI. A running app counts as opened now. An app belongs to Not opened lately when the last recorded opening, or without one the date it was added, is more than 30 days old; an app with neither date is left out.
+
+`LibraryNotesStore` keeps favorites and notes in `library-notes-v1.json` beside the installation history. An app is keyed by its bundle ID, a package by its inventory ID, so an update or a move keeps the note. A file that cannot be read is never overwritten.
+
+`RemovalPolicy` decides what may be offered: the Trash for a standalone app, Homebrew's command for a cask, the manager's name for other managed items, and nothing for system software, nested items or Update Atlas itself. `ApplicationRemovalService` asks first, refuses while the app runs, and only uses the Trash. Files that the app left elsewhere are not searched for.
+
+`UpdateBatch` runs the existing confirmed update flows one after another after one confirmation. Each item goes through the same checks as a single update, and an item that changed after the confirmation is not installed.
+
 ## Managed components
 
 An installed product and the content it manages are separate inventory records. The child keeps the manager bundle identifier, but it may have its own version provider. This allows Update Atlas to report an outdated VS Code extension or ComfyUI core even while the parent application itself is current. The manager remains responsible for installation.

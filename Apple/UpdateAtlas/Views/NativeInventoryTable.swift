@@ -67,7 +67,7 @@ struct NativeInventoryTable: NSViewRepresentable {
                 appliedPreferenceWidths[column] = native.width
                 native.isEditable = false
                 native.isHidden = !viewModel.visibleColumns.contains(column)
-                native.sortDescriptorPrototype = NSSortDescriptor(key: column.rawValue, ascending: true)
+                native.sortDescriptorPrototype = NSSortDescriptor(key: column.rawValue, ascending: !column.startsDescending)
                 table.addTableColumn(native)
             }
             table.dataSource = self
@@ -230,6 +230,10 @@ struct NativeInventoryTable: NSViewRepresentable {
                 case .updateStatus: value = app.updateCheck.availability.title
                 case .latestVersion: value = app.updateCheck.latestVersion ?? "—"
                 case .checkSource: value = app.updateCheck.source?.title ?? "—"
+                case .lastOpened: value = app.localFacts.lastOpenedText
+                case .added: value = app.localFacts.addedText
+                case .size: value = app.localFacts.sizeText
+                case .category: value = app.localFacts.category?.title ?? "—"
                 }
                 let padding: CGFloat = kind == .name
                     ? 80 + CGFloat(viewModel.hierarchyDepth(of: app)) * 15 : 32

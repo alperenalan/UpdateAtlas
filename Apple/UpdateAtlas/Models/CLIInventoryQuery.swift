@@ -11,6 +11,7 @@ struct CLIInventoryQuery {
     private(set) var failOnUpdates = false
     private(set) var includeSystem = false
     private(set) var includePaths = false
+    private(set) var includeNotes = false
     private(set) var folders: [URL] = []
     private(set) var docker: Bool?
     private(set) var updatesOnly = false
@@ -36,6 +37,7 @@ struct CLIInventoryQuery {
             case "--fail-on-updates": failOnUpdates = true
             case "--include-system": includeSystem = true
             case "--include-paths": includePaths = true
+            case "--include-notes": includeNotes = true
             case "--docker", "--no-docker":
                 guard docker == nil else { throw QueryError.invalidArguments }
                 docker = option == "--docker"

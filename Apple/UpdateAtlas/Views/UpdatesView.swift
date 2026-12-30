@@ -54,7 +54,12 @@ struct UpdatesView: View {
                 ForEach(ready) { UpdateRow(application: $0, viewModel: viewModel) }
             } header: {
                 if !ready.isEmpty {
-                    Text(AppL10n.plural("%lld updates ready", singular: "%lld update ready", count: ready.count))
+                    HStack {
+                        Text(AppL10n.plural("%lld updates ready", singular: "%lld update ready", count: ready.count))
+                        Spacer(minLength: 8)
+                        UpdateAllButton(viewModel: viewModel)
+                    }
+                    .readableRow()
                 }
             }
             if !awaiting.isEmpty {
@@ -147,6 +152,28 @@ struct UpdatesView: View {
         guard let date = viewModel.lastScanDate else { return "" }
         return [AppL10n.plural("%lld items checked", singular: "%lld item checked", count: viewModel.applications.count),
                 AppL10n.relativeDate(date)].joined(separator: " · ")
+    }
+}
+
+/// Shown when Update Atlas can install at least two of the listed updates itself.
+private struct UpdateAllButton: View {
+    @ObservedObject var viewModel: AppInventoryViewModel
+    @ObservedObject private var directUpdater = DirectUpdateService.shared
+
+    var body: some View {
+        if let progress = directUpdater.batchProgress {
+            Text(verbatim: "\(progress.current) / \(progress.total)").monospacedDigit().foregroundStyle(.secondary)
+            Button(directUpdater.isStoppingBatch ? AppL10n.text("Stopping…") : AppL10n.text("Stop")) { directUpdater.stopBatch() }
+                .disabled(directUpdater.isStoppingBatch)
+                .help(AppL10n.text("The running update is finished first."))
+        } else {
+            let count = viewModel.batchUpdates.count
+            if count > 1 {
+                Button(String(format: AppL10n.text("Update %lld Together…"), count)) { viewModel.requestAllUpdates() }
+                    .disabled(viewModel.isScanning || directUpdater.activeApplicationID != nil)
+                    .help(AppL10n.text("Updates from the App Store, or with the app’s own updater, keep their own button."))
+            }
+        }
     }
 }
 

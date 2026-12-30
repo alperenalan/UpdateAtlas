@@ -18,7 +18,7 @@ not launch configurable package tools, check release sources or refresh catalogs
 environments and Docker emit `offlineSkipped`; coverage is deliberately narrower. No local
 receipt proves the latest version. `check --offline` reports `checkPerformed: false`.
 
-Options: `--include-system`, `--include-paths`, `--updates-only`, `--kind KIND`,
+Options: `--include-system`, `--include-paths`, `--include-notes`, `--updates-only`, `--kind KIND`,
 `--manager OPAQUE_ID`, `--children-of OPAQUE_ID`, repeatable `--folder ABSOLUTE_PATH`,
 `--docker`/`--no-docker`, `--offline`, `--fail-on-updates`, `--progress`/`--no-progress`.
 Filters apply after discovery/checking; they do not restrict network scope. Owner IDs must exist.
@@ -38,6 +38,11 @@ self-updating app has not confirmed it), `vendorNotOffering` or `incompatibleSys
 `isMajorUpgrade: true` marks an available new major version that may need a new license; the
 app lists it separately and leaves it out of its count, while the CLI keeps it in
 `availableUpdateCount` so scripts lose nothing.
+
+App bundles can also carry `category` (the App Store category the app declares), `lastOpenedAt`,
+`addedAt` and `sizeBytes`. They come from macOS metadata on this Mac. A missing field means that macOS
+has no value, not that the app was never opened. `isFavorite` and `note` hold what the user wrote in the
+app; they are left out unless `--include-notes` is given, because a note can be private.
 
 ## Settings and catalog
 

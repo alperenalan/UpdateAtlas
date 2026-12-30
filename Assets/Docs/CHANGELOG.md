@@ -44,6 +44,17 @@ All notable changes to Update Atlas are documented here. The project follows sem
 
 ### Added
 
+- What an app is and when you used it: its category, when macOS last saw it opened, when it was added and
+  its size, in the inspector and as Library columns. A date macOS did not record is shown as not recorded.
+- Two personal lists in the sidebar: Favorites, and Not opened lately for apps without an opening in
+  30 days.
+- Your own note on each app, for example why you installed it. Search finds notes and categories too. Notes
+  and favorites stay in a file on your Mac.
+- Move an app to the Trash from the inspector, after you confirm. Apps that Homebrew installed get the
+  Homebrew command instead, and apps of another manager name that manager. Settings and other files that
+  the app left elsewhere are not touched.
+- Update Together: install several ready updates one after another after a single confirmation. You can stop
+  between two updates, and a report names what was installed and what was not.
 - Update more apps from Update Atlas: when the publisher's source names a package and its checksum, the app
   is downloaded, its checksum, signature, publisher, notarization and version are confirmed, and it is
   replaced after you agree. The previous version stays in the Trash.
@@ -52,6 +63,8 @@ All notable changes to Update Atlas are documented here. The project follows sem
 - New major versions that may need a new license wait for a decision and stay out of the count.
 - CLI: `candidateVersion`, `holdReason`, `isMajorUpgrade`, and the settings
   `separate-major-upgrades` and `show-homebrew-only`.
+- CLI: `category`, `lastOpenedAt`, `addedAt` and `sizeBytes`; `isFavorite` and `note` only with
+  `--include-notes`.
 
 ## 0.1.0 — 2026-10-25
 
