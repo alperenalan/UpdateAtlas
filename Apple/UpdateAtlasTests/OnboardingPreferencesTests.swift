@@ -10,7 +10,7 @@ final class OnboardingPreferencesTests: XCTestCase {
     }
 
     func testFreshUserSeesExistingSafeDefaults() {
-        let suiteName = UUID().uuidString
+        let suiteName = testSettingsName("onboarding")
         let defaults = UserDefaults(suiteName: suiteName)!
         defer { defaults.removePersistentDomain(forName: suiteName) }
 
@@ -31,7 +31,7 @@ final class OnboardingPreferencesTests: XCTestCase {
 
     @MainActor
     func testChosenPreferencesPersistAndMarkOnboardingComplete() throws {
-        let suiteName = UUID().uuidString
+        let suiteName = testSettingsName("onboarding")
         let defaults = UserDefaults(suiteName: suiteName)!
         defer { defaults.removePersistentDomain(forName: suiteName) }
 
@@ -66,7 +66,7 @@ final class OnboardingPreferencesTests: XCTestCase {
 
     @MainActor
     func testExcludeTogglePreservesExistingIncludePreference() throws {
-        let suiteName = UUID().uuidString
+        let suiteName = testSettingsName("onboarding")
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
         defaults.set(true, forKey: InventorySettings.includeSystemApplicationsKey)
@@ -85,7 +85,7 @@ final class OnboardingPreferencesTests: XCTestCase {
 
     @MainActor
     func testManualLaunchKeepsWindowVisibleEvenWhenLoginItemIsEnabled() throws {
-        let suiteName = UUID().uuidString
+        let suiteName = testSettingsName("onboarding")
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
         let service = LaunchAtLoginService(defaults: defaults, isTesting: true)
@@ -119,7 +119,7 @@ final class OnboardingPreferencesTests: XCTestCase {
 
     @MainActor
     func testOnboardingLoginToggleAppliesBeforeScanningOrCompletingSetup() throws {
-        let suiteName = UUID().uuidString
+        let suiteName = testSettingsName("onboarding")
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
         let service = LaunchAtLoginService(defaults: defaults, isTesting: true)
@@ -140,7 +140,7 @@ final class OnboardingPreferencesTests: XCTestCase {
 
     @MainActor
     func testOnboardingLoginToggleKeepsPreviousSelectionWhenRegistrationFails() {
-        let suiteName = UUID().uuidString
+        let suiteName = testSettingsName("onboarding")
         let defaults = UserDefaults(suiteName: suiteName)!
         defer { defaults.removePersistentDomain(forName: suiteName) }
         var preferences = OnboardingPreferences.current(from: defaults)

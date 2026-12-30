@@ -8,7 +8,7 @@ final class UpdateNotificationTests: XCTestCase {
     private var suite: String!
     override func setUp() {
         super.setUp()
-        suite = "notifications.tests." + UUID().uuidString
+        suite = testSettingsName("notifications-tests")
         defaults = UserDefaults(suiteName: suite)!
     }
     override func tearDown() {

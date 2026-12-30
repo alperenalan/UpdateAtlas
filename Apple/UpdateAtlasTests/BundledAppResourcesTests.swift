@@ -83,12 +83,13 @@ private struct ResourceFixture {
         app = root.appendingPathComponent("Renamed Update Atlas.app")
         helper = app.appendingPathComponent("Contents/MacOS/Helpers/update-atlas")
         catalog = app.appendingPathComponent("Contents/Resources/BootstrapCatalog.json")
-        suite = AppIdentity.bundleIdentifier + ".tests.resources." + id
+        suite = testSettingsName("resources")
         defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         let manager = FileManager.default
         try manager.createDirectory(at: helper.deletingLastPathComponent(), withIntermediateDirectories: true)
         try manager.createDirectory(at: catalog.deletingLastPathComponent(), withIntermediateDirectories: true)
-        let plist: [String: Any] = ["CFBundleIdentifier": suite, "CFBundleExecutable": "Fixture",
+        let plist: [String: Any] = ["CFBundleIdentifier": AppIdentity.bundleIdentifier + ".tests.resources." + id,
+                                    "CFBundleExecutable": "Fixture",
                                     "CFBundlePackageType": "APPL", "CFBundleShortVersionString": "0.1.0", "CFBundleVersion": "28"]
         try PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0)
             .write(to: app.appendingPathComponent("Contents/Info.plist"))

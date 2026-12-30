@@ -507,7 +507,7 @@ struct InventoryPresentationTests {
 
     @Test("Menu preference defaults on and preserves an existing off preference")
     func menuPreferenceUpgrade() {
-        let name = "test.menu." + UUID().uuidString
+        let name = testSettingsName("test-menu")
         let defaults = UserDefaults(suiteName: name)!
         defer { defaults.removePersistentDomain(forName: name) }
         #expect(MenuBarSettings.isEnabled(in: defaults))

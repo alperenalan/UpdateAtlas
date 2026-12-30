@@ -230,7 +230,7 @@ struct AdditionalDiscoveryTests {
     }
 
     @Test func preferencesAreSharedAndCLIFolderOptionsDoNotPersist() throws {
-        let suite = "discovery-fixture-" + UUID().uuidString
+        let suite = testSettingsName("discovery-fixture")
         let defaults = try #require(UserDefaults(suiteName: suite)); defer { defaults.removePersistentDomain(forName: suite) }
         defaults.set(["/Volumes/Apps", "/Volumes/Apps"], forKey: DiscoveryConfiguration.foldersKey)
         defaults.set(true, forKey: DiscoveryConfiguration.dockerKey)

@@ -96,7 +96,7 @@ struct DirectInstallScannerTests {
     @Test func observedOpenCodeVersionExpiresWhenTheBinaryChanges() throws {
         let fixture = try DirectInstallFixture()
         defer { fixture.remove() }
-        let suite = "DirectCLIObservedVersionTests." + UUID().uuidString
+        let suite = testSettingsName("DirectCLIObservedVersionTests")
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let binary = fixture.home.appendingPathComponent(".opencode/bin/opencode")

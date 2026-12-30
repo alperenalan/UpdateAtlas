@@ -314,7 +314,7 @@ private struct Fixture {
 
     init() throws {
         identifier = UUID().uuidString.lowercased()
-        suiteName = AppIdentity.bundleIdentifier + ".tests.catalog.\(identifier)"
+        suiteName = testSettingsName("catalog")
         endpoint = try #require(URL(string: "https://\(identifier).example.test/catalog.json"))
         otherEndpoint = try #require(URL(string: "https://\(identifier).example.test/other.json"))
         defaults = try #require(UserDefaults(suiteName: suiteName))

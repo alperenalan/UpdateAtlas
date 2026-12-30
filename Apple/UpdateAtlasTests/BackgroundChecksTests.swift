@@ -7,7 +7,7 @@ final class BackgroundChecksTests: XCTestCase {
     private var suite: String!
     override func setUp() {
         super.setUp()
-        suite = "background.tests." + UUID().uuidString
+        suite = testSettingsName("background-tests")
         defaults = UserDefaults(suiteName: suite)!
     }
     override func tearDown() {

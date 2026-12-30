@@ -284,7 +284,7 @@ final class UpdateEvidenceTests: XCTestCase {
     }
 
     func testSkippingHidesOneVersionOrOneMajorLine() throws {
-        let suite = "fixture.skips." + UUID().uuidString
+        let suite = testSettingsName("fixture-skips")
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         func app(_ latest: String, major: Bool) -> InstalledApplication {

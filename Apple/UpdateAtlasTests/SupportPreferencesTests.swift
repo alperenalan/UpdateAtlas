@@ -3,7 +3,7 @@ import XCTest
 
 final class SupportPreferencesTests: XCTestCase {
     private func withDefaults(_ body: (UserDefaults) -> Void) {
-        let suite = "support-tests-" + UUID().uuidString
+        let suite = testSettingsName("support-tests")
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
         body(defaults)

@@ -3,7 +3,7 @@ import XCTest
 
 final class UpdateCheckTests: XCTestCase {
     func testExplicitGUIAndCLIReleasePolicyMatchesForBothPreferenceStates() async throws {
-        let suiteName = "fixture.release-policy." + UUID().uuidString
+        let suiteName = testSettingsName("fixture-release-policy")
         let preferences = try XCTUnwrap(UserDefaults(suiteName: suiteName))
         defer { preferences.removePersistentDomain(forName: suiteName) }
         let url = try XCTUnwrap(URL(string: "https://fixture.example.com/beta.json"))

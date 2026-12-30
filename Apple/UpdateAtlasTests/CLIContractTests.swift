@@ -31,7 +31,7 @@ final class CLIContractTests: XCTestCase {
     }
 
     func testPreferencesUseExistingDomainKeysAndPreserveUnrelatedValues() throws {
-        let suite = "CLIContractTests." + UUID().uuidString
+        let suite = testSettingsName("CLIContractTests")
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         defaults.set("keep", forKey: "unrelated")
@@ -49,7 +49,7 @@ final class CLIContractTests: XCTestCase {
     }
 
     func testUnsetSettingsReportTheDefaultsTheAppUses() throws {
-        let suite = "CLIContractTests." + UUID().uuidString
+        let suite = testSettingsName("CLIContractTests")
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let preferences = CLIPreferences(defaults: defaults)
@@ -63,7 +63,7 @@ final class CLIContractTests: XCTestCase {
     }
 
     func testMenuIconCLISettingUsesTheOnboardingAndMenuKey() throws {
-        let suite = "CLIContractTests." + UUID().uuidString
+        let suite = testSettingsName("CLIContractTests")
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let preferences = CLIPreferences(defaults: defaults)
@@ -114,7 +114,7 @@ final class CLIContractTests: XCTestCase {
     }
 
     func testFolderMutationCanonicalizesAndRemovesOnlyTheSelectedFolder() throws {
-        let suite = "CLIContractTests." + UUID().uuidString
+        let suite = testSettingsName("CLIContractTests")
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()

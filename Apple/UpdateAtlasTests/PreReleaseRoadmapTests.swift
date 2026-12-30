@@ -6,7 +6,7 @@ import Testing
 struct PreReleaseRoadmapTests {
     @Test("System Python packages are excluded from main Update Available list and menu bar count")
     func systemPythonExcludedFromMainUpdateList() throws {
-        let suiteName = "test.python." + UUID().uuidString
+        let suiteName = testSettingsName("test-python")
         let defaults = try #require(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
 
@@ -177,7 +177,7 @@ struct PreReleaseRoadmapTests {
     @Test("LanguageSettings offers only translated languages")
     @MainActor
     func languageAndOnboardingSettings() throws {
-        let suiteName = "test.lang." + UUID().uuidString
+        let suiteName = testSettingsName("test-lang")
         let defaults = try #require(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
 
@@ -232,7 +232,7 @@ struct PreReleaseRoadmapTests {
 
     @Test("Launch at login menu-bar-only startup and update-menu icons default to enabled")
     func menuBarAndStartupDefaults() throws {
-        let suiteName = "test.startup." + UUID().uuidString
+        let suiteName = testSettingsName("test-startup")
         let defaults = try #require(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
 
