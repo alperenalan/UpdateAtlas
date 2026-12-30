@@ -57,10 +57,9 @@ Apple/UpdateAtlas/Info.plist
 .claude/
 
 # ---- private maintainer sources; Jira/Confluence own active project management
-# ---- historical originals and release instructions are backed up privately
+# ---- release instructions are backed up privately; the historical originals live only in that backup
 /PROJECT_*.md
 !/PROJECT_RULES.md
-__Assets__/Archive/
 /.doclinks-ignore
 Assets/Docs/Private/
 

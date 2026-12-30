@@ -102,6 +102,18 @@ For direct distribution, use an Xcode archive and Developer ID export with [`App
 
 Scans remain read-only and run at launch, on request or on an explicitly enabled 1/3/6/12/24-hour schedule (default interval 6 hours). The schedule only runs while Update Atlas is running, including with its main window closed in the menu bar. It pauses during sleep, performs at most one overdue check after wake, avoids overlapping scans/install sessions and stops on Quit. Eligible standalone Stable Sparkle apps have an explicit GUI update action: their embedded HTTPS feed/EdDSA key and valid installed code signature are required, the app must be closed first, and Sparkle asks before downloading/installing. Homebrew-owned Stable items and supported Microsoft AutoUpdate apps additionally have explicit manager confirmation flows described below. App Store apps open their identity-matched product page. No real third-party installation has been verified yet. Firmware, full game-client breadth and CLI watch remain later scope. Scans share a time budget, report progress in the GUI and preserve the previous GUI inventory on cancellation; package subprocesses also enforce per-command deadlines and output limits.
 
+## Traps when testing
+
+- **A language launch argument stays.** Starting the app with `-app.language.code ru` saves that language and
+  the app's own `AppleLanguages` value. Afterwards choose System in Settings → General, or the menus stay in
+  the test language.
+- **Focus hides notifications.** With Focus or Do Not Disturb on, no banner appears, and a screenshot of the
+  screen cannot show that the notification was delivered. Open Notification Center to check.
+- **Tests that hang before they start** ("test runner hung before establishing connection") can be waiting for
+  the macOS question about access to the Documents folder. Someone has to answer it on the screen.
+- **A CI run that fails with no steps and no log** never got a machine. Read the run's annotation first: it was
+  an account limit in October 2026 and a shortage of macOS arm64 runners in December 2026.
+
 ## Publisher packages
 
 Some sources name the publisher's own ZIP or DMG together with its checksum: Electron feeds (`latest-mac.yml`,

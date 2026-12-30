@@ -160,9 +160,9 @@ dated live release evidence. Tasks, comments and QA belong in Jira; durable prod
 research knowledge belongs in Confluence. Do not create another Markdown plan or backlog.
 
 Code-linked contracts, localization ledgers, build/release tools and their inputs stay beside
-the source. Historical maintainer notes live only in ignored `__Assets__/Archive/`, backed up
-to the private archive repository. Original icon PNGs and private catalog drafts remain local
-and ignored; compiled app assets and public catalog sources stay in Git.
+the source. Historical maintainer notes live only in the private archive repository. Original
+icon PNGs and private catalog drafts remain local and ignored; compiled app assets and public
+catalog sources stay in Git.
 Maintainer archive restoration and backup are documented in
 [Confluence](https://alperen-alan.atlassian.net/wiki/spaces/ATLAS/pages/3997699).
 
