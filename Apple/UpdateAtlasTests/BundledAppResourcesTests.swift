@@ -79,7 +79,7 @@ private struct ResourceFixture {
     init() throws {
         let project = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         let id = UUID().uuidString
-        root = project.appendingPathComponent(".temporary_files/bundle-resources-tests/" + id)
+        root = project.appendingPathComponent(".temporary_files/tests/bundle-resources-tests/" + id)
         app = root.appendingPathComponent("Renamed Update Atlas.app")
         helper = app.appendingPathComponent("Contents/MacOS/Helpers/update-atlas")
         catalog = app.appendingPathComponent("Contents/Resources/BootstrapCatalog.json")

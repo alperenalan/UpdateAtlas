@@ -19,8 +19,8 @@ PREPARE_SPEC.loader.exec_module(PREPARE)
 
 class LocalizationReleaseTests(unittest.TestCase):
     def test_appcast_preparation_stops_at_open_localization_gate(self):
-        archive = ROOT / ".temporary_files/App.zip"
-        output = ROOT / ".temporary_files/appcast-localization-test-output"
+        archive = ROOT / ".temporary_files/tests/App.zip"
+        output = ROOT / ".temporary_files/tests/appcast-localization-test-output"
         with patch.object(PREPARE, "validate_zip"), patch.object(
             PREPARE.subprocess, "run", return_value=SimpleNamespace(returncode=1)
         ):
@@ -30,7 +30,7 @@ class LocalizationReleaseTests(unittest.TestCase):
                     output, Path("unused-tools"))
 
     def test_two_independent_current_text_readers_are_required(self):
-        scratch = ROOT / ".temporary_files/localization-gate-tests"
+        scratch = ROOT / ".temporary_files/tests/localization-gate-tests"
         scratch.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=scratch) as folder:
             review_file = Path(folder) / "reviews.tsv"
@@ -59,7 +59,7 @@ class LocalizationReleaseTests(unittest.TestCase):
                     self.assertEqual(GATE.review_errors("app")[1][0][2], "missing google,openai")
 
     def test_baseline_cannot_be_refreshed_to_excuse_new_text(self):
-        scratch = ROOT / ".temporary_files/localization-gate-tests"
+        scratch = ROOT / ".temporary_files/tests/localization-gate-tests"
         scratch.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=scratch) as folder:
             changed_baseline = Path(folder) / "baseline.json"
@@ -69,7 +69,7 @@ class LocalizationReleaseTests(unittest.TestCase):
                     GATE.review_errors("site", changed_only=True)
 
     def test_reasoned_dismissal_closes_only_exact_reader_objection(self):
-        scratch = ROOT / ".temporary_files/localization-gate-tests"
+        scratch = ROOT / ".temporary_files/tests/localization-gate-tests"
         scratch.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=scratch) as folder:
             folder = Path(folder)
@@ -93,7 +93,7 @@ class LocalizationReleaseTests(unittest.TestCase):
                     self.assertEqual(GATE.review_errors("app")[1][0][2], "missing google,openai")
 
     def test_native_qa_is_bound_to_exact_archive_bytes(self):
-        scratch = ROOT / ".temporary_files/localization-gate-tests"
+        scratch = ROOT / ".temporary_files/tests/localization-gate-tests"
         scratch.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=scratch) as folder:
             archive = Path(folder) / "app.zip"

@@ -56,7 +56,7 @@ class ArchiveSafetyTests(unittest.TestCase):
             with self.subTest(target=target): self.check_archive('Update Atlas.app/Contents/link', target, False)
 
     def check_archive(self, name, target, accepted):
-        scratch = ROOT / '.temporary_files/appcast-tests'
+        scratch = ROOT / '.temporary_files/tests/appcast-tests'
         scratch.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=scratch) as folder:
             archive = Path(folder) / 'test.zip'

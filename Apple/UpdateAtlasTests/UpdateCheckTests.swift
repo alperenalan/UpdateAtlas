@@ -772,7 +772,7 @@ final class UpdateCheckTests: XCTestCase {
     func testHermesSourceRequiresLiveLauncherAndReadsPackedMainRevision() throws {
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent(".temporary_files/hermes-tests/\(UUID().uuidString)")
+            .appendingPathComponent(".temporary_files/tests/hermes-tests/\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
         let checkout = root.appendingPathComponent(".hermes/hermes-agent")
         let binary = checkout.appendingPathComponent(".hermes/bin/hermes")

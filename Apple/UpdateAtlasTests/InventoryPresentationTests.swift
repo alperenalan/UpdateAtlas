@@ -484,7 +484,7 @@ struct InventoryPresentationTests {
     func inventoriedManagerRoute() throws {
         let project = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        let scratch = project.appendingPathComponent(".temporary_files/manager-route-\(UUID().uuidString)")
+        let scratch = project.appendingPathComponent(".temporary_files/tests/manager-route-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: scratch) }
         let bundle = scratch.appendingPathComponent("Manager.app")
         let contents = bundle.appendingPathComponent("Contents")

@@ -6,7 +6,7 @@ struct AgentSkillScannerTests {
     @Test func lockAndRealSkillFileProduceOneReadOnlyInventoryItem() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent(".temporary_files/AgentSkillScannerTests/" + UUID().uuidString)
+            .appendingPathComponent(".temporary_files/tests/AgentSkillScannerTests/" + UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
         let lock = root.appendingPathComponent(".agents/.skill-lock.json")
         let file = root.appendingPathComponent(".agents/skills/example-skill/SKILL.md")

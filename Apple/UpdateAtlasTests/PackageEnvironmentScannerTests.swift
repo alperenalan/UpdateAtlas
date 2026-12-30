@@ -97,7 +97,7 @@ struct PackageEnvironmentScannerTests {
     private func temporaryRoot() throws -> URL {
         let projectRoot = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        let root = projectRoot.appendingPathComponent(".temporary_files/package-tests/\(UUID().uuidString)")
+        let root = projectRoot.appendingPathComponent(".temporary_files/tests/package-tests/\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         return root
     }

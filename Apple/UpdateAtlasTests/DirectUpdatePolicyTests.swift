@@ -24,7 +24,7 @@ final class DirectUpdatePolicyTests: XCTestCase {
     func testEligibilityRejectsManagersChildrenNonStableAndIdentityMismatch() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent(".temporary_files/direct-update-tests/" + UUID().uuidString)
+            .appendingPathComponent(".temporary_files/tests/direct-update-tests/" + UUID().uuidString)
         let appURL = root.appendingPathComponent("Fixture.app")
         try FileManager.default.createDirectory(at: appURL.appendingPathComponent("Contents/Frameworks/Sparkle.framework"), withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: root) }

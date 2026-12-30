@@ -6,7 +6,7 @@ struct VendorUtilityScannerTests {
     @Test func findsNestedVendorApplicationsWithoutScanningUnrelatedFolders() throws {
         let repository = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        let fixture = repository.appendingPathComponent(".temporary_files/vendor-utilities-\(UUID().uuidString)")
+        let fixture = repository.appendingPathComponent(".temporary_files/tests/vendor-utilities-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: fixture) }
         let applications = fixture.appendingPathComponent("Applications")
         for path in [

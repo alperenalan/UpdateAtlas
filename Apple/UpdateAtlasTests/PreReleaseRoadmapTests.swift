@@ -249,7 +249,7 @@ struct PreReleaseRoadmapTests {
         let project = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent()
-        let dir = project.appendingPathComponent(".temporary_files/PreReleaseRoadmapTests/\(UUID().uuidString)", isDirectory: true)
+        let dir = project.appendingPathComponent(".temporary_files/tests/PreReleaseRoadmapTests/\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir
     }

@@ -89,7 +89,7 @@ final class PackageInventoryTests: XCTestCase {
     func testNPMAndNPXShareOneManagerWithGlobalPackageChildren() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent(".temporary_files/npm-manager-tests/" + UUID().uuidString)
+            .appendingPathComponent(".temporary_files/tests/npm-manager-tests/" + UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
         let package = root.appendingPathComponent("lib/node_modules/npm")
         let bin = root.appendingPathComponent("bin")
@@ -206,7 +206,7 @@ final class PackageInventoryTests: XCTestCase {
     func testVerifiedHomebrewManagerHasItsOwnInventoryRow() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent(".temporary_files/homebrew-manager-tests/" + UUID().uuidString)
+            .appendingPathComponent(".temporary_files/tests/homebrew-manager-tests/" + UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
         let brew = root.appendingPathComponent("bin/brew")
         let source = root.appendingPathComponent("Library/Homebrew/brew.rb")
@@ -233,7 +233,7 @@ final class PackageInventoryTests: XCTestCase {
     func testHomebrewManagerAcceptsIntelRepositorySymlink() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent(".temporary_files/homebrew-symlink-tests/" + UUID().uuidString)
+            .appendingPathComponent(".temporary_files/tests/homebrew-symlink-tests/" + UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
         let link = root.appendingPathComponent("bin/brew")
         let target = root.appendingPathComponent("Homebrew/bin/brew")
@@ -252,7 +252,7 @@ final class PackageInventoryTests: XCTestCase {
     func testOfflineHomebrewReadsDependencyReceiptWithoutRunningBrew() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent(".temporary_files/homebrew-offline-tests/" + UUID().uuidString)
+            .appendingPathComponent(".temporary_files/tests/homebrew-offline-tests/" + UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
         let brew = root.appendingPathComponent("bin/brew")
         let source = root.appendingPathComponent("Library/Homebrew/brew.rb")
@@ -564,7 +564,7 @@ final class PackageInventoryTests: XCTestCase {
     func testSteamScannerCountsOnlyLiveManifestWithGameFiles() throws {
         let projectRoot = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        let fixtureRoot = projectRoot.appendingPathComponent(".temporary_files/SteamScannerTests/\(UUID().uuidString)")
+        let fixtureRoot = projectRoot.appendingPathComponent(".temporary_files/tests/SteamScannerTests/\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: fixtureRoot) }
         let steamApps = fixtureRoot.appendingPathComponent("steamapps")
         let gameRoot = steamApps.appendingPathComponent("common/Stray")

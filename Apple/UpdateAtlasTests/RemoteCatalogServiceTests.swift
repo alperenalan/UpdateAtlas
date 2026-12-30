@@ -326,7 +326,7 @@ private struct Fixture {
             .deletingLastPathComponent()
             .deletingLastPathComponent()
         cacheDirectory = projectRoot
-            .appendingPathComponent(".temporary_files/catalog-tests/\(identifier)", isDirectory: true)
+            .appendingPathComponent(".temporary_files/tests/catalog-tests/\(identifier)", isDirectory: true)
         service = RemoteCatalogService(
             session: session,
             cacheDirectory: cacheDirectory,

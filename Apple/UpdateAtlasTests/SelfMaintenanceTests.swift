@@ -95,7 +95,7 @@ final class SelfMaintenanceTests: XCTestCase {
     func testRetainedCLIHasIndependentSignedHelperResourcesAndVersion() throws {
         let home = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent(".temporary_files/self-uninstall-tests/\(UUID().uuidString)")
+            .appendingPathComponent(".temporary_files/tests/self-uninstall-tests/\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: home) }
         let app = home.appendingPathComponent("Applications/Update Atlas.app")
         let contents = app.appendingPathComponent("Contents")

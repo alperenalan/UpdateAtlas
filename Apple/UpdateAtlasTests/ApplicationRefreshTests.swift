@@ -32,7 +32,7 @@ struct ApplicationRefreshTests {
     }
     private func root() -> URL {
         URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent().appendingPathComponent(".temporary_files/item-refresh-tests/" + UUID().uuidString)
+            .deletingLastPathComponent().appendingPathComponent(".temporary_files/tests/item-refresh-tests/" + UUID().uuidString)
     }
     private func writeBundle(_ path: URL, version: String, bundleID: String = "test.fixture") throws {
         let info: [String: String] = ["CFBundleIdentifier": bundleID, "CFBundleName": "Fixture",

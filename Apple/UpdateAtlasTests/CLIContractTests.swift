@@ -65,7 +65,7 @@ final class CLIContractTests: XCTestCase {
     func testCLILinkRequiresAnExecutableTargetBeforeClaimingInstalled() throws {
         let project = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        let home = project.appendingPathComponent(".temporary_files/CLIContractTests/\(UUID().uuidString)")
+        let home = project.appendingPathComponent(".temporary_files/tests/CLIContractTests/\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: home) }
         let tool = home.appendingPathComponent("Update Atlas.app/Contents/MacOS/Helpers/update-atlas")
         let link = CLIInstallationService.installedLink(home: home)
@@ -104,7 +104,7 @@ final class CLIContractTests: XCTestCase {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent(".temporary_files/CLIContractTests/" + UUID().uuidString)
+            .appendingPathComponent(".temporary_files/tests/CLIContractTests/" + UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: root) }
         let preferences = CLIPreferences(defaults: defaults)
@@ -118,7 +118,7 @@ final class CLIContractTests: XCTestCase {
 
     func testOfflineReceiptsKeepInstalledVersionsButNeverClaimLatest() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent(".temporary_files/CLIContractTests/" + UUID().uuidString)
+            .appendingPathComponent(".temporary_files/tests/CLIContractTests/" + UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
         let formula = root.appendingPathComponent("Cellar/test-tool/1.2.3")
         let package = root.appendingPathComponent("lib/node_modules/@scope/tool")

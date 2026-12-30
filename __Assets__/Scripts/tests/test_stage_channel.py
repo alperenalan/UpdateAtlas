@@ -48,7 +48,7 @@ class ChannelStageTests(unittest.TestCase):
                                     catalog(12), catalog(13))
 
     def test_stages_site_channel_from_verified_bytes_and_detects_tampering(self):
-        scratch = ROOT / '.temporary_files/channel-stage-tests'
+        scratch = ROOT / '.temporary_files/tests/channel-stage-tests'
         scratch.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=scratch) as folder:
             folder = Path(folder)
@@ -84,7 +84,7 @@ class ChannelStageTests(unittest.TestCase):
             MODULE.stage(Path('unused'), Path('unused'), Path('unused'), Path('unused'), ROOT / 'staged')
 
     def test_refuses_existing_output_without_replacing_it(self):
-        scratch = ROOT / '.temporary_files/channel-stage-tests'
+        scratch = ROOT / '.temporary_files/tests/channel-stage-tests'
         scratch.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=scratch) as folder:
             output = Path(folder) / 'staged'
@@ -96,7 +96,7 @@ class ChannelStageTests(unittest.TestCase):
             self.assertEqual(marker.read_text(), 'original')
 
     def test_product_site_build_gate_checks_manifest_and_full_snapshot(self):
-        scratch = ROOT / '.temporary_files/channel-stage-tests'
+        scratch = ROOT / '.temporary_files/tests/channel-stage-tests'
         scratch.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=scratch) as folder:
             web = Path(folder) / 'Web'

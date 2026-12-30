@@ -103,7 +103,7 @@ struct PrismInventoryTests {
     private func fixtureRoot() throws -> URL {
         let repository = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        let root = repository.appendingPathComponent(".temporary_files/prism-tests-\(UUID().uuidString)")
+        let root = repository.appendingPathComponent(".temporary_files/tests/prism-tests-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         return root
     }

@@ -7,7 +7,7 @@ final class HermesSourceResolutionTests: XCTestCase {
     func testDetachedStableTagResolvesAgentAndCLIFromOfficialCheckout() throws {
         let home = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent(".temporary_files/hermes-source-tests/\(UUID().uuidString)")
+            .appendingPathComponent(".temporary_files/tests/hermes-source-tests/\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: home) }
         let checkout = home.appendingPathComponent(".hermes/hermes-agent")
         let binary = checkout.appendingPathComponent(".hermes/bin/hermes")

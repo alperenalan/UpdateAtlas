@@ -53,7 +53,7 @@ final class ManagerUpdateTests: XCTestCase {
     func testNewStoreReceiptPreventsManagerTakeover() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent(".temporary_files/manager-receipt-tests/" + UUID().uuidString)
+            .appendingPathComponent(".temporary_files/tests/manager-receipt-tests/" + UUID().uuidString)
         let app = root.appendingPathComponent("Fixture.app")
         defer { try? FileManager.default.removeItem(at: root) }
         let brewItem = item(manager: .homebrewCask, path: app.path, kind: .application)

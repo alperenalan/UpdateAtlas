@@ -380,7 +380,7 @@ private struct DirectInstallFixture {
         let project = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent()
-        home = project.appendingPathComponent(".temporary_files/DirectInstallScannerTests/\(UUID().uuidString)")
+        home = project.appendingPathComponent(".temporary_files/tests/DirectInstallScannerTests/\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
     }
 

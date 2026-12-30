@@ -6,7 +6,7 @@ struct AndroidStudioComponentScannerTests {
     @Test func localPluginAndSDKPackageAppearUnderStudio() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent(".temporary_files/AndroidComponentTests/" + UUID().uuidString)
+            .appendingPathComponent(".temporary_files/tests/AndroidComponentTests/" + UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
         let studio = root.appendingPathComponent("Android Studio.app")
         let product = studio.appendingPathComponent("Contents/Resources/product-info.json")

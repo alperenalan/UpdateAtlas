@@ -6,7 +6,7 @@ struct PythonEnvironmentTests {
     @Test func pyenvRuntimeOwnsAllItsPipPackagesIncludingDependencies() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent(".temporary_files/PythonEnvironmentTests/" + UUID().uuidString)
+            .appendingPathComponent(".temporary_files/tests/PythonEnvironmentTests/" + UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
         let python = root.appendingPathComponent(".pyenv/versions/3.15.0/bin/python3")
         try FileManager.default.createDirectory(at: python.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -29,7 +29,7 @@ struct PythonEnvironmentTests {
     @Test func condaReceiptsAndPipOnlyPackagesKeepSeparateOwners() throws {
         let home = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent(".temporary_files/CondaEnvironmentTests/" + UUID().uuidString)
+            .appendingPathComponent(".temporary_files/tests/CondaEnvironmentTests/" + UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: home) }
         let environment = home.appendingPathComponent("miniconda3/envs/data")
         let metadata = environment.appendingPathComponent("conda-meta")
@@ -53,7 +53,7 @@ struct PythonEnvironmentTests {
     @Test func pyenvInstalledAnacondaKeepsBothOwnershipLayers() throws {
         let home = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent(".temporary_files/PyenvCondaTests/" + UUID().uuidString)
+            .appendingPathComponent(".temporary_files/tests/PyenvCondaTests/" + UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: home) }
         let metadata = home.appendingPathComponent(".pyenv/versions/anaconda3-2026.10/conda-meta")
         try FileManager.default.createDirectory(at: metadata, withIntermediateDirectories: true)
@@ -70,7 +70,7 @@ struct PythonEnvironmentTests {
     @Test func offlinePyenvCondaKeepsParentAndCLIDescendants() throws {
         let home = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent(".temporary_files/OfflinePyenvCondaTests/" + UUID().uuidString)
+            .appendingPathComponent(".temporary_files/tests/OfflinePyenvCondaTests/" + UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: home) }
         let formula = home.appendingPathComponent("Cellar/pyenv/2.6.0")
         let metadata = home.appendingPathComponent(".pyenv/versions/anaconda3-2026.10/conda-meta")
@@ -112,7 +112,7 @@ struct PythonEnvironmentTests {
     @Test func stoppedCondaScanReturnsNoPartialEnvironmentOrPackages() throws {
         let home = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent(".temporary_files/CondaControlTests/" + UUID().uuidString)
+            .appendingPathComponent(".temporary_files/tests/CondaControlTests/" + UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: home) }
         let metadata = home.appendingPathComponent("miniconda3/conda-meta")
         try FileManager.default.createDirectory(at: metadata, withIntermediateDirectories: true)

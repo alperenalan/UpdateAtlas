@@ -246,7 +246,7 @@ struct AdditionalDiscoveryTests {
 
     private func fixture() throws -> URL {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent().appendingPathComponent(".temporary_files/discovery/fixtures/" + UUID().uuidString)
+            .deletingLastPathComponent().appendingPathComponent(".temporary_files/tests/discovery/fixtures/" + UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         return root
     }

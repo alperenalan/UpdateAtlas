@@ -15,7 +15,7 @@ struct InstallationHistoryTests {
 
     private func file() -> URL {
         URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent().appendingPathComponent(".temporary_files/history-tests/\(UUID().uuidString)/history.json")
+            .deletingLastPathComponent().appendingPathComponent(".temporary_files/tests/history-tests/\(UUID().uuidString)/history.json")
     }
 
     @Test("First complete scan establishes a baseline; later scans persist new and changed versions")

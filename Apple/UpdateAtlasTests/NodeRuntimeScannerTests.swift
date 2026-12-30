@@ -6,7 +6,7 @@ struct NodeRuntimeScannerTests {
     @Test func hermesNodeVersionComesFromMatchingLocalHeader() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent(".temporary_files/NodeRuntimeScannerTests/" + UUID().uuidString)
+            .appendingPathComponent(".temporary_files/tests/NodeRuntimeScannerTests/" + UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
         let binary = root.appendingPathComponent(".hermes/node/bin/node")
         let launcher = root.appendingPathComponent(".local/bin/node")
