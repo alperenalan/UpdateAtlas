@@ -19547,3 +19547,20 @@ app:The tool’s own update command runs.	ja	c5e22fc17f48a774	0b68145a160d1ca7	g
 app:These need a step from you	tr	f5212828a9a2ee1f	cdaf7209b6e7098e	google:gemini-4-neon-high	2026-12-31	ok	
 app:Update Atlas cannot install these; it takes you to the right place.	ru	0d413cb875f583d7	f8a4e3917086eb05	google:gemini-4-neon-high	2026-12-31	ok	
 app:You confirm once; they are installed one after another.	ru	a88c0d66a10a91ef	124e38c0f7cf01be	google:gemini-4-neon-high	2026-12-31	ok	
+app:Every app with a recorded opening was opened in the last 30 days, or you chose to keep it.	ru	ef48a49018f52cf4	2e525e578b88aba6	openai:codex	2026-12-31	ok	
+app:Every app with a recorded opening was opened in the last 30 days, or you chose to keep it.	zh-Hans	192ab74b8fd451a7	2e525e578b88aba6	openai:codex	2026-12-31	ok	
+app:It is downloaded from the publisher’s address.	ru	c9a734108c5303d7	38accaf0624dcb48	openai:codex	2026-12-31	fix	C14: Обновление загружается по адресу, указанному издателем.
+app:It may run installer scripts or ask for your macOS password.	de	fc95a772d4ca8e83	9f70930b32e24428	openai:codex	2026-12-31	ok	
+app:It may run installer scripts or ask for your macOS password.	ru	03940ddfb6554a43	9f70930b32e24428	openai:codex	2026-12-31	ok	
+app:Its checksum and signature are checked.	zh-Hans	e03b2e39d12f77eb	3a1f1cd4f7e118cf	openai:codex	2026-12-31	ok	
+app:Shows how much of an AI plan is used	fr	c4c4aa8e5c3d4648	f0c1e9ca963df82b	openai:codex	2026-12-31	ok	
+app:The tool’s own update command runs.	ja	c5e22fc17f48a774	0b68145a160d1ca7	openai:codex	2026-12-31	ok	
+app:These need a step from you	tr	f5212828a9a2ee1f	cdaf7209b6e7098e	openai:codex	2026-12-31	ok	
+app:Update Atlas cannot install these; it takes you to the right place.	ru	0d413cb875f583d7	f8a4e3917086eb05	openai:codex	2026-12-31	ok	
+app:You confirm once; they are installed one after another.	ru	a88c0d66a10a91ef	124e38c0f7cf01be	openai:codex	2026-12-31	ok	
+app:It is downloaded from the publisher’s address.	ru	f9c191b15f4fa18a	38accaf0624dcb48	google:gemini-4-neon-high	2026-12-31	ok	
+app:It is downloaded from the publisher’s address.	ru	f9c191b15f4fa18a	38accaf0624dcb48	openai:codex	2026-12-31	fix	C14 — Обновление загружается с сайта издателя.
+app:It is downloaded from the publisher’s address.	ru	c0afc6e7a50aa557	38accaf0624dcb48	google:gemini-4-neon-high	2026-12-31	fix	C14: Обновление загружается с сайта издателя. («с адреса издателя» is a literal calque and unidiomatic in Russian; «адрес издателя» sounds like a street or email address rather than a download source.)
+app:It is downloaded from the publisher’s address.	ru	c0afc6e7a50aa557	38accaf0624dcb48	openai:codex	2026-12-31	ok	
+app:It is downloaded from the publisher’s address.	ru	46bdcb8600385a7b	38accaf0624dcb48	google:gemini-4-neon-high	2026-12-31	ok	
+app:It is downloaded from the publisher’s address.	ru	46bdcb8600385a7b	38accaf0624dcb48	openai:codex	2026-12-31	ok	
