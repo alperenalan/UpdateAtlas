@@ -16546,3 +16546,573 @@ app:Favorite	zh-Hans	60a53514eb9228a2	ea713ecd8537f77e	google:gemini-4-neon-high
 app:Updates from the App Store, or with the app’s own updater, keep their own button.	tr	8d85aa712ed6aff2	2d195709ddcad922	google:gemini-4-neon-high	2026-12-31	ok	
 app:Apps that macOS has not seen opened for 30 days.	zh-Hans	78081e98ae7f3c83	2deb0b295199d2c3	google:gemini-4-neon-high	2026-12-31	fix	"C25: macOS 在过去 30 天内没有打开记录的 App。 (Apple’s macOS Simplified Chinese wording uses ""App"" rather than ""应用"".)"
 app:Apps that macOS has not seen opened for 30 days.	zh-Hans	78081e98ae7f3c83	2deb0b295199d2c3	google:gemini-4-neon-high	2026-12-31	ok	
+app:%1$lld of %2$lld updates installed	tr	5f3ea38c80fb3602	493d003c2681cdb0	openai:gpt-6.2-astra	2026-12-31	ok	
+app:%@ could not be moved to the Trash. You can remove it in Finder.	tr	7979a644783c23e1	327e7837933a502b	openai:gpt-6.2-astra	2026-12-31	fix	C24 — %@ Çöp Sepeti’ne taşınamadı. Uygulamayı Finder’ı kullanarak kaldırabilirsin.
+app:Add to Favorites	tr	cefae95b31d7cabc	2461cfb0ed432bab	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Added	tr	5c443d18f015e50a	6b02e0d363a4af1c	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Apps that macOS has not seen opened for 30 days.	tr	690564bb554f2507	2deb0b295199d2c3	openai:gpt-6.2-astra	2026-12-31	fix	C22 — Son 30 gün içinde açıldığına dair macOS kayıtlarında bilgi bulunmayan uygulamalar.
+app:Business	tr	74a0c4ce3e4950f1	76f68a75f01ed76f	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Category	tr	cd613d82a1a6621e	292c06f0045a45d0	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Copy remove command	tr	ebd80206bf4a6247	9dc9f2246b5eb869	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Developer Tools	tr	c0195fa6c81fda14	85c1562cd9ce8d74	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Education	tr	2aa71916f93cb8e4	512ab3c6b9869577	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Entertainment	tr	972f755723ebf5f1	ceaa553e838fb9f1	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Every app with a known date was opened or added in the last 30 days.	tr	130041b25cfcbe6c	fac8cfe4fedc5f10	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Favorite	tr	16729756506a3363	ea713ecd8537f77e	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Favorites	tr	13e9f8c058c914ca	7a1f2a83aca9a081	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Finance	tr	514d9155ec0a70f3	b696d75511dc16f2	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Graphics & Design	tr	898fcffe0b87b9ef	12afb87e51df12f2	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Health & Fitness	tr	5c59bf67d9673733	82506b9bf529d655	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Homebrew installed this app. Remove it with Homebrew, so that its records stay correct.	tr	f1e90a0113fcb71a	aa5f6dc393d83247	openai:gpt-6.2-astra	2026-12-31	ok	
+app:It changed after you confirmed. Check it again.	tr	6b030cf722a2ff15	d7ec001e80c1ae65	openai:gpt-6.2-astra	2026-12-31	fix	C22 — Onayladıktan sonra değişti. Yeniden kontrol et.
+app:Its settings and documents stay on this Mac. You can put the app back from the Trash.	tr	ef961dc911db580b	a3551b4a4fd20d90	openai:gpt-6.2-astra	2026-12-31	fix	C25 — Ayarları ve belgeleri bu Mac’te kalır. Uygulamayı Çöp Sepeti’nden eski yerine koyabilirsin.
+app:Last opened	tr	a63930bf41e49189	e300685029ba661e	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Lifestyle	tr	c16631461b07d1c3	2e6c28eb66f46385	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Medical	tr	1bb7d8afb7dbdde3	fec80bef0d8a00b1	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Move %@ to the Trash?	tr	9efb1679dcae013f	476e7bb68868a0fb	openai:gpt-6.2-astra	2026-12-31	fix	C24 — %@ uygulaması Çöp Sepeti’ne taşınsın mı?
+app:Move to Trash…	tr	df1cb17f765d9302	57f8afe3af1816b5	openai:gpt-6.2-astra	2026-12-31	fix	C24 — Çöp Sepeti’ne Taşı…
+app:Music	tr	fd3b91f48bcfd152	6eb00b4b2614a144	openai:gpt-6.2-astra	2026-12-31	ok	
+app:News	tr	3ee26ad8acd99756	69752f2313b2f017	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Not opened lately	tr	2623131fca9de488	d04aa2f655f9710f	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Not recorded	tr	54f1f18886726683	b37c7879f6c359f6	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Photography	tr	24a08f45f008c0dd	7be8b75c22f41772	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Productivity	tr	a4567507ee35ab77	f42bca637cb367c6	openai:gpt-6.2-astra	2026-12-31	fix	C25 — Üretkenlik
+app:Publisher	tr	7aa9dd210115a0c9	21378545892f1fe2	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Quit %@ first, then try again.	tr	2fae00e95dc58017	c33d87a5d018d4a6	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Reference	tr	7c9641157064396d	71bf90935fc231d2	openai:gpt-6.2-astra	2026-12-31	fix	C25 — Referans
+app:Remove from Favorites	tr	3a19139faa3eda9e	33fb0dd35e917ac5	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Select an item and choose the star in its details.	tr	122fe67bc0dffbcf	63083c08916a4b3d	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Size	tr	983d544e867b77ab	1af851907331c0ed	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Social Networking	tr	71182457967a3bb4	5c643cdf4dad1436	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Software you marked with a star.	tr	9186265e166079ad	7af78c8b9dfdd609	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Sports	tr	f7922ec83b997b17	9b1f5daf0a3d610e	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Stopped before this update.	tr	22235ed16991266c	6767ca1fef69c37e	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Stopping…	tr	3ea8ea87378b593a	bbe8574175aba84f	openai:gpt-6.2-astra	2026-12-31	ok	
+app:The last opening that macOS recorded on this Mac.	tr	1b8b8ef5ae2f3d88	6b2c253f39fd33d8	openai:gpt-6.2-astra	2026-12-31	ok	
+app:The running update is finished first.	tr	cc8c220ba56085e0	d2653d13b5f98e75	openai:gpt-6.2-astra	2026-12-31	ok	
+app:They are installed one after another. Quit these apps first; an open app is left as it is. A package manager may run installer scripts or ask for your macOS password. When an app is replaced with its publisher’s package, the old version moves to the Trash.	tr	ca3557233a9443ea	81ae14289b5090ec	openai:gpt-6.2-astra	2026-12-31	fix	C24 — Güncellemeler sırayla kurulur. Önce bu uygulamalardan çık. Açık kalan uygulamalar atlanır. Paket yöneticisi yükleme betikleri çalıştırabilir veya macOS parolanı isteyebilir. Bir uygulama yayıncısının sağladığı paketle değiştirildiğinde eski sürüm Çöp Sepeti’ne taşınır.
+app:To remove it, use %@.	tr	144c5eb84a45d073	3bd1e3b368dc827b	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Travel	tr	30bd804a1daaf1a6	d2b98fb53714f23c	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Update %lld Together…	tr	f59cb1cdcc3a30d6	e96ca32f53a50578	openai:gpt-6.2-astra	2026-12-31	fix	C22 — %lld Öğeyi Birlikte Güncelle…
+app:Update %lld item?	tr	c527a8ab791b648e	26b5044eb482d3dc	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Update %lld items?	tr	c527a8ab791b648e	a6ac82565087d394	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Update %lld items?#one	tr	c527a8ab791b648e	a6ac82565087d394	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Update %lld items?#other	tr	c527a8ab791b648e	a6ac82565087d394	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Updates from the App Store, or with the app’s own updater, keep their own button.	tr	8d85aa712ed6aff2	2d195709ddcad922	openai:gpt-6.2-astra	2026-12-31	fix	C22 — App Store’dan gelen veya uygulamanın kendi güncelleyicisiyle yüklenen her güncellemenin ayrı bir düğmesi vardır.
+app:Utilities	tr	e8bfdf94aaaccec4	0a035c2b85b8f35d	openai:gpt-6.2-astra	2026-12-31	fix	C25 — Yardımcı Programlar
+app:Video	tr	d534be829e32196b	d534be829e32196b	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Weather	tr	f974594d1db438a6	a0bba63812466406	openai:gpt-6.2-astra	2026-12-31	ok	
+app:When this copy was put in its folder. An update can reset the date.	tr	8c61168d1b72b4f1	4265011af8d147b8	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Why did you install this?	tr	f1597b63f78f5a9e	7c32bda88fdee98a	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Your note	tr	36f00a4655d78fe4	5331e47d0d54681e	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Your notes could not be read or saved.	tr	757d6b3a1be3575a	08188ea425dc4fe9	openai:gpt-6.2-astra	2026-12-31	ok	
+app:%1$lld of %2$lld updates installed	ru	5f8955806b15d445	493d003c2681cdb0	openai:gpt-6.2-astra	2026-12-31	ok	
+app:%@ could not be moved to the Trash. You can remove it in Finder.	ru	e6b90afdd82f790c	327e7837933a502b	openai:gpt-6.2-astra	2026-12-31	fix	C23 — Не удалось переместить приложение %@ в Корзину. Его можно удалить в Finder.
+app:Add to Favorites	ru	2a6b5f7278c0d6b9	2461cfb0ed432bab	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Added	ru	677526f11a69144e	6b02e0d363a4af1c	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Apps that macOS has not seen opened for 30 days.	ru	44ed4ad3ab17b5c1	2deb0b295199d2c3	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Business	ru	81e94cf889d1f71d	76f68a75f01ed76f	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Category	ru	41f780fdee89f896	292c06f0045a45d0	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Copy remove command	ru	5545cba55ef8865e	9dc9f2246b5eb869	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Developer Tools	ru	c82934b53810b873	85c1562cd9ce8d74	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Education	ru	5d65068ada840d3c	512ab3c6b9869577	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Entertainment	ru	052cc904f13d3ca7	ceaa553e838fb9f1	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Every app with a known date was opened or added in the last 30 days.	ru	9f474409933d53f7	fac8cfe4fedc5f10	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Favorite	ru	0fd3fe573609313f	ea713ecd8537f77e	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Favorites	ru	e4c1d01c5c8f2193	7a1f2a83aca9a081	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Finance	ru	d833b857223fb9d7	b696d75511dc16f2	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Graphics & Design	ru	679ac37d6e6d14d9	12afb87e51df12f2	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Health & Fitness	ru	374f9e2f6b8c2d41	82506b9bf529d655	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Homebrew installed this app. Remove it with Homebrew, so that its records stay correct.	ru	48e54542e2cfc285	aa5f6dc393d83247	openai:gpt-6.2-astra	2026-12-31	fix	C22 — Это приложение установлено через Homebrew. Удалите его тем же способом, чтобы список установленных приложений в Homebrew оставался актуальным.
+app:It changed after you confirmed. Check it again.	ru	3271ed4c995f2165	d7ec001e80c1ae65	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Its settings and documents stay on this Mac. You can put the app back from the Trash.	ru	2c46002613cd3445	a3551b4a4fd20d90	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Last opened	ru	f857738b752531b0	e300685029ba661e	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Lifestyle	ru	1b685a927a8fa2ee	2e6c28eb66f46385	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Medical	ru	64f390ddef9570dc	fec80bef0d8a00b1	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Move %@ to the Trash?	ru	c940fdc6852d5cb8	476e7bb68868a0fb	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Move to Trash…	ru	18d434bf2551737c	57f8afe3af1816b5	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Music	ru	26d99df6eab5da7c	6eb00b4b2614a144	openai:gpt-6.2-astra	2026-12-31	ok	
+app:News	ru	715453f2aa432d25	69752f2313b2f017	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Not opened lately	ru	5ed185daff40473e	d04aa2f655f9710f	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Not recorded	ru	62257e77a9eb6505	b37c7879f6c359f6	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Photography	ru	248eeaa19216cd51	7be8b75c22f41772	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Productivity	ru	89cc0e40297f76c2	f42bca637cb367c6	openai:gpt-6.2-astra	2026-12-31	fix	C25 — Эффективность
+app:Publisher	ru	603d009b3cf6997d	21378545892f1fe2	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Quit %@ first, then try again.	ru	21fb6676aef34c61	c33d87a5d018d4a6	openai:gpt-6.2-astra	2026-12-31	fix	C25 — Сначала завершите работу приложения %@, затем повторите попытку.
+app:Reference	ru	c7a387c4262f5bd5	71bf90935fc231d2	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Remove from Favorites	ru	7658dd5450ed587f	33fb0dd35e917ac5	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Select an item and choose the star in its details.	ru	1f58cde09d6e9e1c	63083c08916a4b3d	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Size	ru	572095d4a787920a	1af851907331c0ed	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Social Networking	ru	08796c6962d797b1	5c643cdf4dad1436	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Software you marked with a star.	ru	80ee7a4f1a5cf05d	7af78c8b9dfdd609	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Sports	ru	1c190e0122a9bcc0	9b1f5daf0a3d610e	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Stopped before this update.	ru	ad4a42693d513ac6	6767ca1fef69c37e	openai:gpt-6.2-astra	2026-12-31	fix	C22 — Установка остановлена до начала этого обновления.
+app:Stopping…	ru	5278f65bf45ffe64	bbe8574175aba84f	openai:gpt-6.2-astra	2026-12-31	ok	
+app:The last opening that macOS recorded on this Mac.	ru	eaf1604914f8d29c	6b2c253f39fd33d8	openai:gpt-6.2-astra	2026-12-31	ok	
+app:The running update is finished first.	ru	08927b87504ceaae	d2653d13b5f98e75	openai:gpt-6.2-astra	2026-12-31	ok	
+app:They are installed one after another. Quit these apps first; an open app is left as it is. A package manager may run installer scripts or ask for your macOS password. When an app is replaced with its publisher’s package, the old version moves to the Trash.	ru	1f6c772abdd50c7e	81ae14289b5090ec	openai:gpt-6.2-astra	2026-12-31	fix	C25 — Обновления устанавливаются по очереди. Сначала завершите работу этих приложений. Приложения, которые останутся открытыми, будут пропущены. Менеджер пакетов может запустить скрипты установщика или запросить ваш пароль macOS. При установке новой версии из пакета издателя старая версия приложения перемещается в Корзину.
+app:To remove it, use %@.	ru	807b29278ee77179	3bd1e3b368dc827b	openai:gpt-6.2-astra	2026-12-31	fix	C22 — Чтобы удалить приложение, используйте %@.
+app:Travel	ru	369f5bdce0548137	d2b98fb53714f23c	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Update %lld Together…	ru	0b05dd5dc8dc99ea	e96ca32f53a50578	openai:gpt-6.2-astra	2026-12-31	fix	C22 — Обновить выбранные приложения (%lld)…
+app:Update %lld item?	ru	27403eadf478d3dc	26b5044eb482d3dc	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Update %lld items?	ru	53a847c77c916cdf	a6ac82565087d394	openai:gpt-6.2-astra	2026-12-31	fix	C22 — Обновить выбранные элементы (%lld)?
+app:Update %lld items?#few	ru	6769573f5b432a06	a6ac82565087d394	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Update %lld items?#many	ru	201ad201c7b470b8	a6ac82565087d394	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Update %lld items?#one	ru	27403eadf478d3dc	a6ac82565087d394	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Update %lld items?#other	ru	6769573f5b432a06	a6ac82565087d394	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Updates from the App Store, or with the app’s own updater, keep their own button.	ru	5d5d9388965c33dc	2d195709ddcad922	openai:gpt-6.2-astra	2026-12-31	fix	C21 — Если приложение обновляется через App Store или с помощью встроенного средства обновления, у него остаётся своя кнопка обновления.
+app:Utilities	ru	5de71abb342ae114	0a035c2b85b8f35d	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Video	ru	f92fafb4c00a9f5c	d534be829e32196b	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Weather	ru	4f7637e3dc4acc86	a0bba63812466406	openai:gpt-6.2-astra	2026-12-31	ok	
+app:When this copy was put in its folder. An update can reset the date.	ru	ccfa563f652a45ed	4265011af8d147b8	openai:gpt-6.2-astra	2026-12-31	fix	C22 — Дата добавления этой копии приложения в папку, где она сейчас находится. При обновлении дата может измениться.
+app:Why did you install this?	ru	1f3db4a16d10116e	7c32bda88fdee98a	openai:gpt-6.2-astra	2026-12-31	fix	C22 — Для чего вы установили это приложение?
+app:Your note	ru	2693c437922e78cd	5331e47d0d54681e	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Your notes could not be read or saved.	ru	c2b0b0f03f42d71c	08188ea425dc4fe9	openai:gpt-6.2-astra	2026-12-31	ok	
+app:%1$lld of %2$lld updates installed	de	84efc5c4769d2a34	493d003c2681cdb0	openai:gpt-6.2-astra	2026-12-31	ok	
+app:%@ could not be moved to the Trash. You can remove it in Finder.	de	d6169ae897a5ea1b	327e7837933a502b	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Add to Favorites	de	61192ecb61425fe7	2461cfb0ed432bab	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Added	de	1625f5023f05ea65	6b02e0d363a4af1c	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Apps that macOS has not seen opened for 30 days.	de	798feb0869d7c8fd	2deb0b295199d2c3	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Business	de	314cc42151533699	76f68a75f01ed76f	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Category	de	52f2a87a419c0666	292c06f0045a45d0	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Copy remove command	de	c61901619f9dd28f	9dc9f2246b5eb869	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Developer Tools	de	bc7fbab9716d5b01	85c1562cd9ce8d74	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Education	de	092fe467b8432d2f	512ab3c6b9869577	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Entertainment	de	e89073a63329a42a	ceaa553e838fb9f1	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Every app with a known date was opened or added in the last 30 days.	de	c79b1a361c6ca7eb	fac8cfe4fedc5f10	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Favorite	de	e2325be783c55acd	ea713ecd8537f77e	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Favorites	de	b4f83e2e6b86f646	7a1f2a83aca9a081	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Finance	de	b7057ed0bbb4829e	b696d75511dc16f2	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Graphics & Design	de	d403b00cec421c59	12afb87e51df12f2	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Health & Fitness	de	e2877d4a18728bef	82506b9bf529d655	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Homebrew installed this app. Remove it with Homebrew, so that its records stay correct.	de	a7c06496890105ba	aa5f6dc393d83247	openai:gpt-6.2-astra	2026-12-31	ok	
+app:It changed after you confirmed. Check it again.	de	8b4c23a6db46fad1	d7ec001e80c1ae65	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Its settings and documents stay on this Mac. You can put the app back from the Trash.	de	e52c609fec8c798f	a3551b4a4fd20d90	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Last opened	de	2cf257e90a4ed2f5	e300685029ba661e	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Lifestyle	de	2e6c28eb66f46385	2e6c28eb66f46385	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Medical	de	ee82f298717a1a9b	fec80bef0d8a00b1	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Move %@ to the Trash?	de	80429cc90003b3c2	476e7bb68868a0fb	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Move to Trash…	de	606fc1ad80db3aa6	57f8afe3af1816b5	openai:gpt-6.2-astra	2026-12-31	fix	C24 — In den Papierkorb legen …
+app:Music	de	8ff93160579529e4	6eb00b4b2614a144	openai:gpt-6.2-astra	2026-12-31	ok	
+app:News	de	1fd65f7e85bb2792	69752f2313b2f017	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Not opened lately	de	22c13956ad6ae64e	d04aa2f655f9710f	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Not recorded	de	62666ffedd6ac3ed	b37c7879f6c359f6	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Photography	de	1f153a98b780a2c0	7be8b75c22f41772	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Productivity	de	9c8150e97c11fd37	f42bca637cb367c6	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Publisher	de	279e12715bbe7d18	21378545892f1fe2	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Quit %@ first, then try again.	de	593b8094eb3fd45b	c33d87a5d018d4a6	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Reference	de	c5ca9b7091d708f9	71bf90935fc231d2	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Remove from Favorites	de	5469c8b9e358947f	33fb0dd35e917ac5	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Select an item and choose the star in its details.	de	7e4c270eed4a126d	63083c08916a4b3d	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Size	de	aedc3f80989a6546	1af851907331c0ed	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Social Networking	de	a0b0058f5c6982bd	5c643cdf4dad1436	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Software you marked with a star.	de	29065ee50b892b8a	7af78c8b9dfdd609	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Sports	de	9a085dd854f03306	9b1f5daf0a3d610e	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Stopped before this update.	de	715ee74a316f7387	6767ca1fef69c37e	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Stopping…	de	5ef6049e2892374a	bbe8574175aba84f	openai:gpt-6.2-astra	2026-12-31	fix	C24 — Wird gestoppt …
+app:The last opening that macOS recorded on this Mac.	de	247af38e184ad2f7	6b2c253f39fd33d8	openai:gpt-6.2-astra	2026-12-31	fix	C22 — Wann die App laut macOS auf diesem Mac zuletzt geöffnet wurde.
+app:The running update is finished first.	de	2d2772e5ff456f6a	d2653d13b5f98e75	openai:gpt-6.2-astra	2026-12-31	ok	
+app:They are installed one after another. Quit these apps first; an open app is left as it is. A package manager may run installer scripts or ask for your macOS password. When an app is replaced with its publisher’s package, the old version moves to the Trash.	de	c0845cb79d55d8b1	81ae14289b5090ec	openai:gpt-6.2-astra	2026-12-31	ok	
+app:To remove it, use %@.	de	6fb4322a4ce1e851	3bd1e3b368dc827b	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Travel	de	a9f598b3b9297e4d	d2b98fb53714f23c	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Update %lld Together…	de	06b133aaeb614820	e96ca32f53a50578	openai:gpt-6.2-astra	2026-12-31	fix	C22, C24 — %lld Apps zusammen aktualisieren …
+app:Update %lld item?	de	c4e12402ed57b75b	26b5044eb482d3dc	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Update %lld items?	de	1f6af4b6263a4c97	a6ac82565087d394	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Update %lld items?#one	de	c4e12402ed57b75b	a6ac82565087d394	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Update %lld items?#other	de	1f6af4b6263a4c97	a6ac82565087d394	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Updates from the App Store, or with the app’s own updater, keep their own button.	de	0b6793c8a51915ce	2d195709ddcad922	openai:gpt-6.2-astra	2026-12-31	fix	C22 — Für Updates aus dem App Store oder über die Update-Funktion der jeweiligen App gibt es weiterhin eine separate Taste.
+app:Utilities	de	2c5b6aa5e4f55136	0a035c2b85b8f35d	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Video	de	d534be829e32196b	d534be829e32196b	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Weather	de	8a305c39be2d4a77	a0bba63812466406	openai:gpt-6.2-astra	2026-12-31	ok	
+app:When this copy was put in its folder. An update can reset the date.	de	6c46843c2d385725	4265011af8d147b8	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Why did you install this?	de	6cfd087d5bef468e	7c32bda88fdee98a	openai:gpt-6.2-astra	2026-12-31	fix	C22 — Warum hast du diese App installiert?
+app:Your note	de	7724d8b8b8de8e3c	5331e47d0d54681e	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Your notes could not be read or saved.	de	1da81f3d14327f7c	08188ea425dc4fe9	openai:gpt-6.2-astra	2026-12-31	ok	
+app:%1$lld of %2$lld updates installed	fr	777bf2eb96ccb8ad	493d003c2681cdb0	openai:gpt-6.2-astra	2026-12-31	fix	C24 — Mises à jour installées : %1$lld sur %2$lld
+app:%@ could not be moved to the Trash. You can remove it in Finder.	fr	de95a51029cfddae	327e7837933a502b	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Add to Favorites	fr	7b2afe7ef699c8a8	2461cfb0ed432bab	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Added	fr	1ad3d20dc52f25da	6b02e0d363a4af1c	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Apps that macOS has not seen opened for 30 days.	fr	0b452b14e0688781	2deb0b295199d2c3	openai:gpt-6.2-astra	2026-12-31	fix	C22 — Apps pour lesquelles macOS n’a enregistré aucune ouverture au cours des 30 derniers jours.
+app:Business	fr	04818ce50b519e5c	76f68a75f01ed76f	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Category	fr	68a5341fc6bd0263	292c06f0045a45d0	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Copy remove command	fr	b27c2855d3432d69	9dc9f2246b5eb869	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Developer Tools	fr	71f47a80f932ec2c	85c1562cd9ce8d74	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Education	fr	2ebc6f358588a94f	512ab3c6b9869577	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Entertainment	fr	b0ee954ea340c83a	ceaa553e838fb9f1	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Every app with a known date was opened or added in the last 30 days.	fr	bf25606e7d6625d3	fac8cfe4fedc5f10	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Favorite	fr	16729756506a3363	ea713ecd8537f77e	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Favorites	fr	a938830a5cb44159	7a1f2a83aca9a081	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Finance	fr	b696d75511dc16f2	b696d75511dc16f2	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Graphics & Design	fr	86305160dcea2a78	12afb87e51df12f2	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Health & Fitness	fr	6ca01bb718b59405	82506b9bf529d655	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Homebrew installed this app. Remove it with Homebrew, so that its records stay correct.	fr	fb7de3213c8a27af	aa5f6dc393d83247	openai:gpt-6.2-astra	2026-12-31	fix	C21 — Homebrew a installé cette app. Désinstallez-la avec Homebrew pour que sa liste de logiciels installés reste à jour.
+app:It changed after you confirmed. Check it again.	fr	1e6486964c4234ed	d7ec001e80c1ae65	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Its settings and documents stay on this Mac. You can put the app back from the Trash.	fr	bbeb11badb1d57f3	a3551b4a4fd20d90	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Last opened	fr	f42517ad26e56d9f	e300685029ba661e	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Lifestyle	fr	0da5e65032b15961	2e6c28eb66f46385	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Medical	fr	712270e1299ed36b	fec80bef0d8a00b1	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Move %@ to the Trash?	fr	1e92a1e992ac0b57	476e7bb68868a0fb	openai:gpt-6.2-astra	2026-12-31	fix	C24 — Placer %@ dans la corbeille ?
+app:Move to Trash…	fr	ff75510dcb47bde0	57f8afe3af1816b5	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Music	fr	5ef9328572f05ba0	6eb00b4b2614a144	openai:gpt-6.2-astra	2026-12-31	ok	
+app:News	fr	da288dd2a3d9536a	69752f2313b2f017	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Not opened lately	fr	44cf39f5e77f8f47	d04aa2f655f9710f	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Not recorded	fr	26b0ebe87361901a	b37c7879f6c359f6	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Photography	fr	b87528fc93804091	7be8b75c22f41772	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Productivity	fr	4f5f133e622f6913	f42bca637cb367c6	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Publisher	fr	ca526042c41b28ac	21378545892f1fe2	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Quit %@ first, then try again.	fr	b03caebbdb507091	c33d87a5d018d4a6	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Reference	fr	7014babad0fef500	71bf90935fc231d2	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Remove from Favorites	fr	2fbf144bbfe34956	33fb0dd35e917ac5	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Select an item and choose the star in its details.	fr	3ac90cbac9718cf5	63083c08916a4b3d	openai:gpt-6.2-astra	2026-12-31	fix	C22 — Sélectionnez un élément, puis cliquez sur l’étoile dans le panneau de détails.
+app:Size	fr	77093e0c33ff0d37	1af851907331c0ed	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Social Networking	fr	bbb13e75a66cbd2f	5c643cdf4dad1436	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Software you marked with a star.	fr	e557f2e8a24f66c5	7af78c8b9dfdd609	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Sports	fr	9b1f5daf0a3d610e	9b1f5daf0a3d610e	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Stopped before this update.	fr	148c93f4f742b3b6	6767ca1fef69c37e	openai:gpt-6.2-astra	2026-12-31	fix	C22 — L’installation s’est arrêtée avant cette mise à jour.
+app:Stopping…	fr	7273dcbfc263b83f	bbe8574175aba84f	openai:gpt-6.2-astra	2026-12-31	ok	
+app:The last opening that macOS recorded on this Mac.	fr	e117f2838f9cee55	6b2c253f39fd33d8	openai:gpt-6.2-astra	2026-12-31	ok	
+app:The running update is finished first.	fr	9e02c2ed534a0f29	d2653d13b5f98e75	openai:gpt-6.2-astra	2026-12-31	fix	C22 — L’installation s’arrêtera à la fin de la mise à jour en cours.
+app:They are installed one after another. Quit these apps first; an open app is left as it is. A package manager may run installer scripts or ask for your macOS password. When an app is replaced with its publisher’s package, the old version moves to the Trash.	fr	1f39272875f0c6aa	81ae14289b5090ec	openai:gpt-6.2-astra	2026-12-31	fix	C24 — Les mises à jour sont installées l’une après l’autre. Quittez d’abord ces apps. Toute app encore ouverte reste inchangée. Un gestionnaire de paquets peut exécuter des scripts d’installation ou vous demander votre mot de passe macOS. Lorsqu’une app est remplacée par le paquet de son éditeur, l’ancienne version est placée dans la corbeille.
+app:To remove it, use %@.	fr	491b5d80600e5262	3bd1e3b368dc827b	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Travel	fr	1f1b978e67a807de	d2b98fb53714f23c	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Update %lld Together…	fr	88f5c1b4f4bf8f14	e96ca32f53a50578	openai:gpt-6.2-astra	2026-12-31	fix	C22 — Mettre à jour les %lld éléments…
+app:Update %lld item?	fr	cf96799e416822e4	26b5044eb482d3dc	openai:gpt-6.2-astra	2026-12-31	fix	C24 — Mettre à jour %lld élément ?
+app:Update %lld items?	fr	f420103e657280ce	a6ac82565087d394	openai:gpt-6.2-astra	2026-12-31	fix	C24 — Mettre à jour %lld éléments ?
+app:Update %lld items?#one	fr	cf96799e416822e4	a6ac82565087d394	openai:gpt-6.2-astra	2026-12-31	fix	C24 — Mettre à jour %lld élément ?
+app:Update %lld items?#other	fr	f420103e657280ce	a6ac82565087d394	openai:gpt-6.2-astra	2026-12-31	fix	C24 — Mettre à jour %lld éléments ?
+app:Updates from the App Store, or with the app’s own updater, keep their own button.	fr	3e21a6679d3bcb05	2d195709ddcad922	openai:gpt-6.2-astra	2026-12-31	fix	C22 — Les mises à jour gérées par l’App Store ou par le programme de mise à jour intégré à l’app conservent leur propre bouton.
+app:Utilities	fr	e64d1aca9014615d	0a035c2b85b8f35d	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Video	fr	ffda1e938e473fa2	d534be829e32196b	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Weather	fr	a7d812450b0c7afe	a0bba63812466406	openai:gpt-6.2-astra	2026-12-31	ok	
+app:When this copy was put in its folder. An update can reset the date.	fr	e090ae34078add87	4265011af8d147b8	openai:gpt-6.2-astra	2026-12-31	fix	C21 — Date à laquelle cette copie a été placée dans son dossier. Une mise à jour peut réinitialiser cette date.
+app:Why did you install this?	fr	9822b98345dcefb0	7c32bda88fdee98a	openai:gpt-6.2-astra	2026-12-31	fix	C24 — Pourquoi avez-vous installé cette app ?
+app:Your note	fr	f7a6642972d13852	5331e47d0d54681e	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Your notes could not be read or saved.	fr	d90ca336723d3b9b	08188ea425dc4fe9	openai:gpt-6.2-astra	2026-12-31	ok	
+app:%1$lld of %2$lld updates installed	zh-Hans	2a260b30fb96edaa	493d003c2681cdb0	openai:gpt-6.2-astra	2026-12-31	ok	
+app:%@ could not be moved to the Trash. You can remove it in Finder.	zh-Hans	f618a12f0051beb7	327e7837933a502b	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Add to Favorites	zh-Hans	0cfc396e4aa347ad	2461cfb0ed432bab	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Added	zh-Hans	103e8e4b134256ce	6b02e0d363a4af1c	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Apps that macOS has not seen opened for 30 days.	zh-Hans	78081e98ae7f3c83	2deb0b295199d2c3	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Business	zh-Hans	9dc4e73ea671c241	76f68a75f01ed76f	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Category	zh-Hans	0d12cbd6562bfbff	292c06f0045a45d0	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Copy remove command	zh-Hans	ece8621643227ba5	9dc9f2246b5eb869	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Developer Tools	zh-Hans	7521c50f0467ef36	85c1562cd9ce8d74	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Education	zh-Hans	c883995ff5ab5961	512ab3c6b9869577	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Entertainment	zh-Hans	ee64400004b62a13	ceaa553e838fb9f1	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Every app with a known date was opened or added in the last 30 days.	zh-Hans	5a59b5bf03a1df0a	fac8cfe4fedc5f10	openai:gpt-6.2-astra	2026-12-31	fix	C22 — 所有有日期记录的应用都在过去 30 天内被打开或添加过。
+app:Favorite	zh-Hans	60a53514eb9228a2	ea713ecd8537f77e	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Favorites	zh-Hans	60a53514eb9228a2	7a1f2a83aca9a081	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Finance	zh-Hans	506c068a2a1eb95a	b696d75511dc16f2	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Graphics & Design	zh-Hans	9022f4fca08d754c	12afb87e51df12f2	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Health & Fitness	zh-Hans	929222b1858f0cd3	82506b9bf529d655	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Homebrew installed this app. Remove it with Homebrew, so that its records stay correct.	zh-Hans	f27a8c9216f53c1e	aa5f6dc393d83247	openai:gpt-6.2-astra	2026-12-31	fix	C22 — 此应用由 Homebrew 安装。请使用 Homebrew 卸载，以确保 Homebrew 的安装记录准确无误。
+app:It changed after you confirmed. Check it again.	zh-Hans	1aa135c458d6b097	d7ec001e80c1ae65	openai:gpt-6.2-astra	2026-12-31	fix	C22 — 您确认后，此项目已发生变化。请重新检查。
+app:Its settings and documents stay on this Mac. You can put the app back from the Trash.	zh-Hans	8516f8c8c1df5f85	a3551b4a4fd20d90	openai:gpt-6.2-astra	2026-12-31	fix	C22 — 此应用的设置和文稿会保留在这台 Mac 上。您可以将应用从废纸篓放回原处。
+app:Last opened	zh-Hans	83f059fb722392b8	e300685029ba661e	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Lifestyle	zh-Hans	15d208d1b4c98aae	2e6c28eb66f46385	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Medical	zh-Hans	f1b9fd6d8812c715	fec80bef0d8a00b1	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Move %@ to the Trash?	zh-Hans	7debaad347a4e352	476e7bb68868a0fb	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Move to Trash…	zh-Hans	5b320f3a61cade41	57f8afe3af1816b5	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Music	zh-Hans	db95142124934467	6eb00b4b2614a144	openai:gpt-6.2-astra	2026-12-31	ok	
+app:News	zh-Hans	d39567b2b9f17d73	69752f2313b2f017	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Not opened lately	zh-Hans	3544de7085f80485	d04aa2f655f9710f	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Not recorded	zh-Hans	9c170e63449f7c47	b37c7879f6c359f6	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Photography	zh-Hans	596db314be7321a9	7be8b75c22f41772	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Productivity	zh-Hans	2810c1ae78fdf74e	f42bca637cb367c6	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Publisher	zh-Hans	440712bdcd3345f0	21378545892f1fe2	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Quit %@ first, then try again.	zh-Hans	7358543323351a90	c33d87a5d018d4a6	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Reference	zh-Hans	c6f305e9b180323b	71bf90935fc231d2	openai:gpt-6.2-astra	2026-12-31	fix	C25 — 参考资料
+app:Remove from Favorites	zh-Hans	d9eba5226c5df4c4	33fb0dd35e917ac5	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Select an item and choose the star in its details.	zh-Hans	e00d61aa0647b0e8	63083c08916a4b3d	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Size	zh-Hans	50db7447b966f5ef	1af851907331c0ed	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Social Networking	zh-Hans	fa2242835e62840f	5c643cdf4dad1436	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Software you marked with a star.	zh-Hans	2b481591a8257530	7af78c8b9dfdd609	openai:gpt-6.2-astra	2026-12-31	fix	C22 — 您已加星标的软件。
+app:Sports	zh-Hans	ef7be5be3c137fb6	9b1f5daf0a3d610e	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Stopped before this update.	zh-Hans	43d46617a9c6f055	6767ca1fef69c37e	openai:gpt-6.2-astra	2026-12-31	fix	C22 — 安装此更新前，批量更新已停止。
+app:Stopping…	zh-Hans	8a99be840844819a	bbe8574175aba84f	openai:gpt-6.2-astra	2026-12-31	ok	
+app:The last opening that macOS recorded on this Mac.	zh-Hans	135545acf7dc6d47	6b2c253f39fd33d8	openai:gpt-6.2-astra	2026-12-31	ok	
+app:The running update is finished first.	zh-Hans	5b095c6527a2838f	d2653d13b5f98e75	openai:gpt-6.2-astra	2026-12-31	ok	
+app:They are installed one after another. Quit these apps first; an open app is left as it is. A package manager may run installer scripts or ask for your macOS password. When an app is replaced with its publisher’s package, the old version moves to the Trash.	zh-Hans	0d112d5aa223934c	81ae14289b5090ec	openai:gpt-6.2-astra	2026-12-31	ok	
+app:To remove it, use %@.	zh-Hans	61770a2fd3cb494d	3bd1e3b368dc827b	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Travel	zh-Hans	c8bf3f878e389b57	d2b98fb53714f23c	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Update %lld Together…	zh-Hans	5644078d17e48ab6	e96ca32f53a50578	openai:gpt-6.2-astra	2026-12-31	fix	C22 — 批量更新 %lld 项…
+app:Update %lld item?	zh-Hans	0b3c5b2a96d729c4	26b5044eb482d3dc	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Update %lld items?	zh-Hans	0b3c5b2a96d729c4	a6ac82565087d394	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Update %lld items?#other	zh-Hans	0b3c5b2a96d729c4	a6ac82565087d394	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Updates from the App Store, or with the app’s own updater, keep their own button.	zh-Hans	d052f1acd4f8219a	2d195709ddcad922	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Utilities	zh-Hans	5ca6730d44152201	0a035c2b85b8f35d	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Video	zh-Hans	c20f7618d330a854	d534be829e32196b	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Weather	zh-Hans	4d947325473f5b57	a0bba63812466406	openai:gpt-6.2-astra	2026-12-31	ok	
+app:When this copy was put in its folder. An update can reset the date.	zh-Hans	af001632a55db104	4265011af8d147b8	openai:gpt-6.2-astra	2026-12-31	fix	C22 — 此应用副本被放入当前所在文件夹的日期。更新可能会重置该日期。
+app:Why did you install this?	zh-Hans	d13d994ddaadcea7	7c32bda88fdee98a	openai:gpt-6.2-astra	2026-12-31	fix	C22 — 您当时为什么安装这款应用？
+app:Your note	zh-Hans	17a176d9635e17d3	5331e47d0d54681e	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Your notes could not be read or saved.	zh-Hans	433a51a1776c2e56	08188ea425dc4fe9	openai:gpt-6.2-astra	2026-12-31	ok	
+app:%1$lld of %2$lld updates installed	ja	b071cf04cf7c1d34	493d003c2681cdb0	openai:gpt-6.2-astra	2026-12-31	ok	
+app:%@ could not be moved to the Trash. You can remove it in Finder.	ja	71bf7abc3d40aca7	327e7837933a502b	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Add to Favorites	ja	0b6ddd33ba760475	2461cfb0ed432bab	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Added	ja	bfa1f41e57be786c	6b02e0d363a4af1c	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Apps that macOS has not seen opened for 30 days.	ja	1a601b433412a916	2deb0b295199d2c3	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Business	ja	0d1eea46d9f16cf6	76f68a75f01ed76f	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Category	ja	88074d4c5cc66e8f	292c06f0045a45d0	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Copy remove command	ja	0d1ed8a20a9d06de	9dc9f2246b5eb869	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Developer Tools	ja	21edd00ed7b11007	85c1562cd9ce8d74	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Education	ja	c883995ff5ab5961	512ab3c6b9869577	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Entertainment	ja	fe2263fc0d81f440	ceaa553e838fb9f1	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Every app with a known date was opened or added in the last 30 days.	ja	65640798a59290c3	fac8cfe4fedc5f10	openai:gpt-6.2-astra	2026-12-31	fix	C22 — 最後に開いた日または追加日が記録されているアプリは、すべて過去30日以内に開かれたか、追加されたものです。
+app:Favorite	ja	15708cdc61074d3e	ea713ecd8537f77e	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Favorites	ja	15708cdc61074d3e	7a1f2a83aca9a081	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Finance	ja	9c74e09bb2b7ca42	b696d75511dc16f2	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Graphics & Design	ja	8c0f0b5d15e4c577	12afb87e51df12f2	openai:gpt-6.2-astra	2026-12-31	fix	C25 — グラフィック／デザイン
+app:Health & Fitness	ja	692ea252069a1d9f	82506b9bf529d655	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Homebrew installed this app. Remove it with Homebrew, so that its records stay correct.	ja	c280fcc880e231cf	aa5f6dc393d83247	openai:gpt-6.2-astra	2026-12-31	ok	
+app:It changed after you confirmed. Check it again.	ja	7655e2c127ca8996	d7ec001e80c1ae65	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Its settings and documents stay on this Mac. You can put the app back from the Trash.	ja	f3c5ea30145cfb3c	a3551b4a4fd20d90	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Last opened	ja	f6f904e446ed26ca	e300685029ba661e	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Lifestyle	ja	bef92b141062f0ff	2e6c28eb66f46385	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Medical	ja	1c479b1271171597	fec80bef0d8a00b1	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Move %@ to the Trash?	ja	359e109179f943c9	476e7bb68868a0fb	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Move to Trash…	ja	a57183fb64a9d4e7	57f8afe3af1816b5	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Music	ja	b58c5c75aa0fc0ee	6eb00b4b2614a144	openai:gpt-6.2-astra	2026-12-31	ok	
+app:News	ja	71bdfa9821cbca1b	69752f2313b2f017	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Not opened lately	ja	e3f82e01a5459fb0	d04aa2f655f9710f	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Not recorded	ja	e5c0826623d91dfd	b37c7879f6c359f6	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Photography	ja	9c3250ff63e15e91	7be8b75c22f41772	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Productivity	ja	8f165f3561c8de61	f42bca637cb367c6	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Publisher	ja	1a275e9c09717f8a	21378545892f1fe2	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Quit %@ first, then try again.	ja	eb5cccad0b96202e	c33d87a5d018d4a6	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Reference	ja	46445b6e22379b55	71bf90935fc231d2	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Remove from Favorites	ja	69755d7ad4a449c0	33fb0dd35e917ac5	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Select an item and choose the star in its details.	ja	631f25b61eec142e	63083c08916a4b3d	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Size	ja	4c14fd476de3b66d	1af851907331c0ed	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Social Networking	ja	1f33a7cef9e87e83	5c643cdf4dad1436	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Software you marked with a star.	ja	4d4c622e4de09c26	7af78c8b9dfdd609	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Sports	ja	2a57111faca2f6f9	9b1f5daf0a3d610e	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Stopped before this update.	ja	f2f774c1e70fa758	6767ca1fef69c37e	openai:gpt-6.2-astra	2026-12-31	fix	C22 — このアップデートを開始する前に処理が停止しました。
+app:Stopping…	ja	02099d7931da52b4	bbe8574175aba84f	openai:gpt-6.2-astra	2026-12-31	ok	
+app:The last opening that macOS recorded on this Mac.	ja	d6159fab0fbb8644	6b2c253f39fd33d8	openai:gpt-6.2-astra	2026-12-31	ok	
+app:The running update is finished first.	ja	e7ea2623e96a7212	d2653d13b5f98e75	openai:gpt-6.2-astra	2026-12-31	ok	
+app:They are installed one after another. Quit these apps first; an open app is left as it is. A package manager may run installer scripts or ask for your macOS password. When an app is replaced with its publisher’s package, the old version moves to the Trash.	ja	9bb3774d316a7f78	81ae14289b5090ec	openai:gpt-6.2-astra	2026-12-31	ok	
+app:To remove it, use %@.	ja	cf1da845074e5415	3bd1e3b368dc827b	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Travel	ja	e751bca25e1fc515	d2b98fb53714f23c	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Update %lld Together…	ja	bb8a3f3f800f5395	e96ca32f53a50578	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Update %lld item?	ja	352b77ddefe59adc	26b5044eb482d3dc	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Update %lld items?	ja	352b77ddefe59adc	a6ac82565087d394	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Update %lld items?#other	ja	352b77ddefe59adc	a6ac82565087d394	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Updates from the App Store, or with the app’s own updater, keep their own button.	ja	b820cbc158f46f22	2d195709ddcad922	openai:gpt-6.2-astra	2026-12-31	fix	C21 — App Store経由でアップデートする場合や、アプリ独自のアップデート機能を使う場合は、それぞれの専用ボタンを使用します。
+app:Utilities	ja	5202cf327dd72bd8	0a035c2b85b8f35d	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Video	ja	a9d0843aec98ef37	d534be829e32196b	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Weather	ja	bc79d84d3df7763a	a0bba63812466406	openai:gpt-6.2-astra	2026-12-31	ok	
+app:When this copy was put in its folder. An update can reset the date.	ja	74c7f90ed3de7f1d	4265011af8d147b8	openai:gpt-6.2-astra	2026-12-31	fix	C22 — このアプリが現在のフォルダに追加された日付です。アップデートすると、この日付が変わることがあります。
+app:Why did you install this?	ja	308b0290ecd862d2	7c32bda88fdee98a	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Your note	ja	99fa5c96e07ec49d	5331e47d0d54681e	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Your notes could not be read or saved.	ja	f98edb56353b34e4	08188ea425dc4fe9	openai:gpt-6.2-astra	2026-12-31	fix	C22 — メモの読み込みまたは保存に失敗しました。
+app:%@ could not be moved to the Trash. You can remove it in Finder.	tr	1d21d40b9c244a8f	327e7837933a502b	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Apps that macOS has not seen opened for 30 days.	tr	f6641971a42288b5	2deb0b295199d2c3	openai:gpt-6.2-astra	2026-12-31	ok	
+app:It changed after you confirmed. Check it again.	tr	c32e467d51df0b2c	d7ec001e80c1ae65	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Its settings and documents stay on this Mac. You can put the app back from the Trash.	tr	e0a1469de404d1cb	a3551b4a4fd20d90	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Move %@ to the Trash?	tr	a942ea82dfc2b954	476e7bb68868a0fb	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Move to Trash	tr	98f629f7e48ca79a	9adcdf33dce13da7	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Move to Trash…	tr	2cae31731ff05519	57f8afe3af1816b5	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Productivity	tr	9dd69ea580beb946	f42bca637cb367c6	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Reference	tr	5123083a6d2f98b9	71bf90935fc231d2	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Some files were not moved to the Trash.	tr	e554a04ceab61b39	80d9a00f135f87e9	openai:gpt-6.2-astra	2026-12-31	fix	C21 — Bazı dosyalar Çöp Sepeti’ne taşınmadı.
+app:The app and the listed local data will move to the Trash. Empty the Trash to delete them permanently.	tr	9e7040ca19454a2c	ffa53752e803e211	openai:gpt-6.2-astra	2026-12-31	fix	C23 — Uygulama ve listelenen yerel veriler Çöp Sepeti’ne taşınacak. Kalıcı olarak silmek için Çöp Sepeti’ni boşalt.
+app:They are installed one after another. Quit these apps first; an open app is left as it is. A package manager may run installer scripts or ask for your macOS password. When an app is replaced with its publisher’s package, the old version moves to the Trash.	tr	38c09f92266ad78b	81ae14289b5090ec	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Update %lld Together…	tr	4940137704d597e9	e96ca32f53a50578	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Updates from the App Store, or with the app’s own updater, keep their own button.	tr	beb8c73f2eb3e067	2d195709ddcad922	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Utilities	tr	7aba7aa35d857cfc	0a035c2b85b8f35d	openai:gpt-6.2-astra	2026-12-31	ok	
+app:%@ could not be moved to the Trash. You can remove it in Finder.	tr	1d21d40b9c244a8f	327e7837933a502b	google:gemini-4-neon-high	2026-12-31	ok	
+app:Apps that macOS has not seen opened for 30 days.	tr	f6641971a42288b5	2deb0b295199d2c3	google:gemini-4-neon-high	2026-12-31	ok	
+app:It changed after you confirmed. Check it again.	tr	c32e467d51df0b2c	d7ec001e80c1ae65	google:gemini-4-neon-high	2026-12-31	ok	
+app:Its settings and documents stay on this Mac. You can put the app back from the Trash.	tr	e0a1469de404d1cb	a3551b4a4fd20d90	google:gemini-4-neon-high	2026-12-31	ok	
+app:Move %@ to the Trash?	tr	a942ea82dfc2b954	476e7bb68868a0fb	google:gemini-4-neon-high	2026-12-31	ok	
+app:Move to Trash	tr	98f629f7e48ca79a	9adcdf33dce13da7	google:gemini-4-neon-high	2026-12-31	ok	
+app:Move to Trash…	tr	2cae31731ff05519	57f8afe3af1816b5	google:gemini-4-neon-high	2026-12-31	ok	
+app:Productivity	tr	9dd69ea580beb946	f42bca637cb367c6	google:gemini-4-neon-high	2026-12-31	ok	
+app:Reference	tr	5123083a6d2f98b9	71bf90935fc231d2	google:gemini-4-neon-high	2026-12-31	ok	
+app:Some files were not moved to the Trash.	tr	e554a04ceab61b39	80d9a00f135f87e9	google:gemini-4-neon-high	2026-12-31	ok	
+app:The app and the listed local data will move to the Trash. Empty the Trash to delete them permanently.	tr	9e7040ca19454a2c	ffa53752e803e211	google:gemini-4-neon-high	2026-12-31	fix	"C23: Register must address the user informally (sen: ""boşalt""), not formally (siz: ""boşaltın""). Uygulama ve listelenen yerel veriler Çöp Sepeti’ne taşınacak. Kalıcı olarak silmek için Çöp Sepeti’ni boşalt."
+app:They are installed one after another. Quit these apps first; an open app is left as it is. A package manager may run installer scripts or ask for your macOS password. When an app is replaced with its publisher’s package, the old version moves to the Trash.	tr	38c09f92266ad78b	81ae14289b5090ec	google:gemini-4-neon-high	2026-12-31	ok	
+app:Update %lld Together…	tr	4940137704d597e9	e96ca32f53a50578	google:gemini-4-neon-high	2026-12-31	ok	
+app:Updates from the App Store, or with the app’s own updater, keep their own button.	tr	beb8c73f2eb3e067	2d195709ddcad922	google:gemini-4-neon-high	2026-12-31	ok	
+app:Utilities	tr	7aba7aa35d857cfc	0a035c2b85b8f35d	google:gemini-4-neon-high	2026-12-31	ok	
+app:%@ could not be moved to the Trash. You can remove it in Finder.	ru	ca6f76a93cfc0db7	327e7837933a502b	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Homebrew installed this app. Remove it with Homebrew, so that its records stay correct.	ru	b33178b1057a7998	aa5f6dc393d83247	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Productivity	ru	89cc0e40297f76c2	f42bca637cb367c6	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Quit %@ first, then try again.	ru	f437c7d196885a4d	c33d87a5d018d4a6	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Stopped before this update.	ru	ebc454687175d5de	6767ca1fef69c37e	openai:gpt-6.2-astra	2026-12-31	ok	
+app:They are installed one after another. Quit these apps first; an open app is left as it is. A package manager may run installer scripts or ask for your macOS password. When an app is replaced with its publisher’s package, the old version moves to the Trash.	ru	84688ad1540571fe	81ae14289b5090ec	openai:gpt-6.2-astra	2026-12-31	ok	
+app:To remove it, use %@.	ru	4d909fdb4e6c1c4e	3bd1e3b368dc827b	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Update %lld Together…	ru	52d76ff1c7860fd6	e96ca32f53a50578	openai:gpt-6.2-astra	2026-12-31	fix	C22 — Пакетное обновление (%lld)…
+app:Update %lld items?	ru	a521d7be5f1da990	a6ac82565087d394	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Updates from the App Store, or with the app’s own updater, keep their own button.	ru	c21928dec41fc660	2d195709ddcad922	openai:gpt-6.2-astra	2026-12-31	ok	
+app:When this copy was put in its folder. An update can reset the date.	ru	cd269945d360f441	4265011af8d147b8	openai:gpt-6.2-astra	2026-12-31	fix	C22 — Дата добавления этой копии в текущую папку. При обновлении дата может измениться.
+app:Why did you install this?	ru	fc52f053a8112c41	7c32bda88fdee98a	openai:gpt-6.2-astra	2026-12-31	ok	
+app:%@ could not be moved to the Trash. You can remove it in Finder.	ru	ca6f76a93cfc0db7	327e7837933a502b	google:gemini-4-neon-high	2026-12-31	ok	
+app:Homebrew installed this app. Remove it with Homebrew, so that its records stay correct.	ru	b33178b1057a7998	aa5f6dc393d83247	google:gemini-4-neon-high	2026-12-31	ok	
+app:Productivity	ru	89cc0e40297f76c2	f42bca637cb367c6	google:gemini-4-neon-high	2026-12-31	ok	
+app:Quit %@ first, then try again.	ru	f437c7d196885a4d	c33d87a5d018d4a6	google:gemini-4-neon-high	2026-12-31	ok	
+app:Stopped before this update.	ru	ebc454687175d5de	6767ca1fef69c37e	google:gemini-4-neon-high	2026-12-31	ok	
+app:They are installed one after another. Quit these apps first; an open app is left as it is. A package manager may run installer scripts or ask for your macOS password. When an app is replaced with its publisher’s package, the old version moves to the Trash.	ru	84688ad1540571fe	81ae14289b5090ec	google:gemini-4-neon-high	2026-12-31	ok	
+app:To remove it, use %@.	ru	4d909fdb4e6c1c4e	3bd1e3b368dc827b	google:gemini-4-neon-high	2026-12-31	ok	
+app:Update %lld Together…	ru	52d76ff1c7860fd6	e96ca32f53a50578	google:gemini-4-neon-high	2026-12-31	ok	
+app:Update %lld items?	ru	a521d7be5f1da990	a6ac82565087d394	google:gemini-4-neon-high	2026-12-31	ok	
+app:Updates from the App Store, or with the app’s own updater, keep their own button.	ru	c21928dec41fc660	2d195709ddcad922	google:gemini-4-neon-high	2026-12-31	ok	
+app:When this copy was put in its folder. An update can reset the date.	ru	cd269945d360f441	4265011af8d147b8	google:gemini-4-neon-high	2026-12-31	ok	
+app:Why did you install this?	ru	fc52f053a8112c41	7c32bda88fdee98a	google:gemini-4-neon-high	2026-12-31	ok	
+app:Add Folder…	de	9eb380617ae7eff4	c53365fd87bbe410	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Allow Notifications…	de	14ead5f647acdd3c	b3e873c4c015a172	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Check and update…	de	0f19ff279185c1e7	b41f65297128d2de	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Check for Update Atlas Updates…	de	2cf7691ed876bc9a	53dfd4a3aa76c1b2	openai:gpt-6.2-astra	2026-12-31	fix	C23: Nach Updates für Update Atlas suchen …
+app:Checking now…	de	1c2f5f0073612fde	521bc6a283d338d5	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Checking package environments…	de	d7cd192d6f86477b	c5ece7c877a58a5a	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Checking the download…	de	c9182e856f95a9da	35a01090f101bc25	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Checking update sources…	de	dc9d07072cf896dd	00b6333ecf456f4a	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Checking…	de	74b55ba569f3c11f	ec963ffc911b8401	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Discovering additional libraries and application folders…	de	b18c972663734510	0c642292122a4050	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Discovering games and managed components…	de	8de88b5c72804376	e3f5b0ed66dbf52d	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Discovering installed software…	de	f97dabbbe93654d0	47e9dad131e4d5cd	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Discovering standalone command-line tools…	de	46c521f575aa24cb	5235f68eebdacb94	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Downloading update…	de	61e9ab2a02b88ab4	b99a39070daf5a5b	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Install Command Line Tool…	de	ccaea49532b754bf	ae821fcced408345	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Installing update…	de	61c6d0649007e254	29e74e90ba1b0c9b	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Move to Trash…	de	41a1e24ea253da9a	57f8afe3af1816b5	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Preparing update…	de	30d7bd431ec69888	864a1c2d59c58939	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Reading the current Docker connection…	de	573febe533b3d8ac	b513f15dcc2facad	openai:gpt-6.2-astra	2026-12-31	fix	C22: Daten zur aktuellen Docker-Verbindung werden ausgelesen …
+app:Report an Issue…	de	18b2b816204479f6	add9df88afbd9973	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Running CLI update…	de	0d70c2a1f2b8658d	8f6744267fcdd477	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Scanning…	de	9a7648083c15bf84	38d96da6e8b253d2	openai:gpt-6.2-astra	2026-12-31	fix	C21: Scan läuft …
+app:Settings…	de	31eb0e9cc6e1f944	7a04083baf8daa20	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Show All Updates…	de	f5f25362990b9b79	c566685ce71b935d	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Stopping scan…	de	b0c59a46d7273871	46addc4f0dc5a04d	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Stopping…	de	cd2928a35f12f77b	bbe8574175aba84f	openai:gpt-6.2-astra	2026-12-31	ok	
+app:The last opening that macOS recorded on this Mac.	de	96e1291039f5866f	6b2c253f39fd33d8	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Uninstall Update Atlas Dev…	de	6b558f3a8bdbc760	0d6dce1754255ce8	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Uninstall Update Atlas…	de	2d9be8fe97b998ff	950fd9932324e3de	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Update %lld Together…	de	0ffa2905b7ec3ca1	e96ca32f53a50578	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Update Application…	de	47797f4a52842287	2352f4ee8e5841f6	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Updates from the App Store, or with the app’s own updater, keep their own button.	de	283c4394889730fd	2d195709ddcad922	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Update…	de	c52c5458f3ddb57d	ca6b4901dfbf82e7	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Updating with the package manager…	de	1776358d5545d00f	f815f71fb2ee4afc	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Why did you install this?	de	ccfbfd0b4fd7da2f	7c32bda88fdee98a	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Add Folder…	de	9eb380617ae7eff4	c53365fd87bbe410	google:gemini-4-neon-high	2026-12-31	ok	
+app:Allow Notifications…	de	14ead5f647acdd3c	b3e873c4c015a172	google:gemini-4-neon-high	2026-12-31	ok	
+app:Check and update…	de	0f19ff279185c1e7	b41f65297128d2de	google:gemini-4-neon-high	2026-12-31	ok	
+app:Check for Update Atlas Updates…	de	2cf7691ed876bc9a	53dfd4a3aa76c1b2	google:gemini-4-neon-high	2026-12-31	fix	C24: Nach Updates für Update Atlas suchen … (fixes missing Durchkopplung in „Update Atlas-Updates“ while keeping the app name intact)
+app:Checking now…	de	1c2f5f0073612fde	521bc6a283d338d5	google:gemini-4-neon-high	2026-12-31	ok	
+app:Checking package environments…	de	d7cd192d6f86477b	c5ece7c877a58a5a	google:gemini-4-neon-high	2026-12-31	ok	
+app:Checking the download…	de	c9182e856f95a9da	35a01090f101bc25	google:gemini-4-neon-high	2026-12-31	ok	
+app:Checking update sources…	de	dc9d07072cf896dd	00b6333ecf456f4a	google:gemini-4-neon-high	2026-12-31	ok	
+app:Checking…	de	74b55ba569f3c11f	ec963ffc911b8401	google:gemini-4-neon-high	2026-12-31	ok	
+app:Discovering additional libraries and application folders…	de	b18c972663734510	0c642292122a4050	google:gemini-4-neon-high	2026-12-31	ok	
+app:Discovering games and managed components…	de	8de88b5c72804376	e3f5b0ed66dbf52d	google:gemini-4-neon-high	2026-12-31	ok	
+app:Discovering installed software…	de	f97dabbbe93654d0	47e9dad131e4d5cd	google:gemini-4-neon-high	2026-12-31	ok	
+app:Discovering standalone command-line tools…	de	46c521f575aa24cb	5235f68eebdacb94	google:gemini-4-neon-high	2026-12-31	ok	
+app:Downloading update…	de	61e9ab2a02b88ab4	b99a39070daf5a5b	google:gemini-4-neon-high	2026-12-31	ok	
+app:Install Command Line Tool…	de	ccaea49532b754bf	ae821fcced408345	google:gemini-4-neon-high	2026-12-31	ok	
+app:Installing update…	de	61c6d0649007e254	29e74e90ba1b0c9b	google:gemini-4-neon-high	2026-12-31	ok	
+app:Move to Trash…	de	41a1e24ea253da9a	57f8afe3af1816b5	google:gemini-4-neon-high	2026-12-31	ok	
+app:Preparing update…	de	30d7bd431ec69888	864a1c2d59c58939	google:gemini-4-neon-high	2026-12-31	ok	
+app:Reading the current Docker connection…	de	573febe533b3d8ac	b513f15dcc2facad	google:gemini-4-neon-high	2026-12-31	ok	
+app:Report an Issue…	de	18b2b816204479f6	add9df88afbd9973	google:gemini-4-neon-high	2026-12-31	ok	
+app:Running CLI update…	de	0d70c2a1f2b8658d	8f6744267fcdd477	google:gemini-4-neon-high	2026-12-31	ok	
+app:Scanning…	de	9a7648083c15bf84	38d96da6e8b253d2	google:gemini-4-neon-high	2026-12-31	ok	
+app:Settings…	de	31eb0e9cc6e1f944	7a04083baf8daa20	google:gemini-4-neon-high	2026-12-31	ok	
+app:Show All Updates…	de	f5f25362990b9b79	c566685ce71b935d	google:gemini-4-neon-high	2026-12-31	ok	
+app:Stopping scan…	de	b0c59a46d7273871	46addc4f0dc5a04d	google:gemini-4-neon-high	2026-12-31	ok	
+app:Stopping…	de	cd2928a35f12f77b	bbe8574175aba84f	google:gemini-4-neon-high	2026-12-31	ok	
+app:The last opening that macOS recorded on this Mac.	de	96e1291039f5866f	6b2c253f39fd33d8	google:gemini-4-neon-high	2026-12-31	ok	
+app:Uninstall Update Atlas Dev…	de	6b558f3a8bdbc760	0d6dce1754255ce8	google:gemini-4-neon-high	2026-12-31	ok	
+app:Uninstall Update Atlas…	de	2d9be8fe97b998ff	950fd9932324e3de	google:gemini-4-neon-high	2026-12-31	ok	
+app:Update %lld Together…	de	0ffa2905b7ec3ca1	e96ca32f53a50578	google:gemini-4-neon-high	2026-12-31	ok	
+app:Update Application…	de	47797f4a52842287	2352f4ee8e5841f6	google:gemini-4-neon-high	2026-12-31	ok	
+app:Updates from the App Store, or with the app’s own updater, keep their own button.	de	283c4394889730fd	2d195709ddcad922	google:gemini-4-neon-high	2026-12-31	ok	
+app:Update…	de	c52c5458f3ddb57d	ca6b4901dfbf82e7	google:gemini-4-neon-high	2026-12-31	ok	
+app:Updating with the package manager…	de	1776358d5545d00f	f815f71fb2ee4afc	google:gemini-4-neon-high	2026-12-31	ok	
+app:Why did you install this?	de	ccfbfd0b4fd7da2f	7c32bda88fdee98a	google:gemini-4-neon-high	2026-12-31	ok	
+app:%1$lld of %2$lld updates installed	fr	3771bb767ab23a97	493d003c2681cdb0	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Apps that macOS has not seen opened for 30 days.	fr	685917887cdd6f5e	2deb0b295199d2c3	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Homebrew installed this app. Remove it with Homebrew, so that its records stay correct.	fr	db3d47765e1f01ac	aa5f6dc393d83247	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Move %@ to the Trash?	fr	036666d138ca218a	476e7bb68868a0fb	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Select an item and choose the star in its details.	fr	65eaad15d707796e	63083c08916a4b3d	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Stopped before this update.	fr	602906e3cf8226cc	6767ca1fef69c37e	openai:gpt-6.2-astra	2026-12-31	ok	
+app:The running update is finished first.	fr	cde5918537aaae21	d2653d13b5f98e75	openai:gpt-6.2-astra	2026-12-31	ok	
+app:They are installed one after another. Quit these apps first; an open app is left as it is. A package manager may run installer scripts or ask for your macOS password. When an app is replaced with its publisher’s package, the old version moves to the Trash.	fr	e53ac902202eaaec	81ae14289b5090ec	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Update %lld Together…	fr	13c0c447bfaec8c9	e96ca32f53a50578	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Update %lld item?	fr	8af7cffee6afd5b1	26b5044eb482d3dc	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Update %lld items?	fr	417b872fb97a7e09	a6ac82565087d394	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Update %lld items?#one	fr	8af7cffee6afd5b1	a6ac82565087d394	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Update %lld items?#other	fr	417b872fb97a7e09	a6ac82565087d394	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Updates from the App Store, or with the app’s own updater, keep their own button.	fr	0e946b4ebc1b36bb	2d195709ddcad922	openai:gpt-6.2-astra	2026-12-31	ok	
+app:When this copy was put in its folder. An update can reset the date.	fr	1913a37598809478	4265011af8d147b8	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Why did you install this?	fr	e6a7b4d7778d3064	7c32bda88fdee98a	openai:gpt-6.2-astra	2026-12-31	ok	
+app:%1$lld of %2$lld updates installed	fr	3771bb767ab23a97	493d003c2681cdb0	google:gemini-4-neon-high	2026-12-31	ok	
+app:Apps that macOS has not seen opened for 30 days.	fr	685917887cdd6f5e	2deb0b295199d2c3	google:gemini-4-neon-high	2026-12-31	ok	
+app:Homebrew installed this app. Remove it with Homebrew, so that its records stay correct.	fr	db3d47765e1f01ac	aa5f6dc393d83247	google:gemini-4-neon-high	2026-12-31	ok	
+app:Move %@ to the Trash?	fr	036666d138ca218a	476e7bb68868a0fb	google:gemini-4-neon-high	2026-12-31	ok	
+app:Select an item and choose the star in its details.	fr	65eaad15d707796e	63083c08916a4b3d	google:gemini-4-neon-high	2026-12-31	ok	
+app:Stopped before this update.	fr	602906e3cf8226cc	6767ca1fef69c37e	google:gemini-4-neon-high	2026-12-31	ok	
+app:The running update is finished first.	fr	cde5918537aaae21	d2653d13b5f98e75	google:gemini-4-neon-high	2026-12-31	ok	
+app:They are installed one after another. Quit these apps first; an open app is left as it is. A package manager may run installer scripts or ask for your macOS password. When an app is replaced with its publisher’s package, the old version moves to the Trash.	fr	e53ac902202eaaec	81ae14289b5090ec	google:gemini-4-neon-high	2026-12-31	ok	
+app:Update %lld Together…	fr	13c0c447bfaec8c9	e96ca32f53a50578	google:gemini-4-neon-high	2026-12-31	ok	
+app:Update %lld item?	fr	8af7cffee6afd5b1	26b5044eb482d3dc	google:gemini-4-neon-high	2026-12-31	ok	
+app:Update %lld items?	fr	417b872fb97a7e09	a6ac82565087d394	google:gemini-4-neon-high	2026-12-31	ok	
+app:Update %lld items?#one	fr	8af7cffee6afd5b1	a6ac82565087d394	google:gemini-4-neon-high	2026-12-31	ok	
+app:Update %lld items?#other	fr	417b872fb97a7e09	a6ac82565087d394	google:gemini-4-neon-high	2026-12-31	ok	
+app:Updates from the App Store, or with the app’s own updater, keep their own button.	fr	0e946b4ebc1b36bb	2d195709ddcad922	google:gemini-4-neon-high	2026-12-31	ok	
+app:When this copy was put in its folder. An update can reset the date.	fr	1913a37598809478	4265011af8d147b8	google:gemini-4-neon-high	2026-12-31	ok	
+app:Why did you install this?	fr	e6a7b4d7778d3064	7c32bda88fdee98a	google:gemini-4-neon-high	2026-12-31	ok	
+app:Apps that macOS has not seen opened for 30 days.	zh-Hans	78081e98ae7f3c83	2deb0b295199d2c3	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Every app with a known date was opened or added in the last 30 days.	zh-Hans	f98be5f3ebaf7ed6	fac8cfe4fedc5f10	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Homebrew installed this app. Remove it with Homebrew, so that its records stay correct.	zh-Hans	e3c628e845dfa484	aa5f6dc393d83247	openai:gpt-6.2-astra	2026-12-31	ok	
+app:It changed after you confirmed. Check it again.	zh-Hans	eb112bd24ba90b50	d7ec001e80c1ae65	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Its settings and documents stay on this Mac. You can put the app back from the Trash.	zh-Hans	65913ab76eafa076	a3551b4a4fd20d90	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Reference	zh-Hans	8224c4e89aed961d	71bf90935fc231d2	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Software you marked with a star.	zh-Hans	5b5c079ff6f9de85	7af78c8b9dfdd609	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Stopped before this update.	zh-Hans	1520a9f6a52e2765	6767ca1fef69c37e	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Update %lld Together…	zh-Hans	101e4de0b4e4e249	e96ca32f53a50578	openai:gpt-6.2-astra	2026-12-31	ok	
+app:When this copy was put in its folder. An update can reset the date.	zh-Hans	f451147d985eabba	4265011af8d147b8	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Why did you install this?	zh-Hans	115fb5d84635eecb	7c32bda88fdee98a	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Apps that macOS has not seen opened for 30 days.	zh-Hans	78081e98ae7f3c83	2deb0b295199d2c3	google:gemini-4-neon-high	2026-12-31	ok	
+app:Every app with a known date was opened or added in the last 30 days.	zh-Hans	f98be5f3ebaf7ed6	fac8cfe4fedc5f10	google:gemini-4-neon-high	2026-12-31	fix	"C22: ""所有有"" repeats ""有"" consecutively and reads awkwardly (easily misread as a typo); using ""每个有"" also matches ""Every app"" naturally. Corrected target: 每个有日期记录的应用都在过去 30 天内被打开或添加过。"
+app:Homebrew installed this app. Remove it with Homebrew, so that its records stay correct.	zh-Hans	e3c628e845dfa484	aa5f6dc393d83247	google:gemini-4-neon-high	2026-12-31	ok	
+app:It changed after you confirmed. Check it again.	zh-Hans	eb112bd24ba90b50	d7ec001e80c1ae65	google:gemini-4-neon-high	2026-12-31	ok	
+app:Its settings and documents stay on this Mac. You can put the app back from the Trash.	zh-Hans	65913ab76eafa076	a3551b4a4fd20d90	google:gemini-4-neon-high	2026-12-31	ok	
+app:Reference	zh-Hans	8224c4e89aed961d	71bf90935fc231d2	google:gemini-4-neon-high	2026-12-31	ok	
+app:Software you marked with a star.	zh-Hans	5b5c079ff6f9de85	7af78c8b9dfdd609	google:gemini-4-neon-high	2026-12-31	ok	
+app:Stopped before this update.	zh-Hans	1520a9f6a52e2765	6767ca1fef69c37e	google:gemini-4-neon-high	2026-12-31	ok	
+app:Update %lld Together…	zh-Hans	101e4de0b4e4e249	e96ca32f53a50578	google:gemini-4-neon-high	2026-12-31	ok	
+app:When this copy was put in its folder. An update can reset the date.	zh-Hans	f451147d985eabba	4265011af8d147b8	google:gemini-4-neon-high	2026-12-31	ok	
+app:Why did you install this?	zh-Hans	115fb5d84635eecb	7c32bda88fdee98a	google:gemini-4-neon-high	2026-12-31	ok	
+app:Every app with a known date was opened or added in the last 30 days.	ja	659bfd8cc6378270	fac8cfe4fedc5f10	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Graphics & Design	ja	1680ec57c132f4f5	12afb87e51df12f2	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Stopped before this update.	ja	1e6510a72e8ceca5	6767ca1fef69c37e	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Updates from the App Store, or with the app’s own updater, keep their own button.	ja	a0d71c4f64529f5f	2d195709ddcad922	openai:gpt-6.2-astra	2026-12-31	ok	
+app:When this copy was put in its folder. An update can reset the date.	ja	9353d9b130a001a3	4265011af8d147b8	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Your notes could not be read or saved.	ja	65695aa0bdc17cb3	08188ea425dc4fe9	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Every app with a known date was opened or added in the last 30 days.	ja	659bfd8cc6378270	fac8cfe4fedc5f10	google:gemini-4-neon-high	2026-12-31	ok	
+app:Graphics & Design	ja	1680ec57c132f4f5	12afb87e51df12f2	google:gemini-4-neon-high	2026-12-31	ok	
+app:Stopped before this update.	ja	1e6510a72e8ceca5	6767ca1fef69c37e	google:gemini-4-neon-high	2026-12-31	ok	
+app:Updates from the App Store, or with the app’s own updater, keep their own button.	ja	a0d71c4f64529f5f	2d195709ddcad922	google:gemini-4-neon-high	2026-12-31	ok	
+app:When this copy was put in its folder. An update can reset the date.	ja	9353d9b130a001a3	4265011af8d147b8	google:gemini-4-neon-high	2026-12-31	ok	
+app:Your notes could not be read or saved.	ja	65695aa0bdc17cb3	08188ea425dc4fe9	google:gemini-4-neon-high	2026-12-31	ok	
+app:Some files were not moved to the Trash.	tr	df9b023f227fee14	80d9a00f135f87e9	openai:gpt-6.2-astra	2026-12-31	ok	
+app:The app and the listed local data will move to the Trash. Empty the Trash to delete them permanently.	tr	8f28b65b329fe8b8	ffa53752e803e211	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Some files were not moved to the Trash.	tr	df9b023f227fee14	80d9a00f135f87e9	google:gemini-4-neon-high	2026-12-31	ok	
+app:The app and the listed local data will move to the Trash. Empty the Trash to delete them permanently.	tr	8f28b65b329fe8b8	ffa53752e803e211	google:gemini-4-neon-high	2026-12-31	ok	
+app:Productivity	ru	89cc0e40297f76c2	f42bca637cb367c6	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Update %lld Together…	ru	04d82c720ea72e05	e96ca32f53a50578	openai:gpt-6.2-astra	2026-12-31	ok	
+app:When this copy was put in its folder. An update can reset the date.	ru	3afd1a976479a025	4265011af8d147b8	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Productivity	ru	89cc0e40297f76c2	f42bca637cb367c6	google:gemini-4-neon-high	2026-12-31	ok	
+app:Update %lld Together…	ru	04d82c720ea72e05	e96ca32f53a50578	google:gemini-4-neon-high	2026-12-31	ok	
+app:When this copy was put in its folder. An update can reset the date.	ru	3afd1a976479a025	4265011af8d147b8	google:gemini-4-neon-high	2026-12-31	ok	
+app:Check for Update Atlas Updates…	de	172dbb908aff2557	53dfd4a3aa76c1b2	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Reading the current Docker connection…	de	dfdcee9f19e4fd7f	b513f15dcc2facad	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Scanning…	de	87624c964895eb14	38d96da6e8b253d2	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Check for Update Atlas Updates…	de	172dbb908aff2557	53dfd4a3aa76c1b2	google:gemini-4-neon-high	2026-12-31	ok	
+app:Reading the current Docker connection…	de	dfdcee9f19e4fd7f	b513f15dcc2facad	google:gemini-4-neon-high	2026-12-31	ok	
+app:Scanning…	de	87624c964895eb14	38d96da6e8b253d2	google:gemini-4-neon-high	2026-12-31	ok	
+app:Apps that macOS has not seen opened for 30 days.	zh-Hans	78081e98ae7f3c83	2deb0b295199d2c3	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Every app with a known date was opened or added in the last 30 days.	zh-Hans	75370938b26a19b9	fac8cfe4fedc5f10	openai:gpt-6.2-astra	2026-12-31	ok	
+app:Apps that macOS has not seen opened for 30 days.	zh-Hans	78081e98ae7f3c83	2deb0b295199d2c3	google:gemini-4-neon-high	2026-12-31	ok	
+app:Every app with a known date was opened or added in the last 30 days.	zh-Hans	75370938b26a19b9	fac8cfe4fedc5f10	google:gemini-4-neon-high	2026-12-31	ok	
