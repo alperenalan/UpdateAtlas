@@ -10,11 +10,11 @@ struct SoftwareAtlasTests {
 
     private func item(_ name: String, path: String? = nil, bundle: String? = nil, kind: InventoryItemKind = .application,
                       platform: GamePlatformKind? = nil, manager: (id: String, name: String)? = nil,
-                      package: PackageProvenance? = nil, facts: LocalFacts = LocalFacts()) -> InstalledApplication {
+                      package: PackageProvenance? = nil, mechanism: UpdateMechanismKind = .sparkle, facts: LocalFacts = LocalFacts()) -> InstalledApplication {
         var application = InstalledApplication(
             inventoryID: "application:" + (path ?? "/Applications/\(name).app"), path: path ?? "/Applications/\(name).app",
             name: name, bundleIdentifier: bundle ?? "test.\(name)", displayVersion: "1.0", buildVersion: "1",
-            teamIdentifier: nil, status: .supported, mechanism: .sparkle, mechanismName: "Sparkle", confidence: .high,
+            teamIdentifier: nil, status: .supported, mechanism: mechanism, mechanismName: "Sparkle", confidence: .high,
             evidence: [], parentManagerBundleIdentifier: manager?.id, parentManagerName: manager?.name, vendorURL: nil,
             catalogEntryID: nil, notes: "", kind: kind, gamePlatform: platform, packageProvenance: package)
         application.localFacts = facts
@@ -54,7 +54,8 @@ struct SoftwareAtlasTests {
         #expect(!LocalFacts(lastOpenedAt: days(29.9)).isUnopened(at: now))
         #expect(LocalFacts(lastOpenedAt: days(30)).isUnopened(at: now))
         #expect(!LocalFacts(addedAt: days(3)).isUnopened(at: now))
-        #expect(LocalFacts(addedAt: days(40)).isUnopened(at: now))
+        // Added long ago without a recorded opening: nobody knows when it was used.
+        #expect(!LocalFacts(addedAt: days(40)).isUnopened(at: now))
         #expect(!LocalFacts(lastOpenedAt: days(1), addedAt: days(400)).isUnopened(at: now))
         #expect(LocalFacts(addedAt: days(3)).hasNoRecordedOpening)
         #expect(!LocalFacts().hasNoRecordedOpening)
@@ -92,12 +93,12 @@ struct SoftwareAtlasTests {
 
     // MARK: - Lists and search
 
-    @Test("The two personal lists show exactly what they count and leave out Apple's apps and packages")
+    @Test("The two personal lists show exactly what they count and leave out what macOS brings and packages")
     func personalLists() {
         let old = LocalFacts(lastOpenedAt: Date().addingTimeInterval(-60 * 86_400), addedAt: .distantPast)
         let kept = item("Kept", facts: old)
         let model = AppInventoryViewModel(initialApplications: [
-            kept, item("Chess", bundle: "com.apple.Chess", facts: old), item("tool", kind: .package, facts: old), item("Fresh")
+            kept, item("Chess", bundle: "com.apple.Chess", mechanism: .system, facts: old), item("tool", kind: .package, facts: old), item("Fresh")
         ])
         model.toggleFavorite(model.applications[3])
         #expect(model.personalFilters.map(\.count) == [1, 1])
@@ -229,31 +230,162 @@ struct SoftwareAtlasTests {
         #expect(UpdateBatch.items(from: items) { actions[$0.name] }.map(\.name) == ["Brew", "Package", "Tool", "Office"])
     }
 
+    /// Runs a batch and returns how each item ended, in order.
+    private func run(_ confirmed: [InstalledApplication], current: (String) -> InstalledApplication?,
+                     shouldStop: () -> Bool = { false }, isOpen: (InstalledApplication) -> Bool = { _ in false },
+                     update: (InstalledApplication) async -> UpdateOutcome) async -> UpdateBatch {
+        var batch = UpdateBatch(confirmed)
+        await UpdateBatch.run(confirmed, current: current, shouldStop: shouldStop, isOpen: isOpen,
+                              report: { batch.set($1, for: $0.id) }, update: update)
+        return batch
+    }
+
     @Test("A failure does not stop the rest, and only the confirmed version is installed")
     func batchRun() async {
         let confirmed = ["A", "B", "C", "D"].map { ready($0) }
         var ran: [String] = []
-        let results = await UpdateBatch.run(confirmed, current: { id in
+        let current: (String) -> InstalledApplication? = { id in
             switch id {
-            case confirmed[1].id: ready("B", latest: "3.0")
+            case confirmed[1].id: self.ready("B", latest: "3.0")
             case confirmed[3].id: nil
             default: confirmed.first { $0.id == id }
             }
-        }) { application in
+        }
+        let batch = await run(confirmed, current: current) { application in
             ran.append(application.name)
             return application.name == "A" ? .notUpdated(reason: "x") : .updated
         }
         #expect(ran == ["A", "C"])
-        #expect(results.map { $0.outcome == .updated } == [false, false, true, false])
+        #expect(batch.items.map { $0.step == .updated } == [false, false, true, false])
+        #expect(batch.updatedCount == 1)
+        // Only the item whose confirmed version is still offered can be tried again.
+        #expect(batch.retryable(current: current).map(\.name) == ["A"])
     }
 
     @Test("Stopping lets the running update finish and starts no other")
     func batchStops() async {
         let confirmed = ["A", "B"].map { ready($0) }
         var ran: [String] = []
-        let results = await UpdateBatch.run(confirmed, current: { id in confirmed.first { $0.id == id } },
-                                            shouldStop: { !ran.isEmpty }) { ran.append($0.name); return .updated }
+        let batch = await run(confirmed, current: { id in confirmed.first { $0.id == id } },
+                              shouldStop: { !ran.isEmpty }) { ran.append($0.name); return .updated }
         #expect(ran == ["A"])
-        #expect(results.count == 2 && results[1].outcome != .updated)
+        #expect(batch.items.map { $0.step == .updated } == [true, false])
+    }
+
+    @Test("An open app is skipped with its reason and can be tried again after it was closed")
+    func batchSkipsOpenApps() async {
+        let confirmed = ["A", "B"].map { ready($0) }
+        let current: (String) -> InstalledApplication? = { id in confirmed.first { $0.id == id } }
+        var ran: [String] = []
+        let batch = await run(confirmed, current: current, isOpen: { $0.name == "A" }) { ran.append($0.name); return .updated }
+        #expect(ran == ["B"])
+        #expect(batch.items[0].step == .notUpdated(reason: AppL10n.text("It was open, so it was left as it is. Quit it and try again.")))
+        #expect(batch.retryable(current: current).map(\.name) == ["A"])
+    }
+
+    @Test("The window follows the running item")
+    func batchPosition() {
+        var batch = UpdateBatch(["A", "B", "C"].map { ready($0) })
+        #expect(batch.phase == .confirming && batch.items.allSatisfy { $0.step == .waiting })
+        batch.set(.updated, for: batch.items[0].id)
+        batch.set(.running, for: batch.items[1].id)
+        #expect(batch.position == 2)
+    }
+
+    @Test("Asking for several updates installs nothing before the confirmation")
+    func batchAsksFirst() {
+        let service = DirectUpdateService.shared
+        service.requestUpdates([ready("A"), ready("B")], current: { _ in nil }, refresh: { _ in })
+        #expect(service.isBatchPresented && service.batch?.phase == .confirming)
+        #expect(service.activeApplicationID == nil)
+        service.isBatchPresented = false
+        #expect(service.activeApplicationID == nil && service.batch?.updatedCount == 0)
+    }
+
+    @Test("Ready updates are split into what Update Atlas can do and what needs the user")
+    func updateGroups() {
+        var store = item("Store"), manual = item("Manual")
+        store.updateCheck = ready("Store").updateCheck
+        manual.updateCheck = ready("Manual").updateCheck
+        let model = AppInventoryViewModel(initialApplications: [store, manual])
+        #expect(model.installableUpdates.count + model.guidedUpdates.count == model.readyUpdates.count)
+        #expect(model.guidedUpdates.allSatisfy { UpdateStep(for: $0, in: model) != .install })
+        #expect(model.installableUpdates.allSatisfy { UpdateStep(for: $0, in: model) == .install })
+        #expect(Set(model.batchUpdates.map(\.id)).isSubset(of: model.installableUpdates.map(\.id)))
+    }
+
+    @Test("The row names the tool of the command, not its path")
+    func commandTool() {
+        #expect(UpdateStep.toolName(in: "/opt/homebrew/bin/brew upgrade libgit2") == "brew")
+        #expect(UpdateStep.toolName(in: "'/usr/local/bin/npm' install -g cf") == "npm")
+    }
+
+    // MARK: - What an app is for
+
+    @Test("A known app is named by its identifier, never by its name")
+    func purposes() {
+        #expect(SoftwarePurpose.englishText(for: "com.colliderli.iina") == "Video player")
+        #expect(SoftwarePurpose.englishText(for: "COM.COLLIDERLI.IINA") == "Video player")
+        #expect(SoftwarePurpose.englishText(for: "test.IINA") == nil)
+        let identifiers = SoftwarePurpose.table.flatMap(\.bundleIdentifiers).map { $0.lowercased() }
+        #expect(Set(identifiers).count == identifiers.count)
+        #expect(Set(SoftwarePurpose.table.map(\.text)).count == SoftwarePurpose.table.count)
+        #expect(item("X", bundle: "com.colliderli.iina", facts: LocalFacts(category: .utilities)).purposeText
+                == AppL10n.bundle.localizedString(forKey: "Video player", value: nil, table: nil))
+        #expect(item("X", facts: LocalFacts(category: .utilities)).purposeText == SoftwareCategory.utilities.title)
+        #expect(item("X", kind: .package, package: cask("x", summary: "Does x")).purposeText == "Does x")
+        #expect(item("X").purposeText == nil)
+    }
+
+    @Test("Every purpose is translated", arguments: ["tr", "ru", "de", "fr", "zh-Hans", "ja"])
+    func purposeTranslations(code: String) {
+        let bundle = AppL10n.bundle(for: code)
+        for row in SoftwarePurpose.table {
+            #expect(bundle.localizedString(forKey: row.text, value: "∅", table: nil) != "∅", "\(row.text)")
+        }
+    }
+
+    // MARK: - Keep
+
+    @Test("Keep takes an app off the list until it is opened and left again")
+    func keeping() {
+        let old = Date().addingTimeInterval(-60 * 86_400)
+        let small = item("Small", facts: LocalFacts(lastOpenedAt: old, sizeBytes: 5)), big = item("Big", facts: LocalFacts(lastOpenedAt: old, sizeBytes: 50))
+        let unknown = item("Unknown", facts: LocalFacts(lastOpenedAt: old)), never = item("Never", facts: LocalFacts(addedAt: old))
+        let model = AppInventoryViewModel(initialApplications: [small, unknown, never, big])
+        model.openFilter(PersonalList.unopened.id)
+        #expect(model.unopenedApplications.map(\.name) == ["Big", "Small", "Unknown"])
+        #expect(model.unrecordedApplications.map(\.name) == ["Never"])
+        model.setKept(true, for: big)
+        #expect(model.unopenedApplications.map(\.name) == ["Small", "Unknown"])
+        #expect(model.keptApplications.map(\.name) == ["Big"])
+        #expect(model.personalFilters.map(\.count) == [0, 2])
+        model.setKept(false, for: big)
+        #expect(model.unopenedApplications.map(\.name) == ["Big", "Small", "Unknown"])
+        model.recordOpening(of: small)
+        #expect(model.unopenedApplications.map(\.name) == ["Big", "Unknown"])
+
+        let entry = LibraryNotesStore.Entry(name: "A", updatedAt: old, keptAt: days(100))
+        #expect(entry.keeps(LocalFacts(lastOpenedAt: days(150))))
+        #expect(!entry.keeps(LocalFacts(lastOpenedAt: days(40))))
+    }
+
+    @Test("A notes file from before Keep still opens, and Keep is saved beside the note")
+    func keepOverOlderFile() throws {
+        let file = URL(fileURLWithPath: testSettingsName("notes") + ".json")
+        defer { try? FileManager.default.removeItem(at: file) }
+        try Data(#"{"schemaVersion":1,"entries":{"bundle:test.app":{"name":"App","note":"why","isFavorite":true,"updatedAt":700000000}}}"#.utf8)
+            .write(to: file)
+        var store = LibraryNotesStore(fileURL: file)
+        #expect(store.loadError == nil && store.entry(for: item("App"))?.note == "why")
+        #expect(store.entry(for: item("App"))?.keptAt == nil)
+        try store.update(item("App")) { $0.keptAt = self.now }
+        let saved = LibraryNotesStore(fileURL: file).entry(for: item("App"))
+        #expect(saved?.keptAt == now && saved?.note == "why" && saved?.isFavorite == true)
+        // Keep alone is worth an entry; without anything the entry goes.
+        try store.update(item("App")) { $0.note = ""; $0.isFavorite = false }
+        #expect(LibraryNotesStore(fileURL: file).entry(for: item("App"))?.keptAt == now)
+        try store.update(item("App")) { $0.keptAt = nil }
+        #expect(LibraryNotesStore(fileURL: file).entry(for: item("App")) == nil)
     }
 }

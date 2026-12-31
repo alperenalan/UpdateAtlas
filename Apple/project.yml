@@ -100,6 +100,7 @@ targets:
       - UpdateAtlas/Models/AppModels.swift
       - UpdateAtlas/Models/AppL10n.swift
       - UpdateAtlas/Models/LocalFacts.swift
+      - UpdateAtlas/Models/SoftwarePurpose.swift
       - UpdateAtlas/Models/CLIInventoryQuery.swift
       - UpdateAtlas/Models/DirectUpdatePolicy.swift
       - UpdateAtlas/Models/ManagerUpdatePolicy.swift

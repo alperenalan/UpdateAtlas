@@ -18,9 +18,9 @@ struct LocalFacts: Hashable, Sendable {
     /// No recorded opening is a fact only when macOS keeps records for this app at all.
     var hasNoRecordedOpening: Bool { lastOpenedAt == nil && addedAt != nil }
 
-    /// An unknown date never makes an app look forgotten.
+    /// Only a recorded opening counts. An app without one is named apart, because nobody knows when it was used.
     func isUnopened(at now: Date = Date()) -> Bool {
-        guard let last = lastOpenedAt ?? addedAt else { return false }
+        guard let last = lastOpenedAt else { return false }
         return now.timeIntervalSince(last) >= Double(Self.unopenedDays) * 86_400
     }
 }

@@ -42,6 +42,50 @@ enum UpdateStep: Equatable {
         }
     }
 
+    /// The step in a few words, for the row of an update that Update Atlas cannot install itself.
+    func shortExplanation(for application: InstalledApplication) -> String {
+        switch self {
+        case .install: explanation(for: application)
+        case .appStore: AppL10n.text("Updated from the App Store")
+        case .openApplication: AppL10n.text("The app updates itself when you open it")
+        case .openManager:
+            String(format: AppL10n.text("Updated in %@"), application.parentManagerName ?? application.name)
+        case .releasePage, .website: AppL10n.text("Offered on the publisher’s website")
+        case .copyCommand(let command):
+            String(format: AppL10n.text("You run the %@ command in Terminal"), Self.toolName(in: command))
+        }
+    }
+
+    /// "brew" from "/opt/homebrew/bin/brew upgrade …", because the full command is on the button already.
+    static func toolName(in command: String) -> String {
+        let tool = command.split(separator: " ").first.map(String.init) ?? command
+        return URL(fileURLWithPath: tool.trimmingCharacters(in: CharacterSet(charactersIn: "'\""))).lastPathComponent
+    }
+
+    /// What happens after the click, in the order it happens.
+    func consequences(for application: InstalledApplication) -> [String] {
+        guard self == .install else { return [explanation(for: application)] }
+        let quit = application.path.hasSuffix(".app") ? [AppL10n.text("Quit the app first. An open app is left as it is.")] : []
+        let check = AppL10n.text("The installed version is read again afterwards.")
+        switch ManagerUpdatePolicy.action(for: application) {
+        case .publisherPackageConfirmation:
+            return quit + [AppL10n.text("It is downloaded from the publisher’s address."),
+                           AppL10n.text("Its checksum and signature are checked."),
+                           AppL10n.text("The old version moves to the Trash.")]
+        case .sparkleConfirmation:
+            return quit + [AppL10n.text("The app’s own updater opens."),
+                           AppL10n.text("It checks the signature and asks before it installs.")]
+        case .homebrewConfirmation:
+            return quit + [AppL10n.text("Homebrew updates this item and what it depends on."),
+                           AppL10n.text("It may run installer scripts or ask for your macOS password."), check]
+        case .microsoftAutoUpdateConfirmation:
+            return quit + [AppL10n.text("Microsoft AutoUpdate installs the update."),
+                           AppL10n.text("It may ask for your macOS password."), check]
+        default:
+            return quit + [AppL10n.text("The tool’s own update command runs."), check]
+        }
+    }
+
     /// Who installs the update, in one sentence.
     func explanation(for application: InstalledApplication) -> String {
         switch self {

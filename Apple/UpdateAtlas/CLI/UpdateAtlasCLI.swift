@@ -58,10 +58,11 @@ enum UpdateAtlasCLI {
             for this command only; --docker/--no-docker override the saved Docker choice.
             Docker reads the current connection without starting it, entering containers
             or pulling images. discovery exposes local source, state and image identity.
+            purpose says in a few English words what a known app is for.
             category, lastOpenedAt, addedAt and sizeBytes are what macOS records about an app;
             a missing lastOpenedAt means no recorded opening, not proof that it was never used.
             Local paths are omitted unless --include-paths is supplied, and the user's own
-            notes and favorites unless --include-notes is supplied.
+            notes, favorites and "Keep" decisions (keptAt) unless --include-notes is supplied.
             """, to: .standardOutput)
             return
         }
@@ -330,12 +331,14 @@ enum UpdateAtlasCLI {
         let holdReason: String?
         let path: String?
         let discovery: DiscoveryFacts?
+        let purpose: String?
         let category: String?
         let lastOpenedAt: String?
         let addedAt: String?
         let sizeBytes: Int64?
         let note: String?
         let isFavorite: Bool?
+        let keptAt: String?
 
         init(_ item: InstalledApplication, includePath: Bool, personal: LibraryNotesStore.Entry?) {
             id = opaqueID(item.id)
@@ -368,12 +371,14 @@ enum UpdateAtlasCLI {
             path = includePath ? item.path : nil
             discovery = item.discovery
             let dates = ISO8601DateFormatter()
+            purpose = SoftwarePurpose.englishText(for: item.bundleIdentifier)
             category = item.localFacts.category?.rawValue
             lastOpenedAt = item.localFacts.lastOpenedAt.map(dates.string)
             addedAt = item.localFacts.addedAt.map(dates.string)
             sizeBytes = item.localFacts.sizeBytes
             note = personal.flatMap { $0.note.isEmpty ? nil : $0.note }
             isFavorite = personal?.isFavorite
+            keptAt = personal?.keptAt.map(dates.string)
         }
     }
 

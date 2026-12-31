@@ -41,8 +41,10 @@ app lists it separately and leaves it out of its count, while the CLI keeps it i
 
 App bundles can also carry `category` (the App Store category the app declares), `lastOpenedAt`,
 `addedAt` and `sizeBytes`. They come from macOS metadata on this Mac. A missing field means that macOS
-has no value, not that the app was never opened. `isFavorite` and `note` hold what the user wrote in the
-app; they are left out unless `--include-notes` is given, because a note can be private.
+has no value, not that the app was never opened. `purpose` says in a few English words what a known app is
+for; it is matched by bundle ID, and an app that is not in the list has no such field. `isFavorite`, `note`
+and `keptAt` (when the user chose Keep for an app that was not opened lately) hold what the user decided in
+the app; they are left out unless `--include-notes` is given, because a note can be private.
 
 ## Settings and catalog
 

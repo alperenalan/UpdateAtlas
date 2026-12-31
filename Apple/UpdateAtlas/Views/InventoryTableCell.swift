@@ -108,15 +108,20 @@ struct InventoryTableCell: View {
                 } else {
                     let status = ItemStatus(app)
                     HStack(spacing: 6) {
-                        if let symbol = status.symbolName { Image(systemName: symbol).stateColor(status.tone.color) }
-                        Text(status.title).lineLimit(1).foregroundStyle(status.tone == .neutral ? .secondary : .primary)
+                        // A sign on every current row would hide the few that need attention.
+                        if status.tone != .good, let symbol = status.symbolName { Image(systemName: symbol).stateColor(status.tone.color) }
+                        Text(status.title).lineLimit(1).foregroundStyle([.neutral, .good].contains(status.tone) ? .secondary : .primary)
                     }
                 }
             }
         }
     }
 
+    /// What the item is for. An item without a known purpose says what kind it is and who manages it.
     private func subtitle(_ app: InstalledApplication) -> String {
+        if let purpose = app.purposeText {
+            return [purpose, app.packageProvenance?.environmentLabel].compactMap { $0 }.joined(separator: " · ")
+        }
         var parts = [app.kind.title]
         if let manager = app.parentManagerName { parts.append(String(localized: "Managed by", bundle: AppL10n.bundle, locale: AppL10n.locale) + " " + manager) }
         if let environment = app.packageProvenance?.environmentLabel { parts.append(environment) }

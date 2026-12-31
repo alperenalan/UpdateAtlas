@@ -13,36 +13,60 @@ final class DirectUpdateService: ObservableObject {
     private var session: DirectUpdateSession?
     private var outputSessionID = UUID()
     private var managerTask: Task<Void, Never>?
-    /// The position in a run of several updates, or nil when none is running.
-    @Published private(set) var batchProgress: (current: Int, total: Int)?
+    /// Several updates at once: the question, the run and the result, shown in one window.
+    @Published private(set) var batch: UpdateBatch?
     @Published private(set) var isStoppingBatch = false
+    /// The window can be closed while the updates go on; it comes back with the result.
+    @Published var isBatchPresented = false
+    private var batchSource: (current: @MainActor (String) -> InstalledApplication?,
+                              refresh: @MainActor (InstalledApplication) async -> Void)?
 
-    /// One confirmation for all listed items. The busy lock is held until the last one is finished.
+    /// Opens the question for all listed items. Nothing runs before `confirmBatch()`.
     func requestUpdates(_ applications: [InstalledApplication],
                         current: @escaping @MainActor (String) -> InstalledApplication?,
                         refresh: @escaping @MainActor (InstalledApplication) async -> Void) {
-        guard activeApplicationID == nil, let first = applications.first, UpdateBatch.confirm(applications),
-              activeApplicationID == nil else { return }
+        guard activeApplicationID == nil, !applications.isEmpty else { return }
+        batchSource = (current, refresh)
+        batch = UpdateBatch(applications)
+        isBatchPresented = true
+    }
+
+    func confirmBatch() {
+        guard let batch, batch.phase == .confirming else { return }
+        runBatch(batch.items.map(\.application))
+    }
+
+    /// The skipped or failed items whose confirmed version is still offered.
+    var retryableBatchItems: [InstalledApplication] {
+        guard let batch, batch.phase == .finished, let batchSource else { return [] }
+        return batch.retryable(current: batchSource.current)
+    }
+
+    func retryBatch() { runBatch(retryableBatchItems) }
+
+    /// The busy lock is held until the last item is finished.
+    private func runBatch(_ applications: [InstalledApplication]) {
+        guard activeApplicationID == nil, let first = applications.first, let source = batchSource else { return }
         activeApplicationID = first.id
         isStoppingBatch = false
+        for application in applications { batch?.set(.waiting, for: application.id) }
+        batch?.phase = .running
         managerTask = Task {
-            var position = 0
-            let results = await UpdateBatch.run(applications, current: current, shouldStop: { isStoppingBatch }) { application in
-                position = (applications.firstIndex { $0.id == application.id } ?? position) + 1
-                batchProgress = (position, applications.count)
+            await UpdateBatch.run(applications, current: source.current, shouldStop: { isStoppingBatch },
+                                  report: { batch?.set($1, for: $0.id) }) { application in
                 activeApplicationID = application.id
-                return await perform(application, refresh: { await refresh(application) })
+                return await perform(application, refresh: { await source.refresh(application) })
             }
-            batchProgress = nil
+            batch?.phase = .finished
             isStoppingBatch = false
             activeApplicationID = nil
             managerTask = nil
-            await UpdateBatch.report(results)
+            isBatchPresented = true
         }
     }
 
     /// The installation that is running finishes; a half-replaced app would be worse than a late stop.
-    func stopBatch() { if batchProgress != nil { isStoppingBatch = true } }
+    func stopBatch() { if batch?.phase == .running { isStoppingBatch = true } }
 
     /// Runs an update that the user already confirmed. The caller holds and releases the busy lock.
     private func perform(_ application: InstalledApplication, refresh: @escaping @MainActor () async -> Void) async -> UpdateOutcome {

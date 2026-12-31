@@ -145,18 +145,19 @@ enum InventoryColumn: String, CaseIterable, Identifiable, Sendable {
 
     static let defaultsKey = "inventory.visible-columns"
     static let widthDefaultsKey = "inventory.column-widths"
-    static let required: Set<InventoryColumn> = [.name, .installedVersion, .updateStatus]
-    static let defaults: Set<InventoryColumn> = [
-        .name, .installedVersion, .latestVersion, .updateStatus, .lastOpened
-    ]
+    static let required: Set<InventoryColumn> = [.name, .updateStatus]
+    static let defaults: Set<InventoryColumn> = [.name, .updateStatus, .lastOpened, .size]
     /// Order in the table; the case order is history.
     static let displayOrder: [InventoryColumn] = [
-        .name, .installedVersion, .latestVersion, .checkSource, .updateStatus,
-        .lastOpened, .category, .size, .added, .company, .type, .parent, .updateMechanism, .mechanismStatus, .openSource
+        .name, .updateStatus, .lastOpened, .size, .installedVersion, .latestVersion, .checkSource,
+        .category, .added, .company, .type, .parent, .updateMechanism, .mechanismStatus, .openSource
     ]
     private static let formerDefaults: [Set<InventoryColumn>] = [
+        // 0.1.0, the first public release.
+        [.name, .installedVersion, .updateMechanism, .mechanismStatus, .updateStatus],
         [.name, .company, .installedVersion, .updateMechanism, .mechanismStatus, .updateStatus],
-        [.name, .installedVersion, .latestVersion, .checkSource, .updateStatus]
+        [.name, .installedVersion, .latestVersion, .checkSource, .updateStatus],
+        [.name, .installedVersion, .latestVersion, .updateStatus, .lastOpened]
     ]
 
     /// Saved columns, unless they are only the former defaults, which nobody chose.
@@ -1190,10 +1191,10 @@ struct InstalledApplication: Identifiable, Hashable, Sendable {
         return "\(displayVersion) (\(buildVersion))"
     }
 
-    /// Apple's own apps come with macOS, so they say nothing about what the user forgot.
-    var isUnopened: Bool {
-        [.application, .gameClient, .game].contains(kind) && !isAppleSoftware && localFacts.isUnopened()
-    }
+    /// Apps that come with macOS say nothing about what the user forgot; an Apple app that was added later does.
+    var canBeForgotten: Bool { [.application, .gameClient, .game].contains(kind) && mechanism != .system }
+
+    var isUnopened: Bool { canBeForgotten && localFacts.isUnopened() }
 
     var existsOnDisk: Bool {
         FileManager.default.fileExists(atPath: path)

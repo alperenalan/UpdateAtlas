@@ -130,6 +130,9 @@ struct InterfaceModelTests {
         #expect(InventoryColumn.restored(from: former) == InventoryColumn.defaults)
         #expect(InventoryColumn.restored(from: []) == InventoryColumn.defaults)
         #expect(InventoryColumn.restored(from: ["name", "installedVersion", "latestVersion", "checkSource", "updateStatus"]) == InventoryColumn.defaults)
+        #expect(InventoryColumn.restored(from: ["installedVersion", "mechanismStatus", "name", "updateMechanism", "updateStatus"]) == InventoryColumn.defaults)
+        #expect(InventoryColumn.restored(from: ["name", "installedVersion", "latestVersion", "updateStatus", "lastOpened"]) == InventoryColumn.defaults)
+        #expect(InventoryColumn.restored(from: ["name", "installedVersion", "updateStatus", "company"]) == [.name, .installedVersion, .updateStatus, .company])
         #expect(InventoryColumn.restored(from: former + ["type"]).contains(.company))
         #expect(Set(InventoryColumn.displayOrder) == Set(InventoryColumn.allCases))
     }

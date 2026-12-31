@@ -1,6 +1,6 @@
 import Foundation
 
-/// The user's own words about their software: why it is here, and whether it is a favorite.
+/// The user's own words about their software: why it is here, whether it is a favorite, and whether it may stay.
 /// Entries outlive an uninstall, so a note is there again when the app comes back.
 struct LibraryNotesStore {
     struct Entry: Codable, Equatable {
@@ -8,6 +8,14 @@ struct LibraryNotesStore {
         var note = ""
         var isFavorite = false
         var updatedAt: Date
+        /// When the user chose "Keep" for an app that was not opened lately. Files from before this choice have no value.
+        var keptAt: Date?
+
+        /// The decision is about the app as it was then: once it is opened again, the question may come back later.
+        func keeps(_ facts: LocalFacts) -> Bool {
+            guard let keptAt else { return false }
+            return facts.lastOpenedAt.map { $0 <= keptAt } ?? true
+        }
     }
 
     private struct Document: Codable {
@@ -60,11 +68,12 @@ struct LibraryNotesStore {
         var entry = old ?? Entry(name: application.name, updatedAt: date)
         change(&entry)
         entry.note = entry.note.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard entry.note != old?.note ?? "" || entry.isFavorite != old?.isFavorite ?? false else { return }
+        guard entry.note != old?.note ?? "" || entry.isFavorite != old?.isFavorite ?? false
+                || entry.keptAt != old?.keptAt else { return }
         entry.name = application.name
         entry.updatedAt = date
         var next = document
-        next.entries[key] = entry.note.isEmpty && !entry.isFavorite ? nil : entry
+        next.entries[key] = entry.note.isEmpty && !entry.isFavorite && entry.keptAt == nil ? nil : entry
         if let fileURL {
             try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
             try JSONEncoder().encode(next).write(to: fileURL, options: .atomic)

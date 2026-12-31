@@ -48,6 +48,8 @@ final class AppInventoryViewModel: ObservableObject {
         didSet { if oldValue != selectedApplicationID { isInspectorPresented = selectedApplicationID != nil } }
     }
     @Published var isInspectorPresented = false
+    /// The item whose note field takes the keyboard once its details are shown.
+    @Published var noteFocusID: String?
     @Published var selectedFilterID: String
     @Published var expandedManagerIDs = Set<String>()
     @Published var sortColumn: InventoryColumn = .name
@@ -133,6 +135,9 @@ final class AppInventoryViewModel: ObservableObject {
     // MARK: - Notes and favorites
 
     func note(for application: InstalledApplication) -> String { notesStore.entry(for: application)?.note ?? "" }
+    func isKept(_ application: InstalledApplication) -> Bool {
+        notesStore.entry(for: application)?.keeps(application.localFacts) == true
+    }
     func isFavorite(_ application: InstalledApplication) -> Bool { notesStore.entry(for: application)?.isFavorite == true }
 
     func setNote(_ note: String, for application: InstalledApplication) {
@@ -142,6 +147,18 @@ final class AppInventoryViewModel: ObservableObject {
     func toggleFavorite(_ application: InstalledApplication) {
         changeNotes(of: application) { $0.isFavorite.toggle() }
         clearSelectionIfHidden()
+    }
+
+    /// "Keep" takes an app off the list of unopened apps; it changes nothing on the Mac.
+    func setKept(_ isKept: Bool, for application: InstalledApplication) {
+        changeNotes(of: application) { $0.keptAt = isKept ? Date() : nil }
+        clearSelectionIfHidden()
+    }
+
+    func editNote(of application: InstalledApplication) {
+        noteFocusID = application.id
+        selectedApplicationID = application.id
+        isInspectorPresented = true
     }
 
     private func changeNotes(of application: InstalledApplication, _ change: (inout LibraryNotesStore.Entry) -> Void) {
@@ -495,8 +512,33 @@ final class AppInventoryViewModel: ObservableObject {
     private func includes(_ application: InstalledApplication, in list: PersonalList) -> Bool {
         switch list {
         case .favorites: isFavorite(application)
-        case .unopened: application.isUnopened
+        case .unopened: application.isUnopened && !isKept(application)
         }
+    }
+
+    /// The decision list, largest first; an unknown size comes last. Search and the company filter apply to it.
+    var unopenedApplications: [InstalledApplication] {
+        sortedByName(matchingApplications.filter { includes($0, in: .unopened) }).enumerated().sorted {
+            let sizes = ($0.element.localFacts.sizeBytes ?? -1, $1.element.localFacts.sizeBytes ?? -1)
+            return sizes.0 == sizes.1 ? $0.offset < $1.offset : sizes.0 > sizes.1
+        }.map(\.element)
+    }
+    var keptApplications: [InstalledApplication] { sortedByName(applications.filter { $0.isUnopened && isKept($0) }) }
+    var unrecordedApplications: [InstalledApplication] {
+        sortedByName(applications.filter { $0.canBeForgotten && $0.localFacts.hasNoRecordedOpening })
+    }
+
+    /// "52 apps · 1 waiting for your decision", for a category's title bar.
+    var pageSummary: String {
+        let items = matchingApplications
+        guard !items.isEmpty else { return "" }
+        let isApps = selectedFilterID == LibraryCategory.applications.id
+        let ready = items.filter(\.isConfirmedUpdate).count, waiting = items.filter(\.isAwaitingDecision).count
+        return [isApps ? AppL10n.plural("%lld apps", singular: "%lld app", count: items.count)
+                    : AppL10n.plural("%lld items", singular: "%lld item", count: items.count),
+                ready > 0 ? AppL10n.plural("%lld updates ready", singular: "%lld update ready", count: ready) : nil,
+                waiting > 0 ? AppL10n.plural("%lld waiting for your decision", count: waiting) : nil]
+            .compactMap { $0 }.joined(separator: " · ")
     }
 
     var filters: [InventoryFilter] {
@@ -632,7 +674,7 @@ final class AppInventoryViewModel: ObservableObject {
 
     /// What people remember when the name is gone: what it is for, and what they wrote about it.
     private func searchableText(of application: InstalledApplication) -> [String] {
-        [application.localFacts.category?.title, application.packageProvenance?.summary, note(for: application)]
+        [application.purposeText, application.localFacts.category?.title, application.packageProvenance?.summary, note(for: application)]
             .compactMap { $0 }
     }
 
@@ -1109,6 +1151,9 @@ final class AppInventoryViewModel: ObservableObject {
 
     /// Items of the Updates page, in the order they are shown.
     var readyUpdates: [InstalledApplication] { sortedByName(applications.filter(\.isConfirmedUpdate)) }
+    /// The ready updates in two groups: what Update Atlas can do, and what needs a step of the user.
+    var installableUpdates: [InstalledApplication] { readyUpdates.filter { UpdateStep(for: $0, in: self) == .install } }
+    var guidedUpdates: [InstalledApplication] { readyUpdates.filter { UpdateStep(for: $0, in: self) != .install } }
     var awaitingDecision: [InstalledApplication] { sortedByName(applications.filter(\.isAwaitingDecision)) }
     var rejectedCandidates: [InstalledApplication] {
         sortedByName(applications.filter { $0.updateCheck.holdReason != nil && $0.updateCheck.candidateVersion != nil })
@@ -1146,8 +1191,9 @@ final class AppInventoryViewModel: ObservableObject {
     }
 
     private var pageApplicationIDs: [String] {
+        if selectedFilterID == PersonalList.unopened.id { return unopenedApplications.map(\.id) }
         guard selectedFilterID == DefaultInventoryView.updateAvailable.filterID else { return visibleTableApplicationIDs }
-        return (readyUpdates + awaitingDecision + rejectedCandidates + skippedUpdates).map(\.id)
+        return (installableUpdates + guidedUpdates + awaitingDecision + rejectedCandidates + skippedUpdates).map(\.id)
     }
 
     func showInFinder(_ application: InstalledApplication) {
@@ -1189,7 +1235,17 @@ final class AppInventoryViewModel: ObservableObject {
         let url = URL(fileURLWithPath: application.path)
         guard application.path.hasSuffix(".app"), application.existsOnDisk,
               DirectUpdateService.shared.activeApplicationID != application.id else { return }
-        NSWorkspace.shared.openApplication(at: url, configuration: .init())
+        NSWorkspace.shared.openApplication(at: url, configuration: .init()) { [weak self] running, _ in
+            guard running != nil else { return }
+            Task { @MainActor in self?.recordOpening(of: application) }
+        }
+    }
+
+    /// The opening is a fact now, so the app leaves the unopened list without a new scan.
+    func recordOpening(of application: InstalledApplication, at date: Date = Date()) {
+        guard let index = applications.firstIndex(where: { $0.id == application.id }) else { return }
+        applications[index].localFacts.lastOpenedAt = date
+        clearSelectionIfHidden()
     }
 
     func openURL(_ url: URL) { NSWorkspace.shared.open(url) }

@@ -39,6 +39,12 @@ All notable changes to Update Atlas are documented here. The project follows sem
   categories, a toolbar with search, and an inspector. Updates shows confirmed updates only, and results
   appear while the scan runs.
 - Each result shows its evidence step by step, and rejected versions are listed with the reason.
+- Updates are in two groups: what Update Atlas can install, and what needs a step from you, with that step
+  named in the row.
+- The details of an update say what happens if you choose it: where it is downloaded from, what is checked
+  and where the old version goes. How the update was checked is one click below.
+- The Library shows what an app is for under its name, and marks only the rows that need attention. Its
+  standard columns are name, status, last opened and size. Columns you chose yourself stay.
 - Settings are a standard tabbed window (⌘,); the first launch is a single page. The accent colour follows
   macOS unless you chose one.
 
@@ -46,15 +52,19 @@ All notable changes to Update Atlas are documented here. The project follows sem
 
 - What an app is and when you used it: its category, when macOS last saw it opened, when it was added and
   its size, in the inspector and as Library columns. A date macOS did not record is shown as not recorded.
-- Two personal lists in the sidebar: Favorites, and Not opened lately for apps without an opening in
-  30 days.
-- Your own note on each app, for example why you installed it. Search finds notes and categories too. Notes
-  and favorites stay in a file on your Mac.
+- What many well-known apps are for, in a few words ("Video player", "Runs Windows apps"), in seven
+  languages. Search finds these words too.
+- Two personal lists in the sidebar: Favorites, and Not opened lately. The second one is a list of
+  decisions: apps that macOS last saw opened more than 30 days ago, largest first, each with your note and
+  the buttons Open, Keep and Move to Trash. Apps without a recorded opening are named below it.
+- Your own note on each app, for example why you installed it, at the top of its details. Search finds notes
+  and categories too. Notes, favorites and what you keep stay in a file on your Mac.
 - Move an app to the Trash from the inspector, after you confirm. Apps that Homebrew installed get the
   Homebrew command instead, and apps of another manager name that manager. Settings and other files that
   the app left elsewhere are not touched.
-- Update Together: install several ready updates one after another after a single confirmation. You can stop
-  between two updates, and a report names what was installed and what was not.
+- Update Together: install several ready updates one after another after a single confirmation. One window
+  shows every item with its own state, says beforehand which apps are open, and can be closed while the
+  updates go on. You can stop between two updates and try skipped items again.
 - Update more apps from Update Atlas: when the publisher's source names a package and its checksum, the app
   is downloaded, its checksum, signature, publisher, notarization and version are confirmed, and it is
   replaced after you agree. The previous version stays in the Trash.
@@ -63,8 +73,8 @@ All notable changes to Update Atlas are documented here. The project follows sem
 - New major versions that may need a new license wait for a decision and stay out of the count.
 - CLI: `candidateVersion`, `holdReason`, `isMajorUpgrade`, and the settings
   `separate-major-upgrades` and `show-homebrew-only`.
-- CLI: `category`, `lastOpenedAt`, `addedAt` and `sizeBytes`; `isFavorite` and `note` only with
-  `--include-notes`.
+- CLI: `purpose`, `category`, `lastOpenedAt`, `addedAt` and `sizeBytes`; `isFavorite`, `note` and `keptAt`
+  only with `--include-notes`.
 
 ## 0.1.0 — 2026-10-25
 

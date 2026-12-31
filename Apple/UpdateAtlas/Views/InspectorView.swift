@@ -1,39 +1,31 @@
 import SwiftUI
 
-/// Why an update is reported, or why it is not, as steps the user can check.
+/// One item: what it is and what the user wrote about it, or what its update would do.
+/// How the update was checked is one click away.
 struct InspectorView: View {
     @ObservedObject private var directUpdater = DirectUpdateService.shared
     @ObservedObject var viewModel: AppInventoryViewModel
     @Environment(\.locale) private var locale
     @AppStorage("inspectorTechnicalDetailsExpanded") private var isTechnicalDetailsExpanded = false
+    @AppStorage("inspector.evidence-expanded-v1") private var isEvidenceExpanded = false
 
     var body: some View {
         Group {
             if let application = viewModel.selectedApplication {
                 Form {
                     Section { identity(application) }
-                    // An update comes first; otherwise the question is what this item is.
-                    if application.updateCheck.availability == .updateAvailable {
+                    // The Updates page asks "what happens if I update"; the library asks "what is this".
+                    if isUpdatesPage {
                         updateSections(application)
-                        personalSections(application)
+                        Section { actions(application) }
                     } else {
-                        personalSections(application)
+                        NoteSection(application: application, viewModel: viewModel)
+                        LocalFactsSection(application: application, viewModel: viewModel)
+                        stateSection(application)
                         updateSections(application)
+                        Section { actions(application) }
                     }
-                    Section {
-                        DisclosureGroup("Technical Details", isExpanded: $isTechnicalDetailsExpanded) {
-                            VStack(alignment: .leading, spacing: 10) {
-                                metadata(application)
-                                technicalFields(application)
-                                history(application)
-                                if !application.notes.isEmpty { notes(application) }
-                                coverage(application)
-                                confidence(application)
-                                evidence(application)
-                            }
-                            .padding(.top, 6)
-                        }
-                    }
+                    evidenceSection(application)
                 }
                 .formStyle(.grouped)
                 .id(application.id)
@@ -45,19 +37,96 @@ struct InspectorView: View {
         .accessibilityLabel(AppL10n.text("Details"))
     }
 
+    private var isUpdatesPage: Bool { AppSection(filterID: viewModel.selectedFilterID) == .updates }
+
+    private func hasUpdate(_ application: InstalledApplication) -> Bool {
+        application.updateCheck.availability == .updateAvailable
+    }
+
+    /// The two versions, and what a click on Update would do.
     @ViewBuilder
     private func updateSections(_ application: InstalledApplication) -> some View {
-        Section {
-            ForEach(EvidenceStep.steps(for: application)) { EvidenceStepRow(step: $0) }
+        if hasUpdate(application) {
+            if isUpdatesPage {
+                Section {
+                    LabeledContent(AppL10n.text("Installed"), value: application.versionLabel)
+                    releaseFacts(application)
+                }
+            }
+            if application.updateCheck.isMajorUpgrade == true {
+                Section { warning(AppL10n.text("New major version. Check whether your license covers it.")) }
+            }
         }
         whatsNew(application)
-        Section { actions(application) }
+        if hasUpdate(application), let step = UpdateStep(for: application, in: viewModel) {
+            let lines = step.consequences(for: application)
+            Section(AppL10n.text("If you choose to update")) {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            if lines.count > 1 { Text(verbatim: "\(index + 1).").monospacedDigit().foregroundStyle(.secondary) }
+                            Text(line).fixedSize(horizontal: false, vertical: true)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+            }
+        }
     }
 
     @ViewBuilder
-    private func personalSections(_ application: InstalledApplication) -> some View {
-        LocalFactsSection(application: application)
-        NoteSection(application: application, viewModel: viewModel)
+    private func releaseFacts(_ application: InstalledApplication) -> some View {
+        let facts = application.updateCheck.facts
+        LabeledContent(AppL10n.text("Latest version"), value: application.updateCheck.latestVersion ?? "—")
+        if let date = facts?.publishedAt {
+            LabeledContent(AppL10n.text("Published"), value: date.formatted(.dateTime.day().month(.wide).year().locale(AppL10n.locale)))
+        }
+        if let bytes = facts?.downloadBytes {
+            LabeledContent(AppL10n.text("Download"), value: bytes.formatted(.byteCount(style: .file).locale(AppL10n.locale)))
+        }
+    }
+
+    private func stateSection(_ application: InstalledApplication) -> some View {
+        Section {
+            LabeledContent(AppL10n.text("Status")) { state(application) }
+            LabeledContent(AppL10n.text("Installed Version"), value: application.versionLabel)
+            // A failed or doubtful check is said here; a clean one waits below.
+            if hasUpdate(application) {
+                releaseFacts(application)
+            } else {
+                ForEach(EvidenceStep.steps(for: application).filter { $0.state == .attention }) { EvidenceStepRow(step: $0) }
+            }
+        }
+    }
+
+    private func evidenceSection(_ application: InstalledApplication) -> some View {
+        Section {
+            DisclosureGroup(AppL10n.text("How was the update checked?"), isExpanded: $isEvidenceExpanded) {
+                ForEach(EvidenceStep.steps(for: application)) { EvidenceStepRow(step: $0) }
+                if hasUpdate(application), let url = FalseUpdateReport.url(for: application) {
+                    wide(AppL10n.text("Report a false update")) { viewModel.openURL(url) }
+                        .help(AppL10n.text("Opens a GitHub form with this item’s name, versions and source filled in. You decide whether to post it."))
+                }
+                DisclosureGroup("Technical Details", isExpanded: $isTechnicalDetailsExpanded) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        metadata(application)
+                        technicalFields(application)
+                        history(application)
+                        if !application.notes.isEmpty { notes(application) }
+                        coverage(application)
+                        confidence(application)
+                        evidence(application)
+                    }
+                    .padding(.top, 6)
+                }
+            }
+        }
+    }
+
+    private func warning(_ text: String) -> some View {
+        Label { Text(text).fixedSize(horizontal: false, vertical: true) } icon: {
+            Image(systemName: "exclamationmark.triangle").foregroundStyle(.orange)
+        }
     }
 
     private func favoriteButton(_ application: InstalledApplication) -> some View {
@@ -77,7 +146,14 @@ struct InspectorView: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(application.name).font(.title3.weight(.semibold)).lineLimit(2)
                     .accessibilityAddTraits(.isHeader)
-                verdict(application)
+                if isUpdatesPage {
+                    state(application)
+                } else if let purpose = application.purposeText {
+                    Text(purpose).font(.callout).foregroundStyle(.secondary).lineLimit(3)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Text(application.kind.title).font(.callout).foregroundStyle(.secondary)
+                }
                 if application.inventoryReleaseChannel != "notApplicable", application.releaseChannel.kind != .stable {
                     ChannelBadge(channel: application.releaseChannel)
                 }
@@ -88,13 +164,13 @@ struct InspectorView: View {
         }
     }
 
-    private func verdict(_ application: InstalledApplication) -> some View {
+    private func state(_ application: InstalledApplication) -> some View {
         let status = ItemStatus(application)
         return HStack(spacing: 5) {
-            if let symbol = status.symbolName { Image(systemName: symbol).foregroundStyle(status.tone.color) }
+            if status.tone != .good, let symbol = status.symbolName { Image(systemName: symbol).foregroundStyle(status.tone.color) }
             Text(status.verdict).foregroundStyle(.secondary)
         }
-        .font(.callout)
+        .font(isUpdatesPage ? .callout : .body)
     }
 
     @ViewBuilder
@@ -285,8 +361,7 @@ struct InspectorView: View {
                 HStack { ProgressView().controlSize(.small); Text(status) }
                 explanation(AppL10n.text("Keep Update Atlas open until the manager finishes."))
             }
-            if let step = UpdateStep(for: application, in: viewModel) {
-                explanation(step.explanation(for: application))
+            if UpdateStep(for: application, in: viewModel) != nil {
                 UpdateActionButton(application: application, viewModel: viewModel, fillsWidth: true)
             } else if ManagerUpdatePolicy.offersInlineUpdate(for: application)
                         || ManagerUpdatePolicy.action(for: application) == .microsoftAutoUpdateConfirmation {
@@ -298,42 +373,20 @@ struct InspectorView: View {
             } else if isAvailable {
                 wide(AppL10n.text("Skip this version")) { viewModel.skipVersion(of: application) }
             }
-            if isAvailable {
-                if let url = FalseUpdateReport.url(for: application) {
-                    wide(AppL10n.text("Report a false update")) { viewModel.openURL(url) }
-                        .help(AppL10n.text("Opens a GitHub form with this item’s name, versions and source filled in. You decide whether to post it."))
-                }
+            if isUpdatesPage {
+                wide(AppL10n.text("Show in Library")) { viewModel.revealApplication(id: application.id) }
             } else {
-                if application.path.hasSuffix(".app") {
-                    wide(String(format: AppL10n.text("Open %@"), application.name)) { viewModel.openApplication(application) }
+                // An app that updates itself has this button already, as its update step.
+                if application.path.hasSuffix(".app"), UpdateStep(for: application, in: viewModel) != .openApplication {
+                    wide(AppL10n.text("Open Application")) { viewModel.openApplication(application) }
                         .disabled(!application.existsOnDisk || directUpdater.activeApplicationID == application.id)
                 }
                 wide(AppL10n.text("Show in Finder")) { viewModel.showInFinder(application) }
                     .disabled(!application.existsOnDisk)
-                removal(application)
+                RemovalControl(application: application, viewModel: viewModel, fillsWidth: true)
             }
         }
         .controlSize(.large)
-    }
-
-    /// Only an installation that nothing else manages can be moved to the Trash here.
-    @ViewBuilder
-    private func removal(_ application: InstalledApplication) -> some View {
-        switch RemovalPolicy(for: application) {
-        case .moveToTrash:
-            wide(AppL10n.text("Move to Trash…")) { viewModel.requestRemoval(of: application) }
-                .disabled(viewModel.isScanning || viewModel.isRemoving || directUpdater.activeApplicationID != nil)
-        case .homebrew(let command):
-            explanation(AppL10n.text("Homebrew installed this app. Remove it with Homebrew, so that its records stay correct."))
-            wide(AppL10n.text("Copy remove command")) {
-                NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString(command, forType: .string)
-            }
-            .help(command)
-        case .manager(let name):
-            explanation(String(format: AppL10n.text("To remove it, use %@."), name))
-        case nil: EmptyView()
-        }
     }
 
     private func wide(_ title: String, action: @escaping () -> Void) -> some View {
@@ -358,7 +411,7 @@ struct InspectorView: View {
                 }
                 .disabled(directUpdater.activeApplicationID == application.id)
             }
-            if application.updateCheck.availability == .updateAvailable, RemovalPolicy(for: application) == .moveToTrash {
+            if isUpdatesPage, RemovalPolicy(for: application) == .moveToTrash {
                 Button(AppL10n.text("Move to Trash…")) { viewModel.requestRemoval(of: application) }
                     .disabled(viewModel.isScanning || viewModel.isRemoving || directUpdater.activeApplicationID != nil)
             }

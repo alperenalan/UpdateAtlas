@@ -37,11 +37,11 @@ struct UpdatesView: View {
     }
 
     private var results: some View {
-        let ready = viewModel.readyUpdates
+        let installable = viewModel.installableUpdates, guided = viewModel.guidedUpdates
         let awaiting = viewModel.awaitingDecision
         return List(selection: $viewModel.selectedApplicationID) {
-            Section {
-                if ready.isEmpty {
+            if installable.isEmpty && guided.isEmpty {
+                Section {
                     Label {
                         Text(AppL10n.text("Everything is up to date"))
                         Text(AppL10n.text("All software that can be verified is on its latest version."))
@@ -51,22 +51,34 @@ struct UpdatesView: View {
                     .padding(.vertical, 6)
                     .selectionDisabled()
                 }
-                ForEach(ready) { UpdateRow(application: $0, viewModel: viewModel) }
-            } header: {
-                if !ready.isEmpty {
+            }
+            if !installable.isEmpty {
+                Section {
+                    ForEach(installable) { UpdateRow(application: $0, viewModel: viewModel) }
+                } header: {
                     HStack {
-                        Text(AppL10n.plural("%lld updates ready", singular: "%lld update ready", count: ready.count))
+                        ListHeader(title: AppL10n.text("Update Atlas can do these"), count: installable.count,
+                                   note: viewModel.batchUpdates.count > 1 ? AppL10n.text("You confirm once; they are installed one after another.")
+                                       : AppL10n.text("Nothing is installed before you confirm."))
                         Spacer(minLength: 8)
                         UpdateAllButton(viewModel: viewModel)
                     }
                     .readableRow()
                 }
             }
+            if !guided.isEmpty {
+                Section {
+                    ForEach(guided) { UpdateRow(application: $0, viewModel: viewModel) }
+                } header: {
+                    ListHeader(title: AppL10n.text("These need a step from you"), count: guided.count,
+                               note: AppL10n.text("Update Atlas cannot install these; it takes you to the right place."))
+                }
+            }
             if !awaiting.isEmpty {
                 Section {
                     ForEach(awaiting) { UpdateRow(application: $0, viewModel: viewModel, isDecision: true) }
                 } header: {
-                    ListHeader(title: AppL10n.text("Waiting for your decision"), note: AppL10n.text("New major versions are not counted."))
+                    ListHeader(title: AppL10n.text("Waiting for your decision"), count: awaiting.count, note: AppL10n.text("New major versions are not counted."))
                 }
             }
             rejected
@@ -161,15 +173,15 @@ private struct UpdateAllButton: View {
     @ObservedObject private var directUpdater = DirectUpdateService.shared
 
     var body: some View {
-        if let progress = directUpdater.batchProgress {
-            Text(verbatim: "\(progress.current) / \(progress.total)").monospacedDigit().foregroundStyle(.secondary)
-            Button(directUpdater.isStoppingBatch ? AppL10n.text("Stopping…") : AppL10n.text("Stop")) { directUpdater.stopBatch() }
-                .disabled(directUpdater.isStoppingBatch)
-                .help(AppL10n.text("The running update is finished first."))
+        if let batch = directUpdater.batch, batch.phase == .running {
+            ProgressView().controlSize(.small)
+            Text(verbatim: "\(batch.position) / \(batch.items.count)").monospacedDigit().foregroundStyle(.secondary)
+            Button(AppL10n.text("Show Progress")) { directUpdater.isBatchPresented = true }
         } else {
             let count = viewModel.batchUpdates.count
             if count > 1 {
                 Button(String(format: AppL10n.text("Update %lld Together…"), count)) { viewModel.requestAllUpdates() }
+                    .buttonStyle(.borderedProminent)
                     .disabled(viewModel.isScanning || directUpdater.activeApplicationID != nil)
                     .help(AppL10n.text("Updates from the App Store, or with the app’s own updater, keep their own button."))
             }
@@ -177,20 +189,18 @@ private struct UpdateAllButton: View {
     }
 }
 
-/// A section title with its note, which moves below the title when the list is narrow.
-private struct ListHeader: View {
+/// A section title, the number of its rows, and a note below it.
+struct ListHeader: View {
     let title: String
+    var count: Int?
     let note: String
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) { heading; explanation }.lineLimit(1)
-            VStack(alignment: .leading, spacing: 2) { heading; explanation }
-                .fixedSize(horizontal: false, vertical: true)
-        }
+        VStack(alignment: .leading, spacing: 2) { heading; explanation }
+            .fixedSize(horizontal: false, vertical: true)
     }
 
-    private var heading: some View { Text(title) }
+    private var heading: some View { Text(verbatim: title + (count.map { " · \($0)" } ?? "")) }
     private var explanation: some View { Text(note).fontWeight(.regular).foregroundStyle(.secondary) }
 }
 
@@ -283,12 +293,19 @@ struct UpdateRow: View {
 
     private var detail: String {
         if isDecision { return AppL10n.text("New major version. Check whether your license covers it.") }
+        let what = application.packageProvenance?.summary
+        let step = UpdateStep(for: application, in: viewModel)
+        if let step, step != .install, showsActions {
+            return [step.shortExplanation(for: application), what].compactMap { $0 }.joined(separator: " · ")
+        }
         let facts = application.updateCheck.facts
         let source = application.packageProvenance?.manager.title ?? application.updateCheck.source?.title
         return [source,
                 facts?.downloadBytes.map { $0.formatted(.byteCount(style: .file).locale(AppL10n.locale)) },
                 facts?.publishedAt.map { $0.formatted(.dateTime.day().month(.wide).locale(AppL10n.locale)) },
-                application.packageProvenance?.summary]
+                ManagerUpdatePolicy.action(for: application) == .sparkleConfirmation
+                    ? AppL10n.text("its own updater asks separately") : nil,
+                what]
             .compactMap { $0 }.joined(separator: " · ")
     }
 }

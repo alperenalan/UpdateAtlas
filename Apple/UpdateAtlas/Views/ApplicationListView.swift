@@ -5,13 +5,20 @@ struct ApplicationListView: View {
     @ObservedObject var viewModel: AppInventoryViewModel
 
     var body: some View {
-        GeometryReader { geometry in
-            NativeInventoryTable(viewModel: viewModel, availableWidth: geometry.size.width)
+        Group {
+            if personalList == .unopened, !viewModel.applications.isEmpty {
+                UnopenedListView(viewModel: viewModel)
+                    .overlay { if !viewModel.searchText.isEmpty, !viewModel.hasMatchingApplications { emptyState } }
+            } else {
+                GeometryReader { geometry in
+                    NativeInventoryTable(viewModel: viewModel, availableWidth: geometry.size.width)
+                }
+                .overlay { if !viewModel.hasMatchingApplications { emptyState } }
+            }
         }
-        .overlay { if !viewModel.hasMatchingApplications { emptyState } }
-        .searchable(text: $viewModel.searchText, placement: .toolbar, prompt: Text(AppL10n.text("Search")))
+        .searchable(text: $viewModel.searchText, placement: .toolbar, prompt: Text(AppL10n.text("Name, purpose or note")))
         .navigationTitle(title)
-        .navigationSubtitle(isShowingAll ? viewModel.coverageText : personalList?.explanation ?? "")
+        .navigationSubtitle(isShowingAll ? viewModel.coverageText : personalList?.explanation ?? viewModel.pageSummary)
     }
 
     private var personalList: PersonalList? { PersonalList.allCases.first { $0.id == viewModel.selectedFilterID } }
@@ -27,11 +34,6 @@ struct ApplicationListView: View {
         personalList != nil && viewModel.searchText.isEmpty && !viewModel.applications.isEmpty
     }
 
-    private var emptyListHint: String {
-        personalList == .favorites ? AppL10n.text("Select an item and choose the star in its details.")
-            : AppL10n.text("Every app with a known date was opened or added in the last 30 days.")
-    }
-
     private var emptyState: some View {
         ContentUnavailableView {
             Label(viewModel.lastScanDate == nil && viewModel.applications.isEmpty
@@ -41,7 +43,7 @@ struct ApplicationListView: View {
                   systemImage: isPersonalListEmpty ? personalList?.symbolName ?? "" : "magnifyingglass")
         } description: {
             Text(viewModel.isScanning ? viewModel.scanPhase
-                 : isPersonalListEmpty ? emptyListHint
+                 : isPersonalListEmpty ? AppL10n.text("Select an item and choose the star in its details.")
                  : viewModel.searchText.isEmpty ? AppL10n.text("Try another category or clear the search field.")
                  : AppL10n.text("Try another search or clear the search field."))
         }

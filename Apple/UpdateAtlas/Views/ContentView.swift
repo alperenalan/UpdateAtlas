@@ -7,6 +7,7 @@ struct ContentView: View {
     @Environment(\.openSettings) private var openSettings
     @AppStorage(OnboardingSettings.completedKey) private var hasCompletedOnboarding = false
     @ObservedObject private var languageSettings = LanguageSettings.shared
+    @ObservedObject private var directUpdater = DirectUpdateService.shared
     @ObservedObject private var launchAtLoginService = LaunchAtLoginService.shared
     @State private var isOnboardingPresented = false
     @State private var didApplyStartupVisibility = false
@@ -31,6 +32,13 @@ struct ContentView: View {
             set: { if !$0 { viewModel.dismissSupportReminder() } }
         )) {
             SupportReminderView(viewModel: viewModel)
+                .environment(\.locale, languageSettings.effectiveLocale)
+        }
+        .sheet(isPresented: Binding(
+            get: { directUpdater.isBatchPresented && !isOnboardingPresented },
+            set: { directUpdater.isBatchPresented = $0 }
+        )) {
+            UpdateBatchView(viewModel: viewModel)
                 .environment(\.locale, languageSettings.effectiveLocale)
         }
         .onAppear {

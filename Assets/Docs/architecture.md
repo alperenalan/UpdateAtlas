@@ -41,13 +41,15 @@ The interface uses system components: a split view with a source-list sidebar, t
 
 ## Local facts, notes and removal
 
-`LocalFactsReader` reads category, last opening, date added and size for app bundles from Spotlight metadata and `Info.plist`; it is shared with the CLI. A running app counts as opened now. An app belongs to Not opened lately when the last recorded opening, or without one the date it was added, is more than 30 days old; an app with neither date is left out.
+`LocalFactsReader` reads category, last opening, date added and size for app bundles from Spotlight metadata and `Info.plist`; it is shared with the CLI. A running app counts as opened now. An app belongs to Not opened lately when its last recorded opening is more than 30 days old. An app without a recorded opening is not in the list, because nobody knows when it was used; the page names it below. Software that comes with macOS is left out.
 
-`LibraryNotesStore` keeps favorites and notes in `library-notes-v1.json` beside the installation history. An app is keyed by its bundle ID, a package by its inventory ID, so an update or a move keeps the note. A file that cannot be read is never overwritten.
+`SoftwarePurpose` holds a few words about what known apps are for, matched by bundle ID only. The English text is the catalog key and the CLI's `purpose`. An app that is not listed shows Homebrew's description or its App Store category instead of an invented text.
+
+`LibraryNotesStore` keeps favorites, notes and Keep decisions in `library-notes-v1.json` beside the installation history. An app is keyed by its bundle ID, a package by its inventory ID, so an update or a move keeps the note. Keep (`keptAt`, optional, so older files still open) takes an app off the unopened list until it is opened again. A file that cannot be read is never overwritten.
 
 `RemovalPolicy` decides what may be offered: the Trash for a standalone app, Homebrew's command for a cask, the manager's name for other managed items, and nothing for system software, nested items or Update Atlas itself. `ApplicationRemovalService` asks first, refuses while the app runs, and only uses the Trash. Files that the app left elsewhere are not searched for.
 
-`UpdateBatch` runs the existing confirmed update flows one after another after one confirmation. Each item goes through the same checks as a single update, and an item that changed after the confirmation is not installed.
+`UpdateBatch` runs the existing confirmed update flows one after another after one confirmation. Each item goes through the same checks as a single update, and an item that changed after the confirmation is not installed. An app that is open at its turn is skipped. `DirectUpdateService` publishes the state of every item; `UpdateBatchView` shows the question, the run and the result in one sheet, which can be closed during the run and returns with the result. Sparkle updates are not part of a batch, because Sparkle asks in its own window.
 
 ## Managed components
 
