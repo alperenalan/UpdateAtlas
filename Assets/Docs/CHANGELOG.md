@@ -30,7 +30,10 @@ All notable changes to Update Atlas are documented here. The project follows sem
 - Antigravity, OpenCode and Gemini are checked with their publisher's own update service. Homebrew alone
   could not confirm a newer version of them.
 - A GitHub project that drops the "v" from its tags (Sentinel) no longer fails the check.
-- Software catalog revision 18 (370 rules): new rules for OpenCode, NX2Apple, Godot and Unsloth, and the
+- Software catalog revision 19 (423 rules): 53 popular apps that publish on GitHub are now checked, among them
+  Arduino IDE, FreeCAD, RustDesk, MuseScore Studio, OrcaSlicer, Bambu Studio, SwiftBar, MeetingBar and Mockoon.
+  For most of them Homebrew answers when GitHub does not.
+- New catalog rules for OpenCode, NX2Apple, Godot and Unsloth, and the
   Epic Games Launcher's new identity. 26 rules whose Homebrew entry was renamed, withdrawn or refused
   have a working source again (Cursor, Docker Desktop, Tailscale, Wireshark and others). 6 discontinued apps
   and 16 apps without a verified source no longer claim to be checked.

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "catalogID": "update-atlas-bootstrap",
-  "revision": 18,
-  "generatedAt": "2026-12-27T00:00:00Z",
+  "revision": 19,
+  "generatedAt": "2027-01-02T00:00:00Z",
   "expiresAt": null,
   "entries": [
     {
@@ -9850,6 +9850,2000 @@
       "sourceCodeURL": "https://github.com/unslothai/unsloth",
       "releaseNotesURL": "https://github.com/unslothai/unsloth/releases",
       "notes": "Compared with the project's latest GitHub release, which the publisher currently labels beta."
+    },
+    {
+      "id": "cc-switch-macos-stable",
+      "displayName": "CC Switch",
+      "publisher": "Jason Young",
+      "match": {
+        "bundleIdentifiers": [
+          "com.ccswitch.desktop"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "CC Switch GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/farion1231/cc-switch/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/cc-switch.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://github.com/farion1231/cc-switch",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/farion1231/cc-switch",
+      "releaseNotesURL": "https://github.com/farion1231/cc-switch/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "swiftbar-macos-stable",
+      "displayName": "SwiftBar",
+      "publisher": "SwiftBar",
+      "match": {
+        "bundleIdentifiers": [
+          "com.ameba.SwiftBar"
+        ],
+        "teamIdentifiers": [
+          "X93LWC49WV"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "SwiftBar GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/swiftbar/SwiftBar/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/swiftbar.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://swiftbar.app/",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/swiftbar/SwiftBar",
+      "releaseNotesURL": "https://github.com/swiftbar/SwiftBar/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback. The app sets its Sparkle feed at runtime."
+    },
+    {
+      "id": "puremac-macos-stable",
+      "displayName": "PureMac",
+      "publisher": "Moamen Basel",
+      "match": {
+        "bundleIdentifiers": [
+          "com.puremac.app"
+        ],
+        "teamIdentifiers": [
+          "H3WXHVTP97"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "PureMac GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/momenbasel/PureMac/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/puremac.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://github.com/momenbasel/PureMac",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/momenbasel/PureMac",
+      "releaseNotesURL": "https://github.com/momenbasel/PureMac/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "handy-macos-stable",
+      "displayName": "Handy",
+      "publisher": "CJ Pais",
+      "match": {
+        "bundleIdentifiers": [
+          "com.pais.handy"
+        ],
+        "teamIdentifiers": [
+          "UWFLB4GC25"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "Handy GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/cjpais/Handy/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/handy.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://handy.computer/",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/cjpais/Handy",
+      "releaseNotesURL": "https://github.com/cjpais/Handy/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "homebrew-macos-stable",
+      "displayName": "Homebrew",
+      "publisher": "Homebrew",
+      "match": {
+        "bundleIdentifiers": [
+          "sh.brew.app"
+        ],
+        "teamIdentifiers": [
+          "927JGANW46"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "Homebrew GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/Homebrew/BrewUI/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/homebrew-app.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://github.com/Homebrew/BrewUI",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/Homebrew/BrewUI",
+      "releaseNotesURL": "https://github.com/Homebrew/BrewUI/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "markedit-macos-stable",
+      "displayName": "MarkEdit",
+      "publisher": "MarkEdit",
+      "match": {
+        "bundleIdentifiers": [
+          "app.cyan.markedit"
+        ],
+        "teamIdentifiers": [
+          "TCKG8FBVG6"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "MarkEdit GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/MarkEdit-app/MarkEdit/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/markedit.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://github.com/MarkEdit-app/MarkEdit",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/MarkEdit-app/MarkEdit",
+      "releaseNotesURL": "https://github.com/MarkEdit-app/MarkEdit/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "clash-verge-rev-macos-stable",
+      "displayName": "Clash Verge Rev",
+      "publisher": "Clash Verge Rev",
+      "match": {
+        "bundleIdentifiers": [
+          "io.github.clash-verge-rev.clash-verge-rev"
+        ],
+        "teamIdentifiers": [
+          "JPH3Z7PPBB"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "Clash Verge Rev GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/clash-verge-rev/clash-verge-rev/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/clash-verge-rev.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://www.clashverge.dev/",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/clash-verge-rev/clash-verge-rev",
+      "releaseNotesURL": "https://github.com/clash-verge-rev/clash-verge-rev/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "fluidvoice-macos-stable",
+      "displayName": "FluidVoice",
+      "publisher": "ALTIC",
+      "match": {
+        "bundleIdentifiers": [
+          "com.FluidApp.app"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "FluidVoice GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/altic-dev/FluidVoice/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/fluidvoice.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://altic.dev/fluid",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/altic-dev/FluidVoice",
+      "releaseNotesURL": "https://github.com/altic-dev/FluidVoice/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "notunes-macos-stable",
+      "displayName": "noTunes",
+      "publisher": "Tom Taylor",
+      "match": {
+        "bundleIdentifiers": [
+          "digital.twisted.noTunes"
+        ],
+        "teamIdentifiers": [
+          "JP6WW46Y42"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "noTunes GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/tombonez/noTunes/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/notunes.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://github.com/tombonez/noTunes",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/tombonez/noTunes",
+      "releaseNotesURL": "https://github.com/tombonez/noTunes/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "dbx-macos-stable",
+      "displayName": "DBX",
+      "publisher": "t8y2",
+      "match": {
+        "bundleIdentifiers": [
+          "com.dbx.app"
+        ],
+        "teamIdentifiers": [
+          "TVDM965TDL"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "DBX GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/t8y2/dbx/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/dbx.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://dbxio.com/",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/t8y2/dbx",
+      "releaseNotesURL": "https://github.com/t8y2/dbx/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "tinycast-macos-stable",
+      "displayName": "Tinycast",
+      "publisher": "Abue Ammar",
+      "match": {
+        "bundleIdentifiers": [
+          "com.abueammar.tinycast"
+        ],
+        "teamIdentifiers": [
+          "J656U8XZ93"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "Tinycast GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/abue-ammar/tinycast/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/tinycast.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://tinycast.dev/",
+      "releaseNotesURL": "https://github.com/abue-ammar/tinycast/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "github-copilot-macos-stable",
+      "displayName": "GitHub Copilot",
+      "publisher": "GitHub",
+      "match": {
+        "bundleIdentifiers": [
+          "com.github.githubapp"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "GitHub Copilot GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/github/app/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/github-copilot-app.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://github.com/github/app",
+      "openSource": false,
+      "releaseNotesURL": "https://github.com/github/app/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "arduino-ide-macos-stable",
+      "displayName": "Arduino IDE",
+      "publisher": "Arduino",
+      "match": {
+        "bundleIdentifiers": [
+          "cc.arduino.IDE2"
+        ],
+        "teamIdentifiers": [
+          "7KT7ZWMCJT"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "Arduino IDE GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/arduino/arduino-ide/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/arduino-ide.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://www.arduino.cc/en/software",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/arduino/arduino-ide",
+      "releaseNotesURL": "https://github.com/arduino/arduino-ide/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback. The update source that the app names is a storage bucket that Update Atlas does not read."
+    },
+    {
+      "id": "magpie-macos-stable",
+      "displayName": "magpie",
+      "publisher": "yetone",
+      "match": {
+        "bundleIdentifiers": [
+          "com.yetone.magpie"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "magpie GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/yetone/magpie-releases/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://usemagpie.ai/",
+      "openSource": false,
+      "releaseNotesURL": "https://github.com/yetone/magpie-releases/releases",
+      "notes": "Compared with the latest stable GitHub release. Homebrew follows it with a delay, so it is not used."
+    },
+    {
+      "id": "middleclick-macos-stable",
+      "displayName": "MiddleClick",
+      "publisher": "Arthur Ginzburg",
+      "match": {
+        "bundleIdentifiers": [
+          "art.ginzburg.MiddleClick"
+        ],
+        "teamIdentifiers": [
+          "R2294BC6J8"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "MiddleClick GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/artginzburg/MiddleClick/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/middleclick.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://github.com/artginzburg/MiddleClick",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/artginzburg/MiddleClick",
+      "releaseNotesURL": "https://github.com/artginzburg/MiddleClick/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "secretive-macos-stable",
+      "displayName": "Secretive",
+      "publisher": "Max Goedjen",
+      "match": {
+        "bundleIdentifiers": [
+          "com.maxgoedjen.Secretive.Host"
+        ],
+        "teamIdentifiers": [
+          "Z72PRUAWF6"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "Secretive GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/maxgoedjen/secretive/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/secretive.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://github.com/maxgoedjen/secretive",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/maxgoedjen/secretive",
+      "releaseNotesURL": "https://github.com/maxgoedjen/secretive/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "microsoft-azure-storage-explorer-macos-stable",
+      "displayName": "Microsoft Azure Storage Explorer",
+      "publisher": "Microsoft",
+      "match": {
+        "bundleIdentifiers": [
+          "com.microsoft.StorageExplorer"
+        ],
+        "teamIdentifiers": [
+          "UBF8T346G9"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "Microsoft Azure Storage Explorer GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/microsoft/AzureStorageExplorer/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/microsoft-azure-storage-explorer.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://azure.microsoft.com/en-us/features/storage-explorer/",
+      "openSource": false,
+      "releaseNotesURL": "https://github.com/microsoft/AzureStorageExplorer/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "omniwm-macos-stable",
+      "displayName": "OmniWM",
+      "publisher": "OmniNull",
+      "match": {
+        "bundleIdentifiers": [
+          "com.barut.OmniWM"
+        ],
+        "teamIdentifiers": [
+          "VF8LDJRGFM"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "OmniWM GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/OmniNull/OmniWM/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://omniwm.app/",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/OmniNull/OmniWM",
+      "releaseNotesURL": "https://github.com/OmniNull/OmniWM/releases",
+      "notes": "Compared with the latest stable GitHub release. Homebrew follows it with a delay, so it is not used."
+    },
+    {
+      "id": "whatcable-macos-stable",
+      "displayName": "WhatCable",
+      "publisher": "Darryl Morley",
+      "match": {
+        "bundleIdentifiers": [
+          "uk.whatcable.whatcable"
+        ],
+        "teamIdentifiers": [
+          "M4RUJ7W6MP"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "WhatCable GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/darrylmorley/whatcable/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/whatcable.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://github.com/darrylmorley/whatcable",
+      "releaseNotesURL": "https://github.com/darrylmorley/whatcable/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "iloader-macos-stable",
+      "displayName": "iloader",
+      "publisher": "Nicholas Sharp",
+      "match": {
+        "bundleIdentifiers": [
+          "me.nabdev.iloader"
+        ],
+        "teamIdentifiers": [
+          "42Q7QX86GV"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "iloader GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/nab138/iloader/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/iloader.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://iloader.app/",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/nab138/iloader",
+      "releaseNotesURL": "https://github.com/nab138/iloader/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "activitywatch-macos-stable",
+      "displayName": "ActivityWatch",
+      "publisher": "ActivityWatch",
+      "match": {
+        "bundleIdentifiers": [
+          "net.activitywatch.ActivityWatch"
+        ],
+        "teamIdentifiers": [
+          "XM9GC3SUL2"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "ActivityWatch GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/ActivityWatch/activitywatch/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/activitywatch.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://activitywatch.net/",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/ActivityWatch/activitywatch",
+      "releaseNotesURL": "https://github.com/ActivityWatch/activitywatch/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "openinterminal-macos-stable",
+      "displayName": "OpenInTerminal",
+      "publisher": "Jianing Wang",
+      "match": {
+        "bundleIdentifiers": [
+          "wang.jianing.app.OpenInTerminal"
+        ],
+        "teamIdentifiers": [
+          "C8VX3ZLX5U"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "OpenInTerminal GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/Ji4n1ng/OpenInTerminal/releases?per_page=30",
+            "channel": "stable",
+            "versionRegex": "(?m)^v(2(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/openinterminal.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://github.com/Ji4n1ng/OpenInTerminal",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/Ji4n1ng/OpenInTerminal",
+      "releaseNotesURL": "https://github.com/Ji4n1ng/OpenInTerminal/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback. The repository also publishes OpenInTerminal-Lite as 1.x, so only 2.x releases count."
+    },
+    {
+      "id": "mqttx-macos-stable",
+      "displayName": "MQTTX",
+      "publisher": "EMQ Technologies",
+      "match": {
+        "bundleIdentifiers": [
+          "com.electron.mqttx"
+        ],
+        "teamIdentifiers": [
+          "26N6HYJLZA"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "MQTTX GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/emqx/MQTTX/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/mqttx.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://mqttx.app/",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/emqx/MQTTX",
+      "releaseNotesURL": "https://github.com/emqx/MQTTX/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback. The update file that the app names is not published."
+    },
+    {
+      "id": "goose-macos-stable",
+      "displayName": "Goose",
+      "publisher": "goose",
+      "match": {
+        "bundleIdentifiers": [
+          "com.electron.goose"
+        ],
+        "teamIdentifiers": [
+          "5N2JF58U87"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "Goose GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/aaif-goose/goose/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/block-goose.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://block.github.io/goose/",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/aaif-goose/goose",
+      "releaseNotesURL": "https://github.com/aaif-goose/goose/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback. The update file that the app names is not published."
+    },
+    {
+      "id": "battery-macos-stable",
+      "displayName": "battery",
+      "publisher": "Mentor Palokaj",
+      "match": {
+        "bundleIdentifiers": [
+          "co.palokaj.battery"
+        ],
+        "teamIdentifiers": [
+          "CAWM399GFD"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "battery GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/actuallymentor/battery/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/battery.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://github.com/actuallymentor/battery/",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/actuallymentor/battery",
+      "releaseNotesURL": "https://github.com/actuallymentor/battery/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback. The update file that the app names is not published."
+    },
+    {
+      "id": "headlamp-macos-stable",
+      "displayName": "Headlamp",
+      "publisher": "Kubernetes SIGs",
+      "match": {
+        "bundleIdentifiers": [
+          "com.microsoft.Headlamp"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "Headlamp GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/kubernetes-sigs/headlamp/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/headlamp.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://headlamp.dev/",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/kubernetes-sigs/headlamp",
+      "releaseNotesURL": "https://github.com/kubernetes-sigs/headlamp/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "freelens-macos-stable",
+      "displayName": "Freelens",
+      "publisher": "Freelens",
+      "match": {
+        "bundleIdentifiers": [
+          "app.freelens.Freelens"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "Freelens GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/freelensapp/freelens/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/freelens.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://freelens.app/",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/freelensapp/freelens",
+      "releaseNotesURL": "https://github.com/freelensapp/freelens/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "wailbrew-macos-stable",
+      "displayName": "WailBrew",
+      "publisher": "Nico Wickersheim",
+      "match": {
+        "bundleIdentifiers": [
+          "io.github.wickenico.wailbrew"
+        ],
+        "teamIdentifiers": [
+          "2MC8SWF35Z"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "WailBrew GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/wickenico/WailBrew/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/wailbrew.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://github.com/wickenico/WailBrew",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/wickenico/WailBrew",
+      "releaseNotesURL": "https://github.com/wickenico/WailBrew/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "mockoon-macos-stable",
+      "displayName": "Mockoon",
+      "publisher": "Mockoon",
+      "match": {
+        "bundleIdentifiers": [
+          "com.mockoon.app"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "Mockoon GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/mockoon/mockoon/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/mockoon.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://mockoon.com/",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/mockoon/mockoon",
+      "releaseNotesURL": "https://github.com/mockoon/mockoon/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "zettlr-macos-stable",
+      "displayName": "Zettlr",
+      "publisher": "Zettlr",
+      "match": {
+        "bundleIdentifiers": [
+          "com.zettlr.app"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "Zettlr GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/Zettlr/Zettlr/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/zettlr.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://www.zettlr.com/",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/Zettlr/Zettlr",
+      "releaseNotesURL": "https://github.com/Zettlr/Zettlr/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "opensuperwhisper-macos-stable",
+      "displayName": "OpenSuperWhisper",
+      "publisher": "Starmel",
+      "match": {
+        "bundleIdentifiers": [
+          "ru.starmel.OpenSuperWhisper"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "OpenSuperWhisper GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/Starmel/OpenSuperWhisper/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/opensuperwhisper.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://github.com/starmel/OpenSuperWhisper",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/Starmel/OpenSuperWhisper",
+      "releaseNotesURL": "https://github.com/Starmel/OpenSuperWhisper/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "quicklook-video-macos-stable",
+      "displayName": "QuickLook Video",
+      "publisher": "Jonathan Harris",
+      "match": {
+        "bundleIdentifiers": [
+          "uk.org.marginal.qlvideo"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "QuickLook Video GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/Marginal/QuickLookVideo/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^Release ([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/quicklook-video.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://github.com/Marginal/QuickLookVideo",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/Marginal/QuickLookVideo",
+      "releaseNotesURL": "https://github.com/Marginal/QuickLookVideo/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback. The tag has no dots, so the version comes from the release title."
+    },
+    {
+      "id": "neovide-macos-stable",
+      "displayName": "Neovide",
+      "publisher": "Neovide",
+      "match": {
+        "bundleIdentifiers": [
+          "com.neovide.neovide"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "Neovide GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/neovide/neovide/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/neovide-app.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://github.com/neovide/neovide",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/neovide/neovide",
+      "releaseNotesURL": "https://github.com/neovide/neovide/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "finicky-macos-stable",
+      "displayName": "Finicky",
+      "publisher": "John Sterling",
+      "match": {
+        "bundleIdentifiers": [
+          "se.johnste.finicky"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "Finicky GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/johnste/finicky/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/finicky.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://github.com/johnste/finicky",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/johnste/finicky",
+      "releaseNotesURL": "https://github.com/johnste/finicky/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "crystalfetch-macos-stable",
+      "displayName": "CrystalFetch",
+      "publisher": "Turing Software, LLC",
+      "match": {
+        "bundleIdentifiers": [
+          "llc.turing.CrystalFetch"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "CrystalFetch GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/TuringSoftware/CrystalFetch/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/crystalfetch.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://github.com/TuringSoftware/CrystalFetch",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/TuringSoftware/CrystalFetch",
+      "releaseNotesURL": "https://github.com/TuringSoftware/CrystalFetch/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "meetingbar-macos-stable",
+      "displayName": "MeetingBar",
+      "publisher": "Andrii Leitsius",
+      "match": {
+        "bundleIdentifiers": [
+          "leits.MeetingBar"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "MeetingBar GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/leits/MeetingBar/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/meetingbar.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://github.com/leits/MeetingBar",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/leits/MeetingBar",
+      "releaseNotesURL": "https://github.com/leits/MeetingBar/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "macusb-macos-stable",
+      "displayName": "macUSB",
+      "publisher": "Krystian Pierz",
+      "match": {
+        "bundleIdentifiers": [
+          "com.kruszoneq.macUSB"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "macUSB GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/Kruszoneq/macUSB/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/macusb.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://www.macusb.app/",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/Kruszoneq/macUSB",
+      "releaseNotesURL": "https://github.com/Kruszoneq/macUSB/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "stirling-pdf-macos-stable",
+      "displayName": "Stirling PDF",
+      "publisher": "Stirling Tools",
+      "match": {
+        "bundleIdentifiers": [
+          "stirling.pdf.dev"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "Stirling PDF GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/Stirling-Tools/Stirling-PDF/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/stirling-pdf.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://stirling.com/",
+      "releaseNotesURL": "https://github.com/Stirling-Tools/Stirling-PDF/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "agentsview-macos-stable",
+      "displayName": "AgentsView",
+      "publisher": "Kenn Software",
+      "match": {
+        "bundleIdentifiers": [
+          "io.agentsview.desktop"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "AgentsView GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/kenn-io/agentsview/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/agentsview.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://www.agentsview.io/",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/kenn-io/agentsview",
+      "releaseNotesURL": "https://github.com/kenn-io/agentsview/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "caffeine-macos-stable",
+      "displayName": "Caffeine",
+      "publisher": "IntelliScape Solutions",
+      "match": {
+        "bundleIdentifiers": [
+          "com.intelliscapesolutions.caffeine"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "Caffeine GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/IntelliScape/caffeine/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/caffeine.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://intelliscapesolutions.com/apps/caffeine",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/IntelliScape/caffeine",
+      "releaseNotesURL": "https://github.com/IntelliScape/caffeine/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "solidcraft-macos-stable",
+      "displayName": "SolidCraft",
+      "publisher": "Tangency Labs",
+      "match": {
+        "bundleIdentifiers": [
+          "io.tangencylabs.solidcraft"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "SolidCraft GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/tangency-labs/solidcraft/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/solidcraft.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://solidcraft.io/",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/tangency-labs/solidcraft",
+      "releaseNotesURL": "https://github.com/tangency-labs/solidcraft/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "photocraft-macos-stable",
+      "displayName": "PhotoCraft",
+      "publisher": "ArtCraft",
+      "match": {
+        "bundleIdentifiers": [
+          "ai.storyteller.photocraft"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "PhotoCraft GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/storytold/photocraft/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/photocraft.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://getartcraft.com/apps/photocraft",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/storytold/photocraft",
+      "releaseNotesURL": "https://github.com/storytold/photocraft/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "wordcraft-macos-stable",
+      "displayName": "WordCraft",
+      "publisher": "ArtCraft",
+      "match": {
+        "bundleIdentifiers": [
+          "ai.storyteller.wordcraft"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "WordCraft GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/storytold/wordcraft/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/wordcraft.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://github.com/storytold/wordcraft",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/storytold/wordcraft",
+      "releaseNotesURL": "https://github.com/storytold/wordcraft/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "pdfcraft-macos-stable",
+      "displayName": "PdfCraft",
+      "publisher": "ArtCraft",
+      "match": {
+        "bundleIdentifiers": [
+          "ai.storyteller.pdfcraft"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "PdfCraft GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/storytold/pdfcraft/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/pdfcraft.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://getartcraft.com/apps/pdfcraft",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/storytold/pdfcraft",
+      "releaseNotesURL": "https://github.com/storytold/pdfcraft/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "artcraft-launcher-macos-stable",
+      "displayName": "ArtCraft Launcher",
+      "publisher": "ArtCraft",
+      "match": {
+        "bundleIdentifiers": [
+          "ai.storyteller.artcraft-launcher"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "ArtCraft Launcher GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/storytold/craft-launcher/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/artcraft-launcher.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://github.com/storytold/craft-launcher",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/storytold/craft-launcher",
+      "releaseNotesURL": "https://github.com/storytold/craft-launcher/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "bambu-studio-macos-stable",
+      "displayName": "Bambu Studio",
+      "publisher": "Bambu Lab",
+      "match": {
+        "bundleIdentifiers": [
+          "com.bambulab.bambu-studio"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "Bambu Studio GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/bambulab/BambuStudio/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/bambu-studio.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://bambulab.com/en/download/studio",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/bambulab/BambuStudio",
+      "releaseNotesURL": "https://github.com/bambulab/BambuStudio/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "orcaslicer-macos-stable",
+      "displayName": "OrcaSlicer",
+      "publisher": "OrcaSlicer",
+      "match": {
+        "bundleIdentifiers": [
+          "com.orcaslicer.OrcaSlicer"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "OrcaSlicer GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/OrcaSlicer/OrcaSlicer/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/orcaslicer.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://github.com/OrcaSlicer/OrcaSlicer",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/OrcaSlicer/OrcaSlicer",
+      "releaseNotesURL": "https://github.com/OrcaSlicer/OrcaSlicer/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "rustdesk-macos-stable",
+      "displayName": "RustDesk",
+      "publisher": "RustDesk",
+      "match": {
+        "bundleIdentifiers": [
+          "com.carriez.rustdesk"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "RustDesk GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/rustdesk/rustdesk/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/rustdesk.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://rustdesk.com/",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/rustdesk/rustdesk",
+      "releaseNotesURL": "https://github.com/rustdesk/rustdesk/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "zap-macos-stable",
+      "displayName": "ZAP",
+      "publisher": "ZAP",
+      "match": {
+        "bundleIdentifiers": [
+          "org.zaproxy.zap.ZAP"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "ZAP GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/zaproxy/zaproxy/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/zap.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://www.zaproxy.org/",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/zaproxy/zaproxy",
+      "releaseNotesURL": "https://github.com/zaproxy/zaproxy/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "musescore-studio-macos-stable",
+      "displayName": "MuseScore Studio",
+      "publisher": "MuseScore",
+      "match": {
+        "bundleIdentifiers": [
+          "org.musescore.MuseScore"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "MuseScore Studio GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/musescore/MuseScore/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://musescore.org/",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/musescore/MuseScore",
+      "releaseNotesURL": "https://github.com/musescore/MuseScore/releases",
+      "notes": "Compared with the latest stable GitHub release. Homebrew adds a build number to this version, so it is not used."
+    },
+    {
+      "id": "background-music-macos-stable",
+      "displayName": "Background Music",
+      "publisher": "Kyle Neideck",
+      "match": {
+        "bundleIdentifiers": [
+          "com.bearisdriving.BGM.App"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "Background Music GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/kyleneideck/BackgroundMusic/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^v([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/background-music.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://github.com/kyleneideck/BackgroundMusic",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/kyleneideck/BackgroundMusic",
+      "releaseNotesURL": "https://github.com/kyleneideck/BackgroundMusic/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "freecad-macos-stable",
+      "displayName": "FreeCAD",
+      "publisher": "FreeCAD",
+      "match": {
+        "bundleIdentifiers": [
+          "org.freecad.FreeCAD"
+        ]
+      },
+      "mechanism": {
+        "type": "githubReleases",
+        "name": "FreeCAD GitHub Releases · Stable",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "providers": [
+          {
+            "type": "githubLatestRelease",
+            "url": "https://api.github.com/repos/FreeCAD/FreeCAD/releases/latest",
+            "channel": "stable",
+            "versionRegex": "(?m)^([0-9]+(?:\\.[0-9]+)+)$",
+            "releaseChannel": "stable"
+          },
+          {
+            "type": "homebrewCask",
+            "url": "https://formulae.brew.sh/api/cask/freecad.json",
+            "channel": "stable",
+            "releaseChannel": "stable"
+          }
+        ]
+      },
+      "support": "supported",
+      "vendorURL": "https://www.freecad.org/",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/FreeCAD/FreeCAD",
+      "releaseNotesURL": "https://github.com/FreeCAD/FreeCAD/releases",
+      "notes": "Compared with the latest stable GitHub release, with Homebrew Cask as a fallback."
+    },
+    {
+      "id": "tolaria-macos-stable",
+      "displayName": "Tolaria",
+      "publisher": "Refactoring",
+      "match": {
+        "bundleIdentifiers": [
+          "club.refactoring.tolaria"
+        ],
+        "teamIdentifiers": [
+          "D84V3C272P"
+        ]
+      },
+      "mechanism": {
+        "type": "externalManager",
+        "name": "Tolaria Updater · Homebrew version source",
+        "feedURL": null,
+        "managerBundleIdentifier": null,
+        "provider": {
+          "type": "homebrewCask",
+          "url": "https://formulae.brew.sh/api/cask/tolaria.json",
+          "channel": "stable",
+          "releaseChannel": "stable"
+        }
+      },
+      "support": "supported",
+      "vendorURL": "https://tolaria.md/",
+      "openSource": true,
+      "sourceCodeURL": "https://github.com/refactoringhq/tolaria",
+      "releaseNotesURL": "https://github.com/refactoringhq/tolaria/releases",
+      "notes": "GitHub writes the version with dashes and the app with dots, so Homebrew Cask supplies the comparable version."
     }
   ]
 }

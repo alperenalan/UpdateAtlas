@@ -120,6 +120,13 @@ the release tag and name. `includePrerelease` is explicit because some vendors
 mark production artifacts as GitHub prereleases even when their in-product
 channel is stable.
 
+Before adding a GitHub rule, compare the release version with the version inside the
+published app, not only with the tag: some projects tag a release without raising the
+version of the app, and the rule would then offer the same update forever. Anchor
+`versionRegex` to the whole tag so that a helper, chart or command line release of the
+same repository never counts. An app that already names a readable Sparkle or Electron
+source in its own bundle needs no rule.
+
 For products whose source release precedes a macOS binary, use the reviewed
 `platformDownloadPage` adapter with `targetPlatform` and a bounded
 `versionRegex` containing one numeric version capture. The adapter searches

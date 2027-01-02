@@ -24,7 +24,7 @@ final class CatalogTests: XCTestCase {
         XCTAssertNotNil(catalog.entries.first(where: { $0.id == "comfyui-managed-stable" }))
         XCTAssertNotNil(catalog.entries.first(where: { $0.id == "chatgpt-macos-stable" }))
         XCTAssertNotNil(catalog.entries.first(where: { $0.id == "visual-studio-code-stable-macos" }))
-        XCTAssertEqual(catalog.revision, 18)
+        XCTAssertEqual(catalog.revision, 19)
         XCTAssertGreaterThanOrEqual(catalog.entries.count, 200)
         let vendorSources: [(String, String, CatalogVersionProviderKind)] = [
             ("canon-ij-scan-utility2-macos", "jp.co.canon.ij.scanutility2", .canonSupportRelease),
@@ -143,6 +143,33 @@ final class CatalogTests: XCTestCase {
         XCTAssertEqual(detected?.catalogEntryID, "google-chrome-stable-macos")
         XCTAssertEqual(detected?.mechanism, .googleUpdater)
         XCTAssertEqual(detected?.status, .supported)
+    }
+
+    func testGitHubRulesReadOnlyTheReleasesOfTheirOwnProduct() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "BootstrapCatalog", withExtension: "json"))
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let catalog = try decoder.decode(RemoteCatalog.self, from: Data(contentsOf: url))
+        // These repositories publish other products, or write the version in the title of the release.
+        let samples: [(rule: String, release: String, version: String?)] = [
+            ("dbx-macos-stable", "v0.6.86\nDBX v0.6.86", "0.6.86"),
+            ("dbx-macos-stable", "agents-v0.2.183\nAgents", nil),
+            ("puremac-macos-stable", "cli-v1.1.1\nCLI", nil),
+            ("headlamp-macos-stable", "headlamp-helm-0.47.0\nHelm chart", nil),
+            ("markedit-macos-stable", "macos-15\nFor macOS 15", nil),
+            ("openinterminal-macos-stable", "v2.3.9\nOpenInTerminal v2.3.9", "2.3.9"),
+            ("openinterminal-macos-stable", "v1.2.8\nOpenInTerminal-Lite v1.2.8", nil),
+            ("quicklook-video-macos-stable", "rel-314\nRelease 3.14", "3.14")
+        ]
+        for sample in samples {
+            let entry = try XCTUnwrap(catalog.entries.first { $0.id == sample.rule }, sample.rule)
+            let provider = try XCTUnwrap(entry.mechanism.versionProviders.first)
+            XCTAssertEqual(provider.type, .githubLatestRelease, sample.rule)
+            let expression = try NSRegularExpression(pattern: XCTUnwrap(provider.versionRegex), options: [.caseInsensitive])
+            let match = expression.firstMatch(in: sample.release, range: NSRange(sample.release.startIndex..., in: sample.release))
+            let version = match.flatMap { Range($0.range(at: 1), in: sample.release) }.map { String(sample.release[$0]) }
+            XCTAssertEqual(version, sample.version, sample.release)
+        }
     }
 
     func testMechanismGroupingSortsAppsWithoutChangingRuleIDs() throws {
