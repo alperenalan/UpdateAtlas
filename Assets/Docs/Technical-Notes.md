@@ -117,6 +117,11 @@ Scans remain read-only and run at launch, on request or on an explicitly enabled
   shows without its text and buttons. Use `await alert.present()`, which starts the alert from the run loop.
 - **A build that Xcode cancels, or a run with 0 tests**, right after `xcodegen generate`: the project was reloading.
   Generate first, then build.
+- **An app opened from Finder has a short `PATH`** (`/usr/bin:/bin:/usr/sbin:/sbin`). Opened from a terminal it
+  inherits the long one, so a missing npm or Node does not show. To test like Finder:
+  `env -i HOME="$HOME" USER="$USER" PATH=/usr/bin:/bin:/usr/sbin:/sbin open "Update Atlas Dev.app"`.
+- **The `update-atlas` file beside the built app is not the one that ships.** It does not find the bundled catalog
+  and reports other results. Test the one in the app, `Contents/MacOS/Helpers/update-atlas`.
 - **An Xcode build rewrites `Localizable.xcstrings`** and drops the plain text that stands beside plural forms.
   `check_localizations.py` then reports those texts as missing. Restore the file and add only your own lines.
 
@@ -218,6 +223,9 @@ Some sources can stay unreadable, for example a folder that macOS protects. The 
 - When a source fails for the first time, that scan records nothing. If the next scan reads it again, no change is lost.
 - When it fails twice in a row, the log goes on without it. Unknown items in that scan, and in the scan that can
   read the source again, join the baseline without an event, because they may have been installed all along.
+
+Older logs can hold the word for an unknown version, in the language of that time, as if it were a version. A value
+without a digit is treated as no version, and such old events are not shown. The file itself is not changed.
 
 The history includes apps, games and other versioned software in the inventory, but excludes containers and virtual
 machines. The app does not upload this file. A missing file starts a fresh baseline; an unreadable or unsupported

@@ -26,6 +26,8 @@ struct NativeInventoryTable: NSViewRepresentable {
         private var lastSelection: String?
         private var appliedPreferenceWidths: [InventoryColumn: CGFloat] = [:]
         private var layout: InventoryTableLayout
+        /// Hidden only while the open list has no such facts; the saved choice stays as it is.
+        private var emptyColumns = Set<InventoryColumn>()
 
         init(viewModel: AppInventoryViewModel, availableWidth: CGFloat = 900) {
             self.viewModel = viewModel
@@ -87,14 +89,14 @@ struct NativeInventoryTable: NSViewRepresentable {
             defer { isUpdating = false }
             let nextLayout = InventoryTableLayout(availableWidth: availableWidth ?? layout.availableWidth)
             let densityChanged = nextLayout.isSpacious != layout.isSpacious
-            let heightChanged = nextLayout.rowHeight != layout.rowHeight
+            if nextLayout.rowHeight != layout.rowHeight { table.rowHeight = nextLayout.rowHeight }
             layout = nextLayout
-            if heightChanged { table.rowHeight = layout.rowHeight }
+            emptyColumns = model.emptyColumns
 
             for column in table.tableColumns {
                 guard let kind = InventoryColumn(rawValue: column.identifier.rawValue) else { continue }
                 if column.title != kind.title { column.title = kind.title }
-                let hidden = !model.visibleColumns.contains(kind)
+                let hidden = !model.visibleColumns.contains(kind) || emptyColumns.contains(kind)
                 if column.isHidden != hidden { column.isHidden = hidden }
                 // Window autoresizing changes displayed widths, not the saved user preference.
                 // Only apply an externally changed preference; never undo a live drag.
@@ -116,8 +118,6 @@ struct NativeInventoryTable: NSViewRepresentable {
             if dataChanged || densityChanged {
                 rows = nextRows
                 table.reloadData()
-            } else if heightChanged, !rows.isEmpty {
-                table.noteHeightOfRows(withIndexesChanged: IndexSet(integersIn: 0..<rows.count))
             }
             let selectedRow = model.selectedApplicationID.flatMap { id in
                 rows.firstIndex { $0.application?.id == id }
@@ -136,11 +136,6 @@ struct NativeInventoryTable: NSViewRepresentable {
 
         func tableView(_ tableView: NSTableView, shouldSelectRow row: Int) -> Bool {
             rows.indices.contains(row)
-        }
-
-        func tableView(_ tableView: NSTableView, heightOfRow row: Int) -> CGFloat {
-            guard rows.indices.contains(row), let app = rows[row].application else { return layout.rowHeight }
-            return app.updateCheck.availability == .updateAvailable ? layout.rowHeight + 4 : layout.rowHeight
         }
 
         func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
@@ -195,7 +190,7 @@ struct NativeInventoryTable: NSViewRepresentable {
 
         func tableView(_ tableView: NSTableView, userCanChangeVisibilityOf column: NSTableColumn) -> Bool {
             guard let kind = InventoryColumn(rawValue: column.identifier.rawValue) else { return false }
-            return !kind.isRequired
+            return !kind.isRequired && !emptyColumns.contains(kind)
         }
 
         func tableView(_ tableView: NSTableView, userDidChangeVisibilityOf columns: [NSTableColumn]) {
@@ -220,7 +215,7 @@ struct NativeInventoryTable: NSViewRepresentable {
                 case .name: value = app.name
                 case .company: value = viewModel.companyName(for: app) ?? "—"
                 case .installedVersion: value = app.versionLabel
-                case .type: value = app.kind.title
+                case .type: value = app.typeTitle
                 case .parent: value = app.parentManagerName ?? "—"
                 case .updateMechanism: value = app.mechanismName
                 case .mechanismStatus: value = app.status.title
@@ -229,14 +224,14 @@ struct NativeInventoryTable: NSViewRepresentable {
                         ?? String(localized: "Unknown", bundle: AppL10n.bundle, locale: AppL10n.locale)
                 case .updateStatus: value = app.updateCheck.availability.title
                 case .latestVersion: value = app.updateCheck.latestVersion ?? "—"
-                case .checkSource: value = app.updateCheck.source?.title ?? "—"
+                case .checkSource: value = app.updateCheck.source?.plainTitle ?? "—"
                 case .lastOpened: value = app.localFacts.lastOpenedText
                 case .added: value = app.localFacts.addedText
                 case .size: value = app.localFacts.sizeText
                 case .category: value = app.localFacts.category?.title ?? "—"
                 }
                 let padding: CGFloat = kind == .name
-                    ? 80 + CGFloat(viewModel.hierarchyDepth(of: app)) * 15 : 32
+                    ? 80 + CGFloat(viewModel.isFlatList ? 0 : viewModel.hierarchyDepth(of: app)) * 15 : 32
                 width = max(width, (value as NSString).size(withAttributes: [.font: font]).width + padding)
             }
             return min(600, max(kind.minimumWidth, width))
@@ -250,7 +245,7 @@ struct InventoryTableLayout {
     init(availableWidth: CGFloat) { self.availableWidth = max(0, availableWidth) }
 
     var isSpacious: Bool { availableWidth >= 1_200 }
-    var rowHeight: CGFloat { min(64, max(46, 46 + (availableWidth - 900) / 35)) }
+    var rowHeight: CGFloat { min(46, max(40, 40 + (availableWidth - 900) / 50)) }
 }
 
 @MainActor

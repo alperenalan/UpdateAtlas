@@ -104,7 +104,7 @@ struct InspectorView: View {
             DisclosureGroup(AppL10n.text("How was the update checked?"), isExpanded: $isEvidenceExpanded) {
                 ForEach(EvidenceStep.steps(for: application)) { EvidenceStepRow(step: $0) }
                 if hasUpdate(application), let url = FalseUpdateReport.url(for: application) {
-                    wide(AppL10n.text("Report a false update")) { viewModel.openURL(url) }
+                    wide(AppL10n.text("Report a False Update")) { viewModel.openURL(url) }
                         .help(AppL10n.text("Opens a GitHub form with this item’s name, versions and source filled in. You decide whether to post it."))
                 }
                 DisclosureGroup("Technical Details", isExpanded: $isTechnicalDetailsExpanded) {
@@ -113,7 +113,7 @@ struct InspectorView: View {
                         technicalFields(application)
                         history(application)
                         if !application.notes.isEmpty { notes(application) }
-                        coverage(application)
+                        if application.status != .supported { coverage(application) }
                         confidence(application)
                         evidence(application)
                     }
@@ -148,11 +148,11 @@ struct InspectorView: View {
                     .accessibilityAddTraits(.isHeader)
                 if isUpdatesPage {
                     state(application)
-                } else if let purpose = application.purposeText {
-                    Text(purpose).font(.callout).foregroundStyle(.secondary).lineLimit(3)
+                } else if let line = viewModel.descriptionLine(for: application) {
+                    Text(line).font(.callout).foregroundStyle(.secondary).lineLimit(3)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
-                    Text(application.kind.title).font(.callout).foregroundStyle(.secondary)
+                    Text(application.typeTitle).font(.callout).foregroundStyle(.secondary)
                 }
                 if application.inventoryReleaseChannel != "notApplicable", application.releaseChannel.kind != .stable {
                     ChannelBadge(channel: application.releaseChannel)
@@ -206,7 +206,7 @@ struct InspectorView: View {
 
     private func metadata(_ application: InstalledApplication) -> some View {
         Group {
-            InspectorField(label: "Type", value: application.kind.title)
+            InspectorField(label: "Type", value: application.typeTitle)
             if let facts = application.discovery {
                 InspectorField(label: "Discovery Source", value: facts.sourceTitle)
                 if let platform = facts.platform { InspectorField(label: "Platform", value: platform) }
@@ -216,7 +216,6 @@ struct InspectorView: View {
             if let gamePlatform = application.gamePlatform {
                 InspectorField(label: "Game Platform", value: gamePlatform.title)
             }
-            InspectorField(label: "Installed Version", value: application.versionLabel)
             if application.inventoryReleaseChannel != "notApplicable" {
                 InspectorField(label: "Release Channel", value: application.releaseChannel.title)
             }
@@ -306,10 +305,10 @@ struct InspectorView: View {
                                 : String(localized: "Installed version changed", bundle: AppL10n.bundle, locale: locale))
                             .font(.callout.weight(.medium))
                         if event.kind == .versionChanged {
-                            Text(verbatim: "\(event.previousVersion ?? "?") → \(event.version ?? "?")")
+                            VersionChange.text(installed: event.previousVersion ?? "?", latest: event.version ?? "?")
                                 .font(.caption)
                         } else if let version = event.version {
-                            Text(version).font(.caption)
+                            Text(VersionChange.withoutBuild(version)).font(.caption)
                         }
                         Text(event.observedAt.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(locale)))
                             .font(.caption2)
@@ -343,7 +342,7 @@ struct InspectorView: View {
 
     private func notes(_ application: InstalledApplication) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Notes")
+            Text(AppL10n.text("About its updates"))
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Text(application.notes)
@@ -365,13 +364,13 @@ struct InspectorView: View {
                 UpdateActionButton(application: application, viewModel: viewModel, fillsWidth: true)
             } else if ManagerUpdatePolicy.offersInlineUpdate(for: application)
                         || ManagerUpdatePolicy.action(for: application) == .microsoftAutoUpdateConfirmation {
-                wide(AppL10n.text("Check and update…")) { viewModel.requestUpdate(application) }
+                wide(AppL10n.text("Check and Update…")) { viewModel.requestUpdate(application) }
                     .disabled(viewModel.isScanning || directUpdater.activeApplicationID != nil)
             }
             if isSkipped {
-                wide(AppL10n.text("Show again")) { viewModel.restoreSkippedVersion(of: application) }
+                wide(AppL10n.text("Show Again")) { viewModel.restoreSkippedVersion(of: application) }
             } else if isAvailable {
-                wide(AppL10n.text("Skip this version")) { viewModel.skipVersion(of: application) }
+                wide(AppL10n.text("Skip This Version")) { viewModel.skipVersion(of: application) }
             }
             if isUpdatesPage {
                 wide(AppL10n.text("Show in Library")) { viewModel.revealApplication(id: application.id) }

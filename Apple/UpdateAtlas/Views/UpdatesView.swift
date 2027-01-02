@@ -5,6 +5,7 @@ struct UpdatesView: View {
     @ObservedObject private var liveScan: LiveScan
     @AppStorage("updates.rejected-expanded-v1") private var isRejectedExpanded = true
     @AppStorage("updates.skipped-expanded-v1") private var isSkippedExpanded = false
+    @AppStorage("updates.excluded-expanded-v1") private var isExcludedExpanded = false
 
     init(viewModel: AppInventoryViewModel) {
         self.viewModel = viewModel
@@ -33,7 +34,7 @@ struct UpdatesView: View {
 
     private var hasNothingToList: Bool {
         viewModel.readyUpdates.isEmpty && viewModel.awaitingDecision.isEmpty
-            && viewModel.rejectedCandidates.isEmpty && viewModel.skippedUpdates.isEmpty
+            && viewModel.rejectedCandidates.isEmpty && viewModel.skippedUpdates.isEmpty && viewModel.excludedUpdates.isEmpty
     }
 
     private var results: some View {
@@ -63,7 +64,7 @@ struct UpdatesView: View {
                         Spacer(minLength: 8)
                         UpdateAllButton(viewModel: viewModel)
                     }
-                    .readableRow()
+                    .fullWidthRow()
                 }
             }
             if !guided.isEmpty {
@@ -83,6 +84,7 @@ struct UpdatesView: View {
             }
             rejected
             skipped
+            excluded
         }
         .listStyle(.inset)
     }
@@ -112,7 +114,7 @@ struct UpdatesView: View {
             } label: {
                 ListHeader(title: AppL10n.plural("%lld candidates rejected", singular: "%lld candidate rejected", count: items.count),
                        note: AppL10n.text("A higher number was found, but it is not an update for you."))
-                    .font(.headline)
+                    .font(.headline).padding(.top, 8)
             }
         }
     }
@@ -133,16 +135,31 @@ struct UpdatesView: View {
                                 .accessibilityLabel(VersionChange.spoken(installed: application.displayVersion, latest: latest))
                         }
                         Spacer(minLength: 8)
-                        Button(AppL10n.text("Show again")) { viewModel.restoreSkippedVersion(of: application) }
+                        Button(AppL10n.text("Show Again")) { viewModel.restoreSkippedVersion(of: application) }
                             .buttonStyle(.bordered)
-                            .accessibilityLabel(AppL10n.text("Show again") + ", " + application.name)
+                            .accessibilityLabel(AppL10n.text("Show Again") + ", " + application.name)
                     }
                     .padding(.vertical, 4)
-                    .readableRow()
+                    .fullWidthRow()
                 }
             } label: {
                 ListHeader(title: AppL10n.text("Skipped versions"), note: AppL10n.text("A newer release appears here again."))
-                    .font(.headline)
+                    .font(.headline).padding(.top, 8)
+            }
+        }
+    }
+
+    /// A setting hides these from the count; without this line the number could not be explained.
+    @ViewBuilder
+    private var excluded: some View {
+        let items = viewModel.excludedUpdates
+        if !items.isEmpty {
+            DisclosureGroup(isExpanded: $isExcludedExpanded) {
+                ForEach(items) { UpdateRow(application: $0, viewModel: viewModel, showsActions: false) }
+            } label: {
+                ListHeader(title: AppL10n.text("Left out by your settings"), count: items.count,
+                           note: AppL10n.text("System Python packages. They stay in the library and are not counted."))
+                    .font(.headline).padding(.top, 8)
             }
         }
     }
@@ -245,10 +262,10 @@ struct UpdateRow: View {
             }
         }
         .padding(.vertical, 6)
-        .readableRow()
+        .fullWidthRow()
         .contextMenu {
             if showsActions {
-                Button(AppL10n.text("Skip this version")) { viewModel.skipVersion(of: application) }
+                Button(AppL10n.text("Skip This Version")) { viewModel.skipVersion(of: application) }
                 Button("Show in Finder") { viewModel.showInFinder(application) }
             }
         }
@@ -278,7 +295,10 @@ struct UpdateRow: View {
     @ViewBuilder private var actions: some View {
         if isDecision {
             if let url = MenuBarUpdateAction.releasePageURL(for: application) {
-                Button(AppL10n.text("Release notes")) { viewModel.openURL(url) }.buttonStyle(.bordered)
+                Button(AppL10n.text("Release Notes")) { viewModel.openURL(url) }.buttonStyle(.bordered)
+            }
+            if let step = UpdateStep(for: application, in: viewModel), step == .openApplication || step == .openManager {
+                UpdateActionButton(application: application, viewModel: viewModel)
             }
             Button(skipTitle) { viewModel.skipVersion(of: application) }.buttonStyle(.bordered)
         } else {
@@ -293,13 +313,13 @@ struct UpdateRow: View {
 
     private var detail: String {
         if isDecision { return AppL10n.text("New major version. Check whether your license covers it.") }
-        let what = application.packageProvenance?.summary
+        let what = application.localizedPurposeText
         let step = UpdateStep(for: application, in: viewModel)
         if let step, step != .install, showsActions {
             return [step.shortExplanation(for: application), what].compactMap { $0 }.joined(separator: " · ")
         }
         let facts = application.updateCheck.facts
-        let source = application.packageProvenance?.manager.title ?? application.updateCheck.source?.title
+        let source = application.packageProvenance?.manager.title ?? application.updateCheck.source?.plainTitle
         return [source,
                 facts?.downloadBytes.map { $0.formatted(.byteCount(style: .file).locale(AppL10n.locale)) },
                 facts?.publishedAt.map { $0.formatted(.dateTime.day().month(.wide).locale(AppL10n.locale)) },
@@ -346,7 +366,7 @@ private struct ScanProgressView: View {
                 .accessibilityLabel(AppL10n.text("Scan progress"))
                 .accessibilityValue(status)
                 .padding(.vertical, 8)
-                .readableRow()
+                .fullWidthRow()
                 .listRowSeparator(.hidden)
             }
             if !liveScan.confirmed.isEmpty {
@@ -369,7 +389,7 @@ private struct ScanProgressView: View {
                             Text(application.mechanismName).font(.callout).foregroundStyle(.secondary).lineLimit(1)
                         }
                         .padding(.vertical, 2)
-                        .readableRow()
+                        .fullWidthRow()
                         .accessibilityElement(children: .combine)
                     }
                 } header: {

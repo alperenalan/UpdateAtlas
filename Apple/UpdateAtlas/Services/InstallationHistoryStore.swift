@@ -65,7 +65,7 @@ struct InstallationHistoryStore {
     enum HistoryError: Error { case unsupportedSchema }
 
     var events: [InstallationHistoryEvent] {
-        document.events.sorted {
+        document.events.compactMap(Self.readable).sorted {
             if $0.observedAt != $1.observedAt { return $0.observedAt > $1.observedAt }
             if $0.name != $1.name { return $0.name.localizedStandardCompare($1.name) == .orderedAscending }
             return $0.id.uuidString < $1.id.uuidString
@@ -101,12 +101,12 @@ struct InstallationHistoryStore {
         }
         for id in tracked.keys.sorted() {
             guard let item = tracked[id] else { continue }
-            let version = Self.knownVersion(item) ?? next.observations[id]?.version
+            let version = Self.knownVersion(item) ?? Self.comparable(next.observations[id]?.version)
             if let old = next.observations[id] {
                 if !old.isPresent {
                     next.events.append(.init(id: UUID(), itemID: id, name: item.name,
                         kind: .reappeared, observedAt: date, previousVersion: nil, version: version))
-                } else if let prior = old.version, let version, prior != version {
+                } else if let prior = Self.comparable(old.version), let version, prior != version {
                     next.events.append(.init(id: UUID(), itemID: id, name: item.name,
                         kind: .versionChanged, observedAt: date, previousVersion: prior, version: version))
                 }
@@ -130,7 +130,7 @@ struct InstallationHistoryStore {
         if let loadError { throw loadError }
         guard Self.isTracked(item), item.id == previous.id else { return }
         var next = document
-        let oldVersion = next.observations[item.id]?.version ?? Self.knownVersion(previous)
+        let oldVersion = Self.comparable(next.observations[item.id]?.version) ?? Self.knownVersion(previous)
         let newVersion = Self.knownVersion(item)
         if let oldVersion, let newVersion, oldVersion != newVersion {
             next.events.append(.init(id: UUID(), itemID: item.id, name: item.name,
@@ -150,9 +150,23 @@ struct InstallationHistoryStore {
 
     private static func knownVersion(_ item: InstalledApplication) -> String? {
         let version = item.displayVersion.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !version.isEmpty, version != "Unknown", version != "—" else { return nil }
+        guard comparable(version) != nil else { return nil }
         let build = item.buildVersion.trimmingCharacters(in: .whitespacesAndNewlines)
         return build.isEmpty || build == version ? version : "\(version) (\(build))"
+    }
+
+    /// Some items carry the word for "Unknown" in the language of that scan. Without a digit it is
+    /// no version, and a change of language must not look like an update.
+    private static func comparable(_ version: String?) -> String? {
+        version.flatMap { $0.contains(where: \.isNumber) ? $0 : nil }
+    }
+
+    /// Files written before that rule hold such words. They stay in the file and are not shown.
+    private static func readable(_ event: InstallationHistoryEvent) -> InstallationHistoryEvent? {
+        let previous = comparable(event.previousVersion), version = comparable(event.version)
+        if event.kind == .versionChanged, previous == nil || version == nil { return nil }
+        return .init(id: event.id, itemID: event.itemID, name: event.name, kind: event.kind,
+                     observedAt: event.observedAt, previousVersion: previous, version: version)
     }
 
     private static func isTracked(_ item: InstalledApplication) -> Bool {

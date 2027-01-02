@@ -43,8 +43,8 @@ struct InventoryPresentationTests {
         #expect(model.visibleApplications.map(\.id) == [ten.id, nine.id, old.id])
     }
 
-    @Test("Searching for a child preserves its owner in the displayed hierarchy")
-    func childSearchIncludesParent() {
+    @Test("A search shows a child of a closed owner as a row of its own")
+    func childSearchIsNeverHidden() {
         let parent = application(id: "manager", name: "Manager", version: "1.0")
         let child = application(
             id: "extension", name: "Extension", version: "2.0",
@@ -53,11 +53,11 @@ struct InventoryPresentationTests {
         let unrelated = application(id: "other", name: "Other", version: "1.0")
         let model = AppInventoryViewModel(initialApplications: [unrelated, child, parent])
         model.selectedFilterID = InventoryScope.allInOne.id
-        model.expandedManagerIDs.insert(parent.id)
+        #expect(model.visibleApplications.map(\.id) == [parent.id, unrelated.id])
         model.searchText = "Extension"
 
-        #expect(model.visibleApplications.map(\.id) == [parent.id, child.id])
-        #expect(model.visibleApplications.count == 2)
+        #expect(model.visibleApplications.map(\.id) == [child.id])
+        #expect(NativeInventoryRow.snapshot(from: model).count == 1)
         model.searchText = "com.example.extension"
         #expect(model.visibleApplications.isEmpty)
     }
@@ -169,8 +169,8 @@ struct InventoryPresentationTests {
         })
     }
 
-    @Test("Nested managers sort first and branches start closed")
-    func nestedManagersFirstAndToggleAll() {
+    @Test("Every level is alphabetical and branches start closed")
+    func alphabeticalLevelsAndToggleAll() {
         let brew = application(id: "brew", name: "Homebrew", version: "1",
             bundleIdentifier: HomebrewIdentity.bundleIdentifier, kind: .commandLineTool)
         let node = application(id: "node", name: "Node", version: "1",
@@ -184,7 +184,7 @@ struct InventoryPresentationTests {
         #expect(model.visibleApplications.map(\.id) == ["brew"])
         #expect(!model.hasExpandedBranches)
         model.toggleAllBranches()
-        #expect(model.visibleApplications.map(\.id) == ["brew", "node", "npm", "leaf"])
+        #expect(model.visibleApplications.map(\.id) == ["brew", "leaf", "node", "npm"])
         model.toggleAllBranches()
         #expect(model.visibleApplications.map(\.id) == ["brew"])
     }
@@ -214,7 +214,7 @@ struct InventoryPresentationTests {
         model.expandedManagerIDs.insert(google.id)
         #expect(model.visibleApplications.map(\.id) == [google.id, component.id])
         model.searchText = "Managed"
-        #expect(model.visibleApplications.map(\.id) == [google.id, component.id])
+        #expect(model.visibleApplications.map(\.id) == [component.id])
         #expect(!model.visibleApplications.contains { $0.id == plugin.id })
         model.searchText = "Google"
         #expect(model.visibleApplications.map(\.id) == [google.id, component.id])
@@ -359,6 +359,14 @@ struct InventoryPresentationTests {
         } else { Issue.record("Expected an application row") }
         model.toggleExpanded(parent)
         #expect(NativeInventoryRow.snapshot(from: model).compactMap(\.application?.id) == [parent.id, child.id])
+
+        // A flat list has no owner above a row, so nothing may look indented or expandable.
+        model.searchText = "i"
+        #expect(model.isFlatList)
+        #expect(NativeInventoryRow.snapshot(from: model).allSatisfy {
+            if case .application(_, let depth, let hasChildren, _, _) = $0 { return depth == 0 && !hasChildren }
+            return false
+        })
     }
 
     @Test("A selection is cleared when the current filter no longer displays it")

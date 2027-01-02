@@ -99,6 +99,7 @@ struct LibraryFilterMenu: View {
                 }
             }
             Button(viewModel.hasExpandedBranches ? "Collapse All" : "Expand All") { viewModel.toggleAllBranches() }
+                .disabled(viewModel.isFlatList)
             if !viewModel.directInstallRemnants.isEmpty {
                 Button("Installation remnants") { isRemnantsPresented = true }
             }

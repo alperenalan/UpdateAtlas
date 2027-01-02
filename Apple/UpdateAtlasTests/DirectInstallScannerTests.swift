@@ -74,6 +74,28 @@ struct DirectInstallScannerTests {
         #expect(pending.versionProvider == nil)
     }
 
+    /// Claude's desktop app replaces this copy itself, so `claude update` must never be offered for it.
+    @Test func claudeCodeCopyOfTheDesktopAppBelongsToIt() throws {
+        let fixture = try DirectInstallFixture()
+        defer { fixture.remove() }
+        let binary = "Library/Application Support/Claude/claude-code/2.1.358/abc/claude.app/Contents/MacOS/claude"
+        try fixture.makeExecutable(binary)
+        try fixture.makeLink(".local/bin/claude", to: "../../" + binary)
+        let claude = ApplicationCandidate(path: "/Applications/Claude.app", name: "Claude",
+            bundleIdentifier: "com.anthropic.claudefordesktop", displayVersion: "1.0", buildVersion: "1",
+            teamIdentifier: nil, parentManagerBundleIdentifier: nil, isSystemApplication: false, info: [:])
+        let candidate = try #require(fixture.scanner.scan(packageCandidates: [], applicationCandidates: [claude]).candidates.first)
+        #expect(candidate.displayVersion == "2.1.358")
+        #expect(candidate.parentInventoryID == claude.inventoryID)
+        let catalog = RemoteCatalog(schemaVersion: 1, catalogID: "fixture", revision: 1,
+            generatedAt: Date(), expiresAt: nil, entries: [])
+        let classified = try #require(UpdateDetectionEngine().classify([candidate], catalog: catalog).first)
+        #expect(classified.status == .managedExternally)
+        #expect(classified.parentManagerName == "Claude")
+        #expect(classified.versionProvider == nil)
+        #expect(ManagerUpdatePolicy.action(for: classified) == nil)
+    }
+
     @Test func fourPublisherCLIsAreDiscoveredWithoutExecutingThem() throws {
         let fixture = try DirectInstallFixture()
         defer { fixture.remove() }

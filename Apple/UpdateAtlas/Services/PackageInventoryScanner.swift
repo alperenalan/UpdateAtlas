@@ -488,11 +488,17 @@ struct PackageInventoryScanner: Sendable {
         }) {
             owner = "Homebrew"
             parent = formula
+        } else if let toolchain = PackageProvenance.appleToolchainName(for: resolved) {
+            owner = toolchain
+            parent = nil
         } else {
             owner = FileManager.default.fileExists(atPath: environment.appendingPathComponent("conda-meta").path)
                 ? "Conda" : "Python"
             parent = nil
         }
+        var info = ["PythonRuntimeOwner": owner, "PythonInterpreter": executablePath,
+                    "PythonEnvironment": environment.path]
+        info["PythonToolchain"] = PackageProvenance.appleToolchainName(for: resolved)
         return ApplicationCandidate(inventoryID: "python-runtime:\(environment.path)",
             path: environment.path,
             name: verifiedVersion == "Unknown" ? "Python (\(owner))" : "Python \(verifiedVersion) (\(owner))",
@@ -500,8 +506,7 @@ struct PackageInventoryScanner: Sendable {
             displayVersion: verifiedVersion, buildVersion: verifiedVersion, teamIdentifier: nil,
             parentInventoryID: parent?.inventoryID, parentManagerBundleIdentifier: nil,
             isSystemApplication: false,
-            info: ["PythonRuntimeOwner": owner, "PythonInterpreter": executablePath,
-                   "PythonEnvironment": environment.path], kind: .runtime)
+            info: info, kind: .runtime)
     }
 
     static func parseNPM(

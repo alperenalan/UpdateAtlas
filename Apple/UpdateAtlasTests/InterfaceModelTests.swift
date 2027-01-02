@@ -90,6 +90,7 @@ struct InterfaceModelTests {
         #expect(VersionChange.withoutBuild(installed: "1.6.1,58", latest: "1.6.3,64") == ("1.6.1", "1.6.3"))
         #expect(VersionChange.withoutBuild(installed: "1.6.1,58", latest: "1.6.1,64") == ("1.6.1,58", "1.6.1,64"))
         #expect(VersionChange.withoutBuild(installed: "1.0", latest: "1.1") == ("1.0", "1.1"))
+        #expect(VersionChange.withoutBuild("1.6.4,4620199824064512") == "1.6.4")
     }
 
     @Test("Copied commands use the owning manager and refuse unexpected names")

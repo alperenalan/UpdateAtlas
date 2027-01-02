@@ -332,9 +332,40 @@ struct SoftwareAtlasTests {
         #expect(Set(SoftwarePurpose.table.map(\.text)).count == SoftwarePurpose.table.count)
         #expect(item("X", bundle: "com.colliderli.iina", facts: LocalFacts(category: .utilities)).purposeText
                 == AppL10n.bundle.localizedString(forKey: "Video player", value: nil, table: nil))
-        #expect(item("X", facts: LocalFacts(category: .utilities)).purposeText == SoftwareCategory.utilities.title)
+        #expect(item("X", facts: LocalFacts(category: .utilities)).purposeText == nil)
         #expect(item("X", kind: .package, package: cask("x", summary: "Does x")).purposeText == "Does x")
         #expect(item("X").purposeText == nil)
+    }
+
+    @Test("A category says more than the word application, and nothing is better than that word")
+    @MainActor func descriptionLines() {
+        let sorted = item("X", facts: LocalFacts(category: .utilities)), plain = item("Y")
+        let model = AppInventoryViewModel(initialApplications: [sorted, plain])
+        #expect(model.descriptionLine(for: sorted) == SoftwareCategory.utilities.title)
+        #expect(model.descriptionLine(for: sorted, includesCategory: false) == nil)
+        #expect(model.descriptionLine(for: plain) == nil)
+    }
+
+    @Test("Emulators and App Store games are listed with the games")
+    func gamesByPurposeAndCategory() {
+        #expect(LibraryCategory(item("RPCS3", bundle: "net.rpcs3.rpcs3")) == .games)
+        #expect(LibraryCategory(item("Village", facts: LocalFacts(category: .games))) == .games)
+        #expect(item("RPCS3", bundle: "net.rpcs3.rpcs3").typeTitle == InventoryItemKind.game.title)
+        #expect(item("Notes", facts: LocalFacts(category: .utilities)).typeTitle == InventoryItemKind.application.title)
+        #expect(LibraryCategory(item("Notes", facts: LocalFacts(category: .utilities))) == .applications)
+    }
+
+    @Test("Only an item with an owner is managed by another app")
+    func ownerlessItemsAreUpdatedElsewhere() {
+        func status(_ availability: UpdateAvailability, manager: (id: String, name: String)? = nil) -> ItemStatus {
+            var application = item("X", manager: manager)
+            application.updateCheck = UpdateCheckResult(availability: availability, installedVersion: "1.0", latestVersion: nil,
+                                                        checkedAt: nil, source: nil, detail: "")
+            return ItemStatus(application)
+        }
+        #expect(status(.managedExternally) == .updatedElsewhere)
+        #expect(status(.managedExternally, manager: (id: "m", name: "M")) == .managed)
+        #expect(status(.managedBySystem) == .managedBySystem)
     }
 
     @Test("Every purpose is translated", arguments: ["tr", "ru", "de", "fr", "zh-Hans", "ja"])

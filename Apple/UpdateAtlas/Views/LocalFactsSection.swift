@@ -44,7 +44,7 @@ struct LocalFactsSection: View {
                 }
                 if viewModel.isKept(application), application.isUnopened {
                     LabeledContent(AppL10n.text("Apps you keep")) {
-                        Button(AppL10n.text("Show again")) { viewModel.setKept(false, for: application) }
+                        Button(AppL10n.text("Show Again")) { viewModel.setKept(false, for: application) }
                     }
                 }
             }

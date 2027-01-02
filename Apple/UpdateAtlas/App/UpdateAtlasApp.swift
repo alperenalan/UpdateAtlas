@@ -72,6 +72,12 @@ struct UpdateAtlasApp: App {
                 .disabled(isRunningTests || viewModel.isScanning || !hasCompletedOnboarding)
             }
 
+            CommandGroup(after: .textEditing) {
+                Button(String(localized: "Find…", bundle: AppL10n.bundle, locale: appLocale)) { viewModel.startSearch() }
+                    .keyboardShortcut("f")
+                    .disabled(isRunningTests || !hasCompletedOnboarding)
+            }
+
             CommandGroup(replacing: .help) {
                 Button(String(localized: "Update Atlas Help", bundle: AppL10n.bundle, locale: appLocale)) {
                     NSWorkspace.shared.open(AboutLinks.repositoryURL)
@@ -82,6 +88,14 @@ struct UpdateAtlasApp: App {
             }
 
             CommandMenu(String(localized: "Navigate", bundle: AppL10n.bundle, locale: appLocale)) {
+                ForEach(Array(viewModel.sidebarLists.enumerated()), id: \.element.id) { index, list in
+                    Button(list.title) { viewModel.openFilter(list.id) }
+                        .keyboardShortcut(index < 9 ? KeyboardShortcut(KeyEquivalent(Character("\(index + 1)"))) : nil)
+                }
+                .disabled(isRunningTests || !hasCompletedOnboarding)
+
+                Divider()
+
                 Button {
                     viewModel.selectAdjacent(offset: -1)
                 } label: {

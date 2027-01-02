@@ -86,7 +86,7 @@ struct HistoryEventRow: View {
                     .font(.callout.monospacedDigit()).foregroundStyle(.secondary)
             }
             .padding(.vertical, 4)
-            .readableRow()
+            .fullWidthRow()
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -95,14 +95,14 @@ struct HistoryEventRow: View {
     }
 
     static func summary(_ event: InstallationHistoryEvent) -> String {
-        let version = event.version ?? "?"
         switch event.kind {
         case .versionChanged:
-            return String(format: AppL10n.text("Moved from %@ to %@"), event.previousVersion ?? "?", version)
+            let (old, new) = VersionChange.withoutBuild(installed: event.previousVersion ?? "?", latest: event.version ?? "?")
+            return String(format: AppL10n.text("Moved from %@ to %@"), old, new)
         case .newlyDetected:
-            return event.version.map { String(format: AppL10n.text("%@ installed"), $0) } ?? AppL10n.text("New software detected")
+            return event.version.map { String(format: AppL10n.text("%@ installed"), VersionChange.withoutBuild($0)) } ?? AppL10n.text("New software detected")
         case .reappeared:
-            return AppL10n.text("Software detected again") + (event.version.map { " · \($0)" } ?? "")
+            return AppL10n.text("Software detected again") + (event.version.map { " · " + VersionChange.withoutBuild($0) } ?? "")
         }
     }
 }

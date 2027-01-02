@@ -47,6 +47,7 @@ enum AIIntegrationGuide {
         ## Reading Update Results
 
         - `updateStatus: updateAvailable` is a confirmed update. With `isMajorUpgrade: true` it may need a new license; ask the user first.
+        - `updateDecision` is the user's choice: count `confirmed`; do not recommend `skipped` or `excluded` updates.
         - `candidateVersion` with `holdReason` is a higher number that was found and rejected. Do not present it as an update.
         """
     }

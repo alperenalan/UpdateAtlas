@@ -11,6 +11,17 @@ enum PackageCommandError: Error {
 }
 
 enum PackageCommandRunner {
+    /// npm is a script that looks for `node` in PATH. An app opened from Finder gets only the system folders,
+    /// so the tool's own folder comes first. It adds no trust: the tool itself already runs from there.
+    static func searchPath(for executable: String, inherited: String?) -> String {
+        let inherited = inherited ?? "/usr/bin:/bin:/usr/sbin:/sbin"
+        guard executable.hasPrefix("/") else { return inherited }
+        let folder = URL(fileURLWithPath: executable).deletingLastPathComponent().path
+        // A folder name with a colon would be read as two entries.
+        guard !folder.contains(":"), !inherited.hasPrefix(folder + ":") else { return inherited }
+        return folder + ":" + inherited
+    }
+
     static func run(executable: String, arguments: [String], timeout: TimeInterval = 20,
                     control: ScanControl, maximumOutputBytes: Int = 4 * 1024 * 1024,
                     environmentOverrides: [String: String] = [:], mergeStandardError: Bool = false,
@@ -50,7 +61,9 @@ enum PackageCommandRunner {
             close(descriptors[1]); throw PackageCommandError.failed(.unavailable)
         }
         let argv = ([executable] + arguments).map { strdup($0) } + [nil]
-        let environment = ProcessInfo.processInfo.environment.merging(environmentOverrides) { _, new in new }.map { strdup($0.key + "=" + $0.value) } + [nil]
+        var variables = ProcessInfo.processInfo.environment.merging(environmentOverrides) { _, new in new }
+        variables["PATH"] = searchPath(for: executable, inherited: variables["PATH"])
+        let environment = variables.map { strdup($0.key + "=" + $0.value) } + [nil]
         defer { argv.forEach { free($0) }; environment.forEach { free($0) } }
         var pid: pid_t = 0
         let status = argv.withUnsafeBufferPointer { argPointer in

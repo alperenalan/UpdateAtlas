@@ -50,6 +50,8 @@ enum UpdateAtlasCLI {
             Both commands print schema-versioned JSON to stdout. No updates are installed.
             candidateVersion with holdReason names a higher number that was found and rejected.
             isMajorUpgrade marks a new major version that may need a new license.
+            updateDecision says where the app lists an available update: confirmed (the only
+            ones it counts), awaitingDecision, skipped or excluded by a setting.
             Optional updateAction describes a GUI confirmation or App Store page action,
             never an installation performed by this command.
             Live progress goes to stderr in terminals; pipes remain quiet by default.
@@ -170,8 +172,8 @@ enum UpdateAtlasCLI {
             catalogWarning: snapshot.warning,
             coverage: InventoryCoverageSummary(items),
             scanDiagnostics: inventory.diagnostics + (control.hasTimedOut ? [ScanDiagnostic(source: "Scan", reason: .timedOut)] : []),
-            summary: CLIInventorySummary(inventory: items, returned: selected),
-            items: selected.map { Item($0, includePath: includePaths, personal: notes?.entry(for: $0)) }
+            summary: CLIInventorySummary(inventory: items, returned: selected, defaults: preferences),
+            items: selected.map { Item($0, includePath: includePaths, personal: notes?.entry(for: $0), defaults: preferences) }
         )
         progress.update("Preparing JSON results…")
         let resultExit = CLIContract.scanExit(diagnostics: response.scanDiagnostics,
@@ -316,6 +318,7 @@ enum UpdateAtlasCLI {
         let installedVersion: String
         let latestVersion: String?
         let updateStatus: String
+        let updateDecision: String?
         let mechanismStatus: String
         let updateMechanism: String
         let packageManager: String?
@@ -340,13 +343,14 @@ enum UpdateAtlasCLI {
         let isFavorite: Bool?
         let keptAt: String?
 
-        init(_ item: InstalledApplication, includePath: Bool, personal: LibraryNotesStore.Entry?) {
+        init(_ item: InstalledApplication, includePath: Bool, personal: LibraryNotesStore.Entry?, defaults: UserDefaults) {
             id = opaqueID(item.id)
             name = item.name
             kind = item.kind.rawValue
             installedVersion = item.displayVersion
             latestVersion = item.updateCheck.latestVersion
             updateStatus = item.updateCheck.availability.rawValue
+            updateDecision = item.updateDecision(in: defaults)?.rawValue
             mechanismStatus = item.status.rawValue
             updateMechanism = item.mechanism.rawValue
             packageManager = item.packageProvenance?.manager.rawValue

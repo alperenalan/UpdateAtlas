@@ -32,7 +32,7 @@ struct UpdateDetectionEngine: Sendable {
                 mechanismName: owner, confidence: .high,
                 evidence: [.init(title: String(localized: "Manager executable", bundle: AppL10n.bundle, locale: AppL10n.locale),
                                  detail: candidate.info["PythonInterpreter"] ?? candidate.path, level: .confirmed)],
-                parentManagerName: candidate.parentInventoryID == nil ? nil : owner,
+                parentManagerName: candidate.parentInventoryID == nil && candidate.info["PythonToolchain"] == nil ? nil : owner,
                 notes: String(localized: "This Python environment has its own installed packages. Its runtime update is owned by the named manager.", bundle: AppL10n.bundle, locale: AppL10n.locale))
         }
 
@@ -265,6 +265,16 @@ struct UpdateDetectionEngine: Sendable {
            candidate.parentManagerBundleIdentifier != nil,
            let entry = catalog.entries.first(where: { $0.match.matches(candidate) }) {
             return catalogRecord(candidate, entry: entry, revision: catalog.revision)
+        }
+
+        if candidate.bundleIdentifier == "direct-cli:claude-code",
+           candidate.parentManagerBundleIdentifier == "com.anthropic.claudefordesktop" {
+            return record(candidate, status: .managedExternally, mechanism: .externalManager,
+                mechanismName: "Claude", confidence: .high,
+                evidence: [.init(title: String(localized: "Local version metadata", bundle: AppL10n.bundle, locale: AppL10n.locale),
+                                 detail: candidate.info["DirectInstallVersionSource"] ?? candidate.path, level: .confirmed)],
+                parentManagerBundleIdentifier: "com.anthropic.claudefordesktop", parentManagerName: "Claude",
+                notes: String(localized: "Update availability and installation are owned by the parent manager.", bundle: AppL10n.bundle, locale: AppL10n.locale))
         }
 
         if let parentBundleID = candidate.parentManagerBundleIdentifier {

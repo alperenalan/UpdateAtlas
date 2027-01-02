@@ -26,6 +26,12 @@ struct PythonEnvironmentTests {
         #expect(packages.allSatisfy { $0.parentInventoryID == runtime.inventoryID })
     }
 
+    @Test func appleToolchainIsNamedByItsFolder() {
+        #expect(PackageProvenance.appleToolchainName(for: "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/x") == "Xcode")
+        #expect(PackageProvenance.appleToolchainName(for: "/Library/Developer/CommandLineTools/usr/bin/python3") == "Command Line Tools")
+        #expect(PackageProvenance.appleToolchainName(for: "/opt/homebrew/bin/python3") == nil)
+    }
+
     @Test func condaReceiptsAndPipOnlyPackagesKeepSeparateOwners() throws {
         let home = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()

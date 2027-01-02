@@ -30,7 +30,7 @@ enum SoftwarePurpose {
         ("AI agent", ["com.nousresearch.hermes", "com.nousresearch.hermes-bundled"]),
         ("Runs AI models on this Mac", [
             "com.electron.ollama", "ai.elementlabs.lmstudio", "jan.ai.app", "com.nomic.gpt4all", "com.AnythingLLM", "app.msty.Msty",
-            "ai.unsloth.studio"]),
+            "ai.unsloth.studio", "direct-cli:ollama-cli"]),
         ("Creates images with AI", [
             "com.liuliu.draw-things", "com.divamgupta.diffusionbee", "org.comfy.ComfyUI", "com.todesktop.241012ess7yxs0e"]),
         ("Turns speech into text", ["com.goodsnooze.MacWhisper", "com.superduper.superwhisper"]),
@@ -42,7 +42,9 @@ enum SoftwarePurpose {
             "com.todesktop.230313mzl4w4u92", "com.google.antigravity", "com.google.antigravity-ide", "com.sublimetext.4", "com.panic.Nova",
             "com.barebones.bbedit", "com.macromates.TextMate", "Fleet.app", "com.jetbrains.fleet"]),
         ("Text editor", ["com.coteditor.CotEditor"]),
-        ("AI coding agent", ["ai.opencode.desktop"]),
+        ("AI coding agent", [
+            "ai.opencode.desktop", "direct-cli:claude-code", "direct-cli:codex-cli", "direct-cli:opencode", "direct-cli:muse-code",
+            "direct-cli:antigravity-cli"]),
         ("Development environment", [
             "com.jetbrains.intellij", "com.jetbrains.intellij.ce", "com.jetbrains.pycharm", "com.jetbrains.pycharm.ce",
             "com.jetbrains.WebStorm", "com.jetbrains.goland", "com.jetbrains.CLion", "com.jetbrains.rustrover",
@@ -199,17 +201,32 @@ enum SoftwarePurpose {
     private static let textByIdentifier = Dictionary(
         table.flatMap { row in row.bundleIdentifiers.map { ($0.lowercased(), row.text) } }, uniquingKeysWith: { first, _ in first })
 
+    private static let gameTexts: Set<String> = [
+        "Game store and library", "Starts and manages Minecraft", "Plays games from the cloud",
+        "Plays games from another computer", "Game console emulator"
+    ]
+
+    static func isAboutGames(_ bundleIdentifier: String) -> Bool {
+        englishText(for: bundleIdentifier).map(gameTexts.contains) ?? false
+    }
+
     static func englishText(for bundleIdentifier: String) -> String? { textByIdentifier[bundleIdentifier.lowercased()] }
 }
 
 extension InstalledApplication {
-    /// What the item is for: our own words, then Homebrew's (English) description, then the publisher's category.
+    /// What the item is for: our own words, then Homebrew's (English) description.
     var purposeText: String? {
         if let known = SoftwarePurpose.englishText(for: bundleIdentifier) {
             return AppL10n.bundle.localizedString(forKey: known, value: nil, table: nil)
         }
         if let package = packageProvenance, [.homebrewCask, .homebrewFormula].contains(package.manager),
            let summary = package.summary, !summary.isEmpty { return summary }
-        return kind == .application ? localFacts.category?.title : nil
+        return nil
+    }
+
+    /// Without Homebrew's English text when the interface has another language, for rows that mix it with other facts.
+    var localizedPurposeText: String? {
+        SoftwarePurpose.englishText(for: bundleIdentifier) != nil || AppL10n.locale.language.languageCode?.identifier == "en"
+            ? purposeText : nil
     }
 }

@@ -36,6 +36,7 @@ struct AutomaticCheckNote: View {
 }
 
 struct NotificationSettingsGroup: View {
+    @ObservedObject var checks: BackgroundCheckService
     @ObservedObject private var notifications = UpdateNotificationService.shared
     @Environment(\.scenePhase) private var scenePhase
 
@@ -45,6 +46,10 @@ struct NotificationSettingsGroup: View {
                            isOn: Binding(get: { notifications.isEnabled },
                                          set: { value in Task { await notifications.setEnabled(value) } }))
             if notifications.isEnabled {
+                if !checks.isEnabled {
+                    Label(AppL10n.text("The automatic check is off, so notifications come only after you start a scan."), systemImage: "info.circle")
+                        .font(.callout).foregroundStyle(.secondary)
+                }
                 SettingsToggle(title: AppL10n.text("Play notification sound"),
                                isOn: Binding(get: { notifications.soundEnabled }, set: { notifications.soundEnabled = $0 }))
                 SettingsToggle(title: AppL10n.text("Notify for applications"),

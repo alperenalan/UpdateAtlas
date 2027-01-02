@@ -137,7 +137,7 @@ struct SettingsView: View {
                                detail: AppL10n.text("They stay in the library and are not counted."),
                                isOn: $hideSystemPythonPackages)
             }
-            NotificationSettingsGroup()
+            NotificationSettingsGroup(checks: viewModel.backgroundChecks)
         }
         .formStyle(.grouped)
     }

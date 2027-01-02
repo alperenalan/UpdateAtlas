@@ -566,7 +566,7 @@ final class AppInventoryViewModel: ObservableObject {
         let summary = coverageSummary
         return [
             "\(summary.verifiedItemCount) " + AppL10n.text("verified"),
-            "\(summary.managerOwnedItemCount) " + AppL10n.text("managed by another app"),
+            "\(summary.managerOwnedItemCount) " + AppL10n.text("updated elsewhere"),
             "\(summary.uncheckedItemCount) " + AppL10n.text("could not be checked")
         ].joined(separator: " · ")
     }
@@ -663,13 +663,47 @@ final class AppInventoryViewModel: ObservableObject {
             }
 
             let matchesCompany = selectedCompany == nil || companyName(for: application) == selectedCompany
-            let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+            let query = searchQuery
             let matchesSearch = query.isEmpty
                 || application.name.localizedCaseInsensitiveContains(query)
                 || companyName(for: application)?.localizedCaseInsensitiveContains(query) == true
                 || searchableText(of: application).contains { $0.localizedCaseInsensitiveContains(query) }
             return matchesFilter && matchesCompany && matchesSearch
         }
+    }
+
+    private var searchQuery: String { searchText.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    /// A search and a sidebar list show each match as a row of its own. Inside a closed owner a match
+    /// would be counted but not seen.
+    var isFlatList: Bool {
+        if !searchQuery.isEmpty || PersonalList.allCases.contains(where: { $0.id == selectedFilterID }) { return true }
+        return LibraryCategory.allCases.contains { $0.id == selectedFilterID }
+    }
+
+    /// Facts that no item of the open category can have, such as the last opening of a package.
+    var emptyColumns: Set<InventoryColumn> {
+        guard let category = LibraryCategory.allCases.first(where: { $0.id == selectedFilterID }) else { return [] }
+        let facts = applications.filter { LibraryCategory($0) == category }.map(\.localFacts)
+        guard !facts.isEmpty else { return [] }
+        var result = Set<InventoryColumn>()
+        if facts.allSatisfy({ $0.lastOpenedAt == nil && !$0.hasNoRecordedOpening }) { result.insert(.lastOpened) }
+        if facts.allSatisfy({ $0.addedAt == nil }) { result.insert(.added) }
+        if facts.allSatisfy({ $0.sizeBytes == nil }) { result.insert(.size) }
+        if facts.allSatisfy({ $0.category == nil }) { result.insert(.category) }
+        return result
+    }
+
+    /// What the item is for. Without a known purpose, its publisher and category say more than "Application".
+    func descriptionLine(for application: InstalledApplication, includesCategory: Bool = true) -> String? {
+        if let purpose = application.purposeText { return purpose }
+        let company = companyName(for: application)
+        let isProduct = [.application, .game, .gameClient, .commandLineTool].contains(application.kind)
+        let parts = isProduct ? [company, includesCategory ? application.localFacts.category?.title : nil]
+            : [application.kind.title, company]
+        let line = parts.compactMap { $0 }.joined(separator: " · ")
+        if !line.isEmpty { return line }
+        return application.kind == .application ? nil : application.kind.title
     }
 
     /// What people remember when the name is gone: what it is for, and what they wrote about it.
@@ -682,11 +716,11 @@ final class AppInventoryViewModel: ObservableObject {
         let selectedFilter = filters.first(where: { $0.id == selectedFilterID })?.kind
             ?? .scope(.allInOne)
         let directlyMatched = directlyMatchedApplications
+        guard !isFlatList else { return directlyMatched }
         var includedIDs = Set(directlyMatched.map(\.id))
         switch selectedFilter {
-        case .updateAvailability(.upToDate), .category, .personal:
-            // An outdated owner must not appear in Up to Date just to provide hierarchy,
-            // and a category shows exactly the items its chip counts.
+        case .updateAvailability(.upToDate):
+            // An outdated owner must not appear in Up to Date just to provide hierarchy.
             break
         default:
             for application in directlyMatched {
@@ -1105,6 +1139,37 @@ final class AppInventoryViewModel: ObservableObject {
         selectedFilterID = id
     }
 
+    /// Search belongs to the library; from another page it opens the whole library first.
+    func startSearch() {
+        if AppSection(filterID: selectedFilterID) != .library { openFilter(InventoryScope.allInOne.id) }
+        // `searchable(isPresented:)` stays true after the field loses focus, so a second ⌘F did nothing.
+        // The field of a page that has just opened needs a moment to appear.
+        Task { @MainActor in
+            for _ in 0..<20 {
+                if Self.focusSearchField() { return }
+                try? await Task.sleep(for: .milliseconds(50))
+            }
+        }
+    }
+
+    private static func focusSearchField() -> Bool {
+        let windows = [NSApp.keyWindow, NSApp.mainWindow].compactMap { $0 } + NSApp.windows.filter(\.isVisible)
+        for window in windows {
+            if let item = window.toolbar?.items.lazy.compactMap({ $0 as? NSSearchToolbarItem }).first {
+                item.beginSearchInteraction()
+                return true
+            }
+        }
+        return false
+    }
+
+    /// The lists of the sidebar, in its order, for the menu.
+    var sidebarLists: [(id: String, title: String)] {
+        [(DefaultInventoryView.updateAvailable.filterID, AppL10n.text("Updates")), ("history", AppL10n.text("History")),
+         (InventoryScope.allInOne.id, AppL10n.text("All"))]
+            + personalFilters.map { ($0.id, $0.title) } + categoryFilters.map { ($0.id, $0.title) }
+    }
+
     func showUpdateList() {
         searchText = ""
         selectedCompany = nil
@@ -1160,9 +1225,12 @@ final class AppInventoryViewModel: ObservableObject {
     }
     var skippedUpdates: [InstalledApplication] {
         sortedByName(applications.filter {
-            $0.updateCheck.availability == .updateAvailable && !$0.isExcludedFromMainUpdateList && SkippedVersions.contains($0)
+            $0.updateDecision() == .skipped
         })
     }
+
+    /// Real updates that a setting keeps out of the list and the count.
+    var excludedUpdates: [InstalledApplication] { sortedByName(applications.filter { $0.updateDecision() == .excluded }) }
 
     private func sortedByName(_ items: [InstalledApplication]) -> [InstalledApplication] {
         items.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
@@ -1193,7 +1261,7 @@ final class AppInventoryViewModel: ObservableObject {
     private var pageApplicationIDs: [String] {
         if selectedFilterID == PersonalList.unopened.id { return unopenedApplications.map(\.id) }
         guard selectedFilterID == DefaultInventoryView.updateAvailable.filterID else { return visibleTableApplicationIDs }
-        return (installableUpdates + guidedUpdates + awaitingDecision + rejectedCandidates + skippedUpdates).map(\.id)
+        return (installableUpdates + guidedUpdates + awaitingDecision + rejectedCandidates + skippedUpdates + excludedUpdates).map(\.id)
     }
 
     func showInFinder(_ application: InstalledApplication) {
@@ -1267,17 +1335,18 @@ final class AppInventoryViewModel: ObservableObject {
     }
 
     private func hierarchicalSort(_ input: [InstalledApplication]) -> [InstalledApplication] {
+        guard !isFlatList else { return input.sorted(by: ordered) }
         let inputIDs = Set(input.map(\.id))
         let roots = input.filter { application in
             guard let parent = parent(of: application) else { return true }
             return !inputIDs.contains(parent.id)
-        }.sorted(by: orderedWithBranchesFirst)
+        }.sorted(by: ordered)
 
         func appendTree(_ application: InstalledApplication, to result: inout [InstalledApplication], visited: inout Set<String>) {
             guard visited.insert(application.id).inserted else { return }
             result.append(application)
             guard expandedManagerIDs.contains(application.id) else { return }
-            for child in (childrenByParentID[application.id] ?? []).filter({ inputIDs.contains($0.id) }).sorted(by: orderedWithBranchesFirst) {
+            for child in (childrenByParentID[application.id] ?? []).filter({ inputIDs.contains($0.id) }).sorted(by: ordered) {
                 appendTree(child, to: &result, visited: &visited)
             }
         }
@@ -1286,14 +1355,6 @@ final class AppInventoryViewModel: ObservableObject {
         var visited = Set<String>()
         for root in roots { appendTree(root, to: &result, visited: &visited) }
         return result
-    }
-
-    private func orderedWithBranchesFirst(_ lhs: InstalledApplication, _ rhs: InstalledApplication) -> Bool {
-        guard !sortColumn.ranksEveryItem else { return ordered(lhs, rhs) }
-        let leftHasChildren = childrenByParentID[lhs.id]?.isEmpty == false
-        let rightHasChildren = childrenByParentID[rhs.id]?.isEmpty == false
-        if leftHasChildren != rightHasChildren { return leftHasChildren }
-        return ordered(lhs, rhs)
     }
 
     private func ordered(_ lhs: InstalledApplication, _ rhs: InstalledApplication) -> Bool {
@@ -1318,7 +1379,7 @@ final class AppInventoryViewModel: ObservableObject {
         case .installedVersion:
             comparison = VersionComparator.compare(lhs.displayVersion, rhs.displayVersion)
         case .type:
-            comparison = lhs.kind.title.localizedStandardCompare(rhs.kind.title)
+            comparison = lhs.typeTitle.localizedStandardCompare(rhs.typeTitle)
         case .parent:
             comparison = (lhs.parentManagerName ?? "").localizedStandardCompare(rhs.parentManagerName ?? "")
         case .updateMechanism:
@@ -1332,7 +1393,7 @@ final class AppInventoryViewModel: ObservableObject {
         case .latestVersion:
             comparison = VersionComparator.compare(lhs.updateCheck.latestVersion ?? "", rhs.updateCheck.latestVersion ?? "")
         case .checkSource:
-            comparison = (lhs.updateCheck.source?.title ?? "").localizedStandardCompare(rhs.updateCheck.source?.title ?? "")
+            comparison = (lhs.updateCheck.source?.plainTitle ?? "").localizedStandardCompare(rhs.updateCheck.source?.plainTitle ?? "")
         }
         if comparison == .orderedSame {
             return lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending

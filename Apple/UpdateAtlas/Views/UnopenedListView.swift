@@ -56,12 +56,12 @@ struct UnopenedListView: View {
                             Text(application.localFacts.openedAgoText).font(.callout).foregroundStyle(.secondary).lineLimit(1)
                         }
                         Spacer(minLength: 8)
-                        Button(AppL10n.text("Show again")) { viewModel.setKept(false, for: application) }
+                        Button(AppL10n.text("Show Again")) { viewModel.setKept(false, for: application) }
                             .buttonStyle(.bordered)
-                            .accessibilityLabel(AppL10n.text("Show again") + ", " + application.name)
+                            .accessibilityLabel(AppL10n.text("Show Again") + ", " + application.name)
                     }
                     .padding(.vertical, 4)
-                    .readableRow()
+                    .fullWidthRow()
                 }
             } label: {
                 ListHeader(title: AppL10n.text("Apps you keep"), note: AppL10n.text("They come back only if you open them and then leave them again."))
@@ -81,7 +81,7 @@ struct UnopenedListView: View {
             .font(.callout).foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.vertical, 8)
-            .readableRow()
+            .fullWidthRow()
             .selectionDisabled()
         }
     }
@@ -100,8 +100,8 @@ private struct UnopenedRow: View {
                     Text(application.name).font(.headline).lineLimit(1)
                     Text(application.purposeText ?? application.kind.title).foregroundStyle(.secondary).lineLimit(2)
                     if note.isEmpty {
-                        Button(AppL10n.text("Add a note")) { viewModel.editNote(of: application) }.buttonStyle(.link)
-                            .accessibilityLabel(AppL10n.text("Add a note") + ", " + application.name)
+                        Button(AppL10n.text("Add a Note")) { viewModel.editNote(of: application) }.buttonStyle(.link)
+                            .accessibilityLabel(AppL10n.text("Add a Note") + ", " + application.name)
                     } else {
                         Text(String(format: AppL10n.text("Your note: %@"), note)).lineLimit(3)
                     }
@@ -127,7 +127,7 @@ private struct UnopenedRow: View {
             .padding(.leading, 56)
         }
         .padding(.vertical, 8)
-        .readableRow()
+        .fullWidthRow()
     }
 }
 
@@ -147,7 +147,7 @@ struct RemovalControl: View {
             if fillsWidth {
                 explanation(AppL10n.text("Homebrew installed this app. Remove it with Homebrew, so that its records stay correct."))
             }
-            button(AppL10n.text("Copy remove command")) {
+            button(AppL10n.text("Copy Remove Command")) {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(command, forType: .string)
             }

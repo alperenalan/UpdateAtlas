@@ -15,7 +15,10 @@ final class CLIInventoryQueryTests: XCTestCase {
         let selected = try query.selectedItems(in: inventory)
         XCTAssertEqual(selected.map(\.id), [game.id])
         XCTAssertEqual(inventory.count, 5)
-        let summary = CLIInventorySummary(inventory: inventory, returned: selected)
+        let suite = testSettingsName("CLIInventorySummary")
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let summary = CLIInventorySummary(inventory: inventory, returned: selected, defaults: defaults)
         XCTAssertEqual(summary.inventoryItemCount, 5)
         XCTAssertEqual(summary.returnedItemCount, 1)
         XCTAssertEqual(summary.availableUpdateCount, 2)
@@ -24,7 +27,32 @@ final class CLIInventoryQueryTests: XCTestCase {
         XCTAssertEqual(summary.checkFailedCount, 1)
         let encoded = try JSONSerialization.jsonObject(with: JSONEncoder().encode(summary)) as! [String: Int]
         XCTAssertEqual(encoded, ["inventoryItemCount": 5, "returnedItemCount": 1, "availableUpdateCount": 2,
-                                 "returnedUpdateCount": 1, "sourcePendingCount": 1, "checkFailedCount": 1])
+                                 "returnedUpdateCount": 1, "sourcePendingCount": 1, "checkFailedCount": 1,
+                                 "confirmedUpdateCount": 2, "awaitingDecisionCount": 0, "skippedUpdateCount": 0,
+                                 "excludedUpdateCount": 0])
+    }
+
+    /// The CLI reports the same number as the app and names the updates that the app lists apart.
+    func testSummarySplitsAvailableUpdatesLikeTheApp() throws {
+        let suite = testSettingsName("CLIInventorySummarySplit")
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        func update(_ id: String, latest: String, isMajor: Bool = false) -> InstalledApplication {
+            var application = item(id)
+            application.updateCheck = UpdateCheckResult(availability: .updateAvailable, installedVersion: "1.0", latestVersion: latest,
+                                                        checkedAt: nil, source: nil, detail: "")
+            application.updateCheck.isMajorUpgrade = isMajor
+            return application
+        }
+        let inventory = [update("ready", latest: "1.1"), update("major", latest: "2.0", isMajor: true), update("skipped", latest: "1.2")]
+        SkippedVersions.skip(inventory[2], in: defaults)
+        XCTAssertEqual(inventory.map { $0.updateDecision(in: defaults) }, [.confirmed, .awaitingDecision, .skipped])
+        let summary = CLIInventorySummary(inventory: inventory, returned: inventory, defaults: defaults)
+        XCTAssertEqual(summary.availableUpdateCount, 3)
+        XCTAssertEqual([summary.confirmedUpdateCount, summary.awaitingDecisionCount, summary.skippedUpdateCount, summary.excludedUpdateCount],
+                       [1, 1, 1, 0])
+        defaults.set(false, forKey: UpdateEvidenceSettings.separateMajorUpgradesKey)
+        XCTAssertEqual(inventory[1].updateDecision(in: defaults), .confirmed)
     }
 
     func testChildrenOnlyTraversesGrandchildrenAndLegacyBundleOwnership() throws {

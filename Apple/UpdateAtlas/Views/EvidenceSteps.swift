@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The state of one item in the words of the list and the inspector.
 enum ItemStatus: Equatable {
-    case confirmed, awaitingDecision, skipped, current, managed, checking, unchecked
+    case confirmed, awaitingDecision, skipped, current, managed, managedBySystem, updatedElsewhere, checking, unchecked
 
     enum Tone { case accent, attention, good, neutral
         var color: Color {
@@ -20,7 +20,9 @@ enum ItemStatus: Equatable {
         case .updateAvailable:
             self = SkippedVersions.contains(application) ? .skipped : application.isAwaitingDecision ? .awaitingDecision : .confirmed
         case .upToDate: self = .current
-        case .managedExternally, .managedBySystem: self = .managed
+        // Steam or a skills folder has no app above it, so "another app" would be wrong.
+        case .managedExternally: self = application.parentManagerName == nil ? .updatedElsewhere : .managed
+        case .managedBySystem: self = .managedBySystem
         case .checking: self = .checking
         case .notChecked, .checkFailed, .sourcePending: self = .unchecked
         }
@@ -33,6 +35,8 @@ enum ItemStatus: Equatable {
         case .skipped: AppL10n.text("Skipped")
         case .current: AppL10n.text("Up to Date")
         case .managed: AppL10n.text("Managed by another app")
+        case .managedBySystem: AppL10n.text("Managed by macOS")
+        case .updatedElsewhere: AppL10n.text("Updated elsewhere")
         case .checking: AppL10n.text("Checking…")
         case .unchecked: AppL10n.text("Could not be checked")
         }
@@ -45,7 +49,7 @@ enum ItemStatus: Equatable {
         case .confirmed: .accent
         case .awaitingDecision: .attention
         case .current: .good
-        case .skipped, .managed, .checking, .unchecked: .neutral
+        case .skipped, .managed, .managedBySystem, .updatedElsewhere, .checking, .unchecked: .neutral
         }
     }
 
@@ -142,7 +146,7 @@ struct EvidenceStepRow: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Image(systemName: symbol).foregroundStyle(color).accessibilityHidden(true)
+            Image(systemName: symbol).foregroundStyle(color).frame(width: 18).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(step.id).font(.callout).foregroundStyle(.secondary)
                 Text(step.value).fontWeight(.medium).textSelection(.enabled)
@@ -152,6 +156,9 @@ struct EvidenceStepRow: View {
             }
             .fixedSize(horizontal: false, vertical: true)
         }
+        // A form centres a narrow row; every step starts at the same edge.
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 3)
         .accessibilityElement(children: .combine)
     }
 

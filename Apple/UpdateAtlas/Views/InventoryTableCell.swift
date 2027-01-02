@@ -36,13 +36,13 @@ struct InventoryTableCell: View {
                     } label: {
                         Image(systemName: expanded ? "chevron.down" : "chevron.right")
                             .font(.caption)
-                            .frame(width: 18, height: 36)
+                            .frame(width: 18, height: 34)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(String(localized: "Managed items:", bundle: AppL10n.bundle, locale: AppL10n.locale) + " " + app.name)
                     .accessibilityValue(expanded ? String(localized: "Expanded", bundle: AppL10n.bundle, locale: AppL10n.locale) : String(localized: "Collapsed", bundle: AppL10n.bundle, locale: AppL10n.locale))
-                } else { Color.clear.frame(width: 18, height: 36) }
+                } else { Color.clear.frame(width: 18, height: 34) }
                 ApplicationIcon(application: app, size: isSpacious ? 30 : 26).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(spacing: 5) {
@@ -55,8 +55,10 @@ struct InventoryTableCell: View {
                             ChannelBadge(channel: app.releaseChannel, compact: true)
                         }
                     }
-                    Text(subtitle(app)).font(isSpacious ? .caption : .caption2)
-                        .foregroundStyle(.secondary).lineLimit(1)
+                    if let subtitle = subtitle(app) {
+                        Text(subtitle).font(isSpacious ? .caption : .caption2)
+                            .foregroundStyle(.secondary).lineLimit(1)
+                    }
                 }
                 .layoutPriority(1)
                 Spacer(minLength: 4)
@@ -68,7 +70,7 @@ struct InventoryTableCell: View {
                 .stateColor(app.isConfirmedUpdate ? .accentColor : .secondary)
                 .lineLimit(1).truncationMode(.middle)
         case .checkSource:
-            Text(app.updateCheck.source?.title ?? "—").foregroundStyle(.secondary).lineLimit(1)
+            Text(app.updateCheck.source?.plainTitle ?? "—").foregroundStyle(.secondary).lineLimit(1)
         case .company:
             if let company = viewModel.companyName(for: app) {
                 Label {
@@ -87,7 +89,7 @@ struct InventoryTableCell: View {
             Text(app.localFacts.sizeText).monospacedDigit().foregroundStyle(.secondary).lineLimit(1)
         case .category:
             Text(app.localFacts.category?.title ?? "—").foregroundStyle(.secondary).lineLimit(1)
-        case .type: Text(app.kind.title).lineLimit(1)
+        case .type: Text(app.typeTitle).lineLimit(1)
         case .parent: Text(app.parentManagerName ?? "—").lineLimit(1)
         case .updateMechanism:
             if app.mechanism == .appStore {
@@ -117,14 +119,13 @@ struct InventoryTableCell: View {
         }
     }
 
-    /// What the item is for. An item without a known purpose says what kind it is and who manages it.
-    private func subtitle(_ app: InstalledApplication) -> String {
-        if let purpose = app.purposeText {
-            return [purpose, app.packageProvenance?.environmentLabel].compactMap { $0 }.joined(separator: " · ")
-        }
-        var parts = [app.kind.title]
-        if let manager = app.parentManagerName { parts.append(String(localized: "Managed by", bundle: AppL10n.bundle, locale: AppL10n.locale) + " " + manager) }
-        if let environment = app.packageProvenance?.environmentLabel { parts.append(environment) }
-        return parts.joined(separator: " · ")
+    /// What the item is for, and whose copy it is where the list does not show its owner above it.
+    private func subtitle(_ app: InstalledApplication) -> String? {
+        let owner = viewModel.isFlatList
+            ? app.parentManagerName.map { String(localized: "Managed by", bundle: AppL10n.bundle, locale: AppL10n.locale) + " " + $0 } : nil
+        let showsCategory = !viewModel.visibleColumns.contains(.category)
+        let parts = [viewModel.descriptionLine(for: app, includesCategory: showsCategory),
+                     app.packageProvenance?.environmentLabel ?? owner].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 }

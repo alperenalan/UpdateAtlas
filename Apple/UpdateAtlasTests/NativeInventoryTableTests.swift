@@ -71,19 +71,36 @@ final class NativeInventoryTableTests: XCTestCase {
     }
 
     @MainActor
+    func testColumnsWithoutFactsHideWithoutChangingTheSavedChoice() {
+        preservingPreferences {
+            let model = model([application("one")])
+            model.visibleColumns = [.name, .updateStatus, .size]
+            let coordinator = NativeInventoryTable.Coordinator(viewModel: model)
+            let table = coordinator.makeScrollView().documentView as! NSTableView
+            let size = table.tableColumns.first { $0.identifier.rawValue == InventoryColumn.size.rawValue }!
+            XCTAssertTrue(model.emptyColumns.isEmpty)
+            XCTAssertFalse(size.isHidden)
+            model.selectedFilterID = LibraryCategory(model.applications[0]).id
+            coordinator.update(from: model)
+            XCTAssertTrue(size.isHidden)
+            XCTAssertTrue(model.visibleColumns.contains(.size))
+        }
+    }
+
+    @MainActor
     func testRowDensityFollowsAvailableDetailWidth() {
         preservingPreferences {
             let model = model([application("one")])
             let coordinator = NativeInventoryTable.Coordinator(viewModel: model, availableWidth: 900)
             let scroll = coordinator.makeScrollView()
             let table = scroll.documentView as! NSTableView
-            XCTAssertEqual(InventoryTableLayout(availableWidth: 900).rowHeight, 46)
+            XCTAssertEqual(InventoryTableLayout(availableWidth: 900).rowHeight, 40)
             XCTAssertFalse(InventoryTableLayout(availableWidth: 900).isSpacious)
             coordinator.update(from: model, availableWidth: 1_600)
-            XCTAssertEqual(table.rowHeight, 64)
+            XCTAssertEqual(table.rowHeight, 46)
             XCTAssertTrue(InventoryTableLayout(availableWidth: 1_600).isSpacious)
             coordinator.update(from: model, availableWidth: 900)
-            XCTAssertEqual(table.rowHeight, 46)
+            XCTAssertEqual(table.rowHeight, 40)
         }
     }
 

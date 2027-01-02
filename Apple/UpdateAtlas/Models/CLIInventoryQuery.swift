@@ -121,8 +121,18 @@ struct CLIInventorySummary: Codable, Equatable {
     let returnedUpdateCount: Int
     let sourcePendingCount: Int
     let checkFailedCount: Int
+    /// The parts of `availableUpdateCount`; the app counts only the first.
+    let confirmedUpdateCount: Int
+    let awaitingDecisionCount: Int
+    let skippedUpdateCount: Int
+    let excludedUpdateCount: Int
 
-    init(inventory: [InstalledApplication], returned: [InstalledApplication]) {
+    init(inventory: [InstalledApplication], returned: [InstalledApplication], defaults: UserDefaults = .standard) {
+        let decisions = Dictionary(grouping: inventory.compactMap { $0.updateDecision(in: defaults) }, by: { $0 }).mapValues(\.count)
+        confirmedUpdateCount = decisions[.confirmed, default: 0]
+        awaitingDecisionCount = decisions[.awaitingDecision, default: 0]
+        skippedUpdateCount = decisions[.skipped, default: 0]
+        excludedUpdateCount = decisions[.excluded, default: 0]
         inventoryItemCount = inventory.count
         returnedItemCount = returned.count
         availableUpdateCount = inventory.filter { $0.updateCheck.availability == .updateAvailable }.count

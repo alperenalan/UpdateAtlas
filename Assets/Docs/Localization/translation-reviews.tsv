@@ -19564,3 +19564,239 @@ app:It is downloaded from the publisher’s address.	ru	c0afc6e7a50aa557	38accaf
 app:It is downloaded from the publisher’s address.	ru	c0afc6e7a50aa557	38accaf0624dcb48	openai:codex	2026-12-31	ok	
 app:It is downloaded from the publisher’s address.	ru	46bdcb8600385a7b	38accaf0624dcb48	google:gemini-4-neon-high	2026-12-31	ok	
 app:It is downloaded from the publisher’s address.	ru	46bdcb8600385a7b	38accaf0624dcb48	openai:codex	2026-12-31	ok	
+app:About its updates	tr	801e814c9c784ea1	e0cdb13ba79219e8	google:gemini-4-neon-high	2027-01-02	ok	
+app:Add a Note	tr	c9d8cf081436a1fb	c1c718f3954b5edd	google:gemini-4-neon-high	2027-01-02	ok	
+app:Check and Update…	tr	3455f3e60e3bbdf8	a34ef97f634fac0b	google:gemini-4-neon-high	2027-01-02	ok	
+app:Copy Command	tr	7848cd09feb5e16f	3bdd0fd90f741a1f	google:gemini-4-neon-high	2027-01-02	ok	
+app:Copy Remove Command	tr	16a2fa655dd75e0c	b3edda33fdeb48d7	google:gemini-4-neon-high	2027-01-02	ok	
+app:Find…	tr	96d396049646b388	a7b1a1eb057368ed	google:gemini-4-neon-high	2027-01-02	ok	
+app:Left out by your settings	tr	31e5ddc6c6f81543	681769785bf8d332	google:gemini-4-neon-high	2027-01-02	ok	
+app:Managed by	tr	72cfc11f7b78dd6b	86fa68de4f6954d8	google:gemini-4-neon-high	2027-01-02	ok	
+app:Open App Store	tr	ce8d029c4ea9447d	8ae1f301f2339785	google:gemini-4-neon-high	2027-01-02	ok	
+app:Release Notes	tr	e5efc5e34d03a966	bd4702c187a9a655	google:gemini-4-neon-high	2027-01-02	ok	
+app:Report a False Update	tr	96888ef3aecb7fc6	28f729d3f9dfb78d	google:gemini-4-neon-high	2027-01-02	ok	
+app:Show Again	tr	bf81cc1ecd2082ff	15200012737d7620	google:gemini-4-neon-high	2027-01-02	ok	
+app:Skip %@	tr	f1d5088317fa1706	dfa8db7de120ee58	google:gemini-4-neon-high	2027-01-02	ok	
+app:Skip This Version	tr	56f195c6c049fb23	ca749c9898d115f1	google:gemini-4-neon-high	2027-01-02	ok	
+app:System Python packages. They stay in the library and are not counted.	tr	c9a2c1a4b757f5d5	15c0de9144a66986	google:gemini-4-neon-high	2027-01-02	ok	
+app:The automatic check is off, so notifications come only after you start a scan.	tr	bd359dbe689e3ce1	967f4798c02071e0	google:gemini-4-neon-high	2027-01-02	ok	
+app:Update Atlas only reads the list. It never starts Docker or changes anything in it.	tr	478db222bf695622	3b9459e75331f42b	google:gemini-4-neon-high	2027-01-02	ok	
+app:Updated elsewhere	tr	b3b07dfb7c668229	382886108a2fc1d4	google:gemini-4-neon-high	2027-01-02	ok	
+app:Your Applications folders are always scanned. Add others here, also on external disks.	tr	808b6aff31432823	93fdcbd5c478b635	google:gemini-4-neon-high	2027-01-02	ok	
+app:updated elsewhere	tr	f903c0a52edce8bb	2cf77d311370aebd	google:gemini-4-neon-high	2027-01-02	fix	"[C21] öge başka kaynaktan güncellenir — Official TDK Turkish spelling is ""öge"", not ""öğe"" (especially given strict TDK orthography like ""dâhil"" elsewhere in this batch; only retain ""öğe"" if the app intentionally follows Apple's legacy macOS glossary everywhere)."
+app:About its updates	tr	801e814c9c784ea1	e0cdb13ba79219e8	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Add a Note	tr	c9d8cf081436a1fb	c1c718f3954b5edd	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Check and Update…	tr	3455f3e60e3bbdf8	a34ef97f634fac0b	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Copy Command	tr	7848cd09feb5e16f	3bdd0fd90f741a1f	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Copy Remove Command	tr	16a2fa655dd75e0c	b3edda33fdeb48d7	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Find…	tr	96d396049646b388	a7b1a1eb057368ed	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Left out by your settings	tr	31e5ddc6c6f81543	681769785bf8d332	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Managed by	tr	72cfc11f7b78dd6b	86fa68de4f6954d8	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Open App Store	tr	ce8d029c4ea9447d	8ae1f301f2339785	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Release Notes	tr	e5efc5e34d03a966	bd4702c187a9a655	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Report a False Update	tr	96888ef3aecb7fc6	28f729d3f9dfb78d	openai:gpt-6.2-astra	2027-01-02	fix	[C21] Hatalı Güncelleme Tespitini Bildir
+app:Show Again	tr	bf81cc1ecd2082ff	15200012737d7620	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Skip %@	tr	f1d5088317fa1706	dfa8db7de120ee58	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Skip This Version	tr	56f195c6c049fb23	ca749c9898d115f1	openai:gpt-6.2-astra	2027-01-02	ok	
+app:System Python packages. They stay in the library and are not counted.	tr	c9a2c1a4b757f5d5	15c0de9144a66986	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The automatic check is off, so notifications come only after you start a scan.	tr	bd359dbe689e3ce1	967f4798c02071e0	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Update Atlas only reads the list. It never starts Docker or changes anything in it.	tr	478db222bf695622	3b9459e75331f42b	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Updated elsewhere	tr	b3b07dfb7c668229	382886108a2fc1d4	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Your Applications folders are always scanned. Add others here, also on external disks.	tr	808b6aff31432823	93fdcbd5c478b635	openai:gpt-6.2-astra	2027-01-02	ok	
+app:updated elsewhere	tr	f903c0a52edce8bb	2cf77d311370aebd	openai:gpt-6.2-astra	2027-01-02	ok	
+app:About its updates	ru	2b5f405941a84c59	e0cdb13ba79219e8	google:gemini-4-neon-high	2027-01-02	ok	
+app:Add a Note	ru	c6e28cc455be70e4	c1c718f3954b5edd	google:gemini-4-neon-high	2027-01-02	ok	
+app:Check and Update…	ru	4b5b85378f261b80	a34ef97f634fac0b	google:gemini-4-neon-high	2027-01-02	ok	
+app:Copy Command	ru	4874c92883fa0b9f	3bdd0fd90f741a1f	google:gemini-4-neon-high	2027-01-02	ok	
+app:Copy Remove Command	ru	5545cba55ef8865e	b3edda33fdeb48d7	google:gemini-4-neon-high	2027-01-02	ok	
+app:Find…	ru	7990d8132603b7a9	a7b1a1eb057368ed	google:gemini-4-neon-high	2027-01-02	ok	
+app:Left out by your settings	ru	b9da8140e8d5b3e1	681769785bf8d332	google:gemini-4-neon-high	2027-01-02	ok	
+app:Release Notes	ru	16db92d750dac41e	bd4702c187a9a655	google:gemini-4-neon-high	2027-01-02	ok	
+app:Report a False Update	ru	7bcd54ed6f6cc6c8	28f729d3f9dfb78d	google:gemini-4-neon-high	2027-01-02	ok	
+app:Show Again	ru	bb56bcac7f332251	15200012737d7620	google:gemini-4-neon-high	2027-01-02	ok	
+app:Skip This Version	ru	c25b9effddf800ea	ca749c9898d115f1	google:gemini-4-neon-high	2027-01-02	ok	
+app:System Python packages. They stay in the library and are not counted.	ru	770acb02725802f2	15c0de9144a66986	google:gemini-4-neon-high	2027-01-02	ok	
+app:The automatic check is off, so notifications come only after you start a scan.	ru	10017386120aa648	967f4798c02071e0	google:gemini-4-neon-high	2027-01-02	ok	
+app:Update Atlas only reads the list. It never starts Docker or changes anything in it.	ru	76d80edfa89f4f2b	3b9459e75331f42b	google:gemini-4-neon-high	2027-01-02	ok	
+app:Updated elsewhere	ru	c4e0573e35a4f29f	382886108a2fc1d4	google:gemini-4-neon-high	2027-01-02	ok	
+app:Your Applications folders are always scanned. Add others here, also on external disks.	ru	a72bc90161be0cd6	93fdcbd5c478b635	google:gemini-4-neon-high	2027-01-02	ok	
+app:updated elsewhere	ru	b9b4eea2acd391b5	2cf77d311370aebd	google:gemini-4-neon-high	2027-01-02	fix	[C22] с обновлением вне Update Atlas — «с обновлениями из других источников» can be misread in a summary count as items that currently have pending updates from other sources and drifts from «Обновляется вне Update Atlas»; singular «с обновлением вне Update Atlas» conveys the update mechanism clearly, matches id 14, and stays grammatically invariant after any count.
+app:About its updates	ru	2b5f405941a84c59	e0cdb13ba79219e8	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Add a Note	ru	c6e28cc455be70e4	c1c718f3954b5edd	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Check and Update…	ru	4b5b85378f261b80	a34ef97f634fac0b	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Copy Command	ru	4874c92883fa0b9f	3bdd0fd90f741a1f	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Copy Remove Command	ru	5545cba55ef8865e	b3edda33fdeb48d7	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Find…	ru	7990d8132603b7a9	a7b1a1eb057368ed	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Left out by your settings	ru	b9da8140e8d5b3e1	681769785bf8d332	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Release Notes	ru	16db92d750dac41e	bd4702c187a9a655	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Report a False Update	ru	7bcd54ed6f6cc6c8	28f729d3f9dfb78d	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Show Again	ru	bb56bcac7f332251	15200012737d7620	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Skip This Version	ru	c25b9effddf800ea	ca749c9898d115f1	openai:gpt-6.2-astra	2027-01-02	ok	
+app:System Python packages. They stay in the library and are not counted.	ru	770acb02725802f2	15c0de9144a66986	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The automatic check is off, so notifications come only after you start a scan.	ru	10017386120aa648	967f4798c02071e0	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Update Atlas only reads the list. It never starts Docker or changes anything in it.	ru	76d80edfa89f4f2b	3b9459e75331f42b	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Updated elsewhere	ru	c4e0573e35a4f29f	382886108a2fc1d4	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Your Applications folders are always scanned. Add others here, also on external disks.	ru	a72bc90161be0cd6	93fdcbd5c478b635	openai:gpt-6.2-astra	2027-01-02	ok	
+app:updated elsewhere	ru	b9b4eea2acd391b5	2cf77d311370aebd	openai:gpt-6.2-astra	2027-01-02	fix	[C22] — обновление вне Update Atlas
+app:About its updates	de	980e31954599fc3e	e0cdb13ba79219e8	google:gemini-4-neon-high	2027-01-02	fix	"[C23] Informationen zu den Updates (""Zu den Updates"" reads like a navigation link ""Go to Updates"" in a macOS app UI rather than a section heading meaning ""About its updates"".)"
+app:Add a Note	de	4f07f41aac5aef98	c1c718f3954b5edd	google:gemini-4-neon-high	2027-01-02	ok	
+app:Check and Update…	de	0f19ff279185c1e7	a34ef97f634fac0b	google:gemini-4-neon-high	2027-01-02	ok	
+app:Copy Command	de	6f51c38edddfdc94	3bdd0fd90f741a1f	google:gemini-4-neon-high	2027-01-02	ok	
+app:Copy Remove Command	de	c61901619f9dd28f	b3edda33fdeb48d7	google:gemini-4-neon-high	2027-01-02	ok	
+app:Find…	de	51942c20d177a28d	a7b1a1eb057368ed	google:gemini-4-neon-high	2027-01-02	ok	
+app:Left out by your settings	de	97fb34f05b4ff198	681769785bf8d332	google:gemini-4-neon-high	2027-01-02	ok	
+app:Release Notes	de	f8237b88233a8144	bd4702c187a9a655	google:gemini-4-neon-high	2027-01-02	ok	
+app:Report a False Update	de	8d992c709be1ae2d	28f729d3f9dfb78d	google:gemini-4-neon-high	2027-01-02	ok	
+app:Show Again	de	46e0519de58df4a6	15200012737d7620	google:gemini-4-neon-high	2027-01-02	ok	
+app:Skip This Version	de	0896037ce66a77f6	ca749c9898d115f1	google:gemini-4-neon-high	2027-01-02	ok	
+app:System Python packages. They stay in the library and are not counted.	de	8fef3d9b2716b2ae	15c0de9144a66986	google:gemini-4-neon-high	2027-01-02	ok	
+app:The automatic check is off, so notifications come only after you start a scan.	de	715bb17dcbaf1ec7	967f4798c02071e0	google:gemini-4-neon-high	2027-01-02	ok	
+app:Update Atlas only reads the list. It never starts Docker or changes anything in it.	de	c3263ef519924636	3b9459e75331f42b	google:gemini-4-neon-high	2027-01-02	fix	"[C23] Update Atlas liest nur die Liste. Die App startet Docker nie und ändert dort nichts. (""Es"" referring back to ""Update Atlas"" sounds like a calque of English ""It"" and clashes with masculine ""der Atlas""; ""Die App"" is natural German.)"
+app:Updated elsewhere	de	8b813331a46a199e	382886108a2fc1d4	google:gemini-4-neon-high	2027-01-02	ok	
+app:Your Applications folders are always scanned. Add others here, also on external disks.	de	88553994688dcf09	93fdcbd5c478b635	google:gemini-4-neon-high	2027-01-02	ok	
+app:updated elsewhere	de	c39161401325637b	2cf77d311370aebd	google:gemini-4-neon-high	2027-01-02	ok	
+app:About its updates	de	980e31954599fc3e	e0cdb13ba79219e8	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Add a Note	de	4f07f41aac5aef98	c1c718f3954b5edd	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Check and Update…	de	0f19ff279185c1e7	a34ef97f634fac0b	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Copy Command	de	6f51c38edddfdc94	3bdd0fd90f741a1f	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Copy Remove Command	de	c61901619f9dd28f	b3edda33fdeb48d7	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Find…	de	51942c20d177a28d	a7b1a1eb057368ed	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Left out by your settings	de	97fb34f05b4ff198	681769785bf8d332	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Release Notes	de	f8237b88233a8144	bd4702c187a9a655	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Report a False Update	de	8d992c709be1ae2d	28f729d3f9dfb78d	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Show Again	de	46e0519de58df4a6	15200012737d7620	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Skip This Version	de	0896037ce66a77f6	ca749c9898d115f1	openai:gpt-6.2-astra	2027-01-02	ok	
+app:System Python packages. They stay in the library and are not counted.	de	8fef3d9b2716b2ae	15c0de9144a66986	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The automatic check is off, so notifications come only after you start a scan.	de	715bb17dcbaf1ec7	967f4798c02071e0	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Update Atlas only reads the list. It never starts Docker or changes anything in it.	de	c3263ef519924636	3b9459e75331f42b	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Updated elsewhere	de	8b813331a46a199e	382886108a2fc1d4	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Your Applications folders are always scanned. Add others here, also on external disks.	de	88553994688dcf09	93fdcbd5c478b635	openai:gpt-6.2-astra	2027-01-02	ok	
+app:updated elsewhere	de	c39161401325637b	2cf77d311370aebd	openai:gpt-6.2-astra	2027-01-02	fix	[C22] mit externer Aktualisierung
+app:About its updates	fr	a0f57dc73befda73	e0cdb13ba79219e8	google:gemini-4-neon-high	2027-01-02	ok	
+app:Add a Note	fr	88595eb5c91420ef	c1c718f3954b5edd	google:gemini-4-neon-high	2027-01-02	ok	
+app:Check and Update…	fr	e1060213019c4124	a34ef97f634fac0b	google:gemini-4-neon-high	2027-01-02	ok	
+app:Copy Command	fr	7169cc175d94e812	3bdd0fd90f741a1f	google:gemini-4-neon-high	2027-01-02	ok	
+app:Copy Remove Command	fr	b27c2855d3432d69	b3edda33fdeb48d7	google:gemini-4-neon-high	2027-01-02	ok	
+app:Find…	fr	2bd604574ca4590d	a7b1a1eb057368ed	google:gemini-4-neon-high	2027-01-02	ok	
+app:Left out by your settings	fr	b29bc928f5cc9537	681769785bf8d332	google:gemini-4-neon-high	2027-01-02	ok	
+app:Release Notes	fr	8191a9655f356695	bd4702c187a9a655	google:gemini-4-neon-high	2027-01-02	ok	
+app:Report a False Update	fr	6b93e450c9d91d1d	28f729d3f9dfb78d	google:gemini-4-neon-high	2027-01-02	ok	
+app:Show Again	fr	2b435a5a0cbfb184	15200012737d7620	google:gemini-4-neon-high	2027-01-02	ok	
+app:Skip This Version	fr	ea2bd67360b26fc8	ca749c9898d115f1	google:gemini-4-neon-high	2027-01-02	ok	
+app:System Python packages. They stay in the library and are not counted.	fr	f87413b64e89a6e5	15c0de9144a66986	google:gemini-4-neon-high	2027-01-02	ok	
+app:The automatic check is off, so notifications come only after you start a scan.	fr	f9cfad9880b3339c	967f4798c02071e0	google:gemini-4-neon-high	2027-01-02	ok	
+app:Update Atlas only reads the list. It never starts Docker or changes anything in it.	fr	e597c2131974b7a2	3b9459e75331f42b	google:gemini-4-neon-high	2027-01-02	ok	
+app:Updated elsewhere	fr	05619559da1e147b	382886108a2fc1d4	google:gemini-4-neon-high	2027-01-02	ok	
+app:Your Applications folders are always scanned. Add others here, also on external disks.	fr	ddf10bdf5928697c	93fdcbd5c478b635	google:gemini-4-neon-high	2027-01-02	ok	
+app:updated elsewhere	fr	d76cd4163b1e46a1	2cf77d311370aebd	google:gemini-4-neon-high	2027-01-02	fix	[C21, C23] mis à jour ailleurs — After a bare number (e.g. « 80 »), « dont » has no nominal antecedent and the relative clause is overly heavy in a compact summary count; « mis à jour ailleurs » is natural, concise, and invariable in masculine singular and plural.
+app:About its updates	fr	a0f57dc73befda73	e0cdb13ba79219e8	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Add a Note	fr	88595eb5c91420ef	c1c718f3954b5edd	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Check and Update…	fr	e1060213019c4124	a34ef97f634fac0b	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Copy Command	fr	7169cc175d94e812	3bdd0fd90f741a1f	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Copy Remove Command	fr	b27c2855d3432d69	b3edda33fdeb48d7	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Find…	fr	2bd604574ca4590d	a7b1a1eb057368ed	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Left out by your settings	fr	b29bc928f5cc9537	681769785bf8d332	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Release Notes	fr	8191a9655f356695	bd4702c187a9a655	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Report a False Update	fr	6b93e450c9d91d1d	28f729d3f9dfb78d	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Show Again	fr	2b435a5a0cbfb184	15200012737d7620	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Skip This Version	fr	ea2bd67360b26fc8	ca749c9898d115f1	openai:gpt-6.2-astra	2027-01-02	ok	
+app:System Python packages. They stay in the library and are not counted.	fr	f87413b64e89a6e5	15c0de9144a66986	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The automatic check is off, so notifications come only after you start a scan.	fr	f9cfad9880b3339c	967f4798c02071e0	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Update Atlas only reads the list. It never starts Docker or changes anything in it.	fr	e597c2131974b7a2	3b9459e75331f42b	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Updated elsewhere	fr	05619559da1e147b	382886108a2fc1d4	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Your Applications folders are always scanned. Add others here, also on external disks.	fr	ddf10bdf5928697c	93fdcbd5c478b635	openai:gpt-6.2-astra	2027-01-02	ok	
+app:updated elsewhere	fr	d76cd4163b1e46a1	2cf77d311370aebd	openai:gpt-6.2-astra	2027-01-02	ok	
+app:About its updates	zh-Hans	ca6b9fda0b626c2e	e0cdb13ba79219e8	google:gemini-4-neon-high	2027-01-02	ok	
+app:Add a Note	zh-Hans	7378abf1f5acc797	c1c718f3954b5edd	google:gemini-4-neon-high	2027-01-02	ok	
+app:Check and Update…	zh-Hans	4e4a097d0968e75b	a34ef97f634fac0b	google:gemini-4-neon-high	2027-01-02	ok	
+app:Copy Command	zh-Hans	605c82dd96bc6ce0	3bdd0fd90f741a1f	google:gemini-4-neon-high	2027-01-02	ok	
+app:Copy Remove Command	zh-Hans	ece8621643227ba5	b3edda33fdeb48d7	google:gemini-4-neon-high	2027-01-02	ok	
+app:Find…	zh-Hans	a4aeb6f9f807dcbb	a7b1a1eb057368ed	google:gemini-4-neon-high	2027-01-02	ok	
+app:Left out by your settings	zh-Hans	6f68fb0f6ac2cbf8	681769785bf8d332	google:gemini-4-neon-high	2027-01-02	ok	
+app:Managed by	zh-Hans	2cf0c4bac0655592	86fa68de4f6954d8	google:gemini-4-neon-high	2027-01-02	ok	
+app:Release Notes	zh-Hans	a596c619e4b80347	bd4702c187a9a655	google:gemini-4-neon-high	2027-01-02	ok	
+app:Report a False Update	zh-Hans	400229cdffa535f6	28f729d3f9dfb78d	google:gemini-4-neon-high	2027-01-02	ok	
+app:Show Again	zh-Hans	4110138c6c476fef	15200012737d7620	google:gemini-4-neon-high	2027-01-02	ok	
+app:Skip This Version	zh-Hans	ac134aa4c0718e4c	ca749c9898d115f1	google:gemini-4-neon-high	2027-01-02	ok	
+app:System Python packages. They stay in the library and are not counted.	zh-Hans	0e4cbc25b2afc340	15c0de9144a66986	google:gemini-4-neon-high	2027-01-02	ok	
+app:The automatic check is off, so notifications come only after you start a scan.	zh-Hans	8ea32a97b5c3d665	967f4798c02071e0	google:gemini-4-neon-high	2027-01-02	ok	
+app:Update Atlas only reads the list. It never starts Docker or changes anything in it.	zh-Hans	440e6629fab8adc1	3b9459e75331f42b	google:gemini-4-neon-high	2027-01-02	ok	
+app:Updated elsewhere	zh-Hans	60109f4263a307bf	382886108a2fc1d4	google:gemini-4-neon-high	2027-01-02	ok	
+app:Your Applications folders are always scanned. Add others here, also on external disks.	zh-Hans	d00c63c1798ac57d	93fdcbd5c478b635	google:gemini-4-neon-high	2027-01-02	ok	
+app:updated elsewhere	zh-Hans	306d5e5cdb93b543	2cf77d311370aebd	google:gemini-4-neon-high	2027-01-02	ok	
+app:About its updates	zh-Hans	ca6b9fda0b626c2e	e0cdb13ba79219e8	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Add a Note	zh-Hans	7378abf1f5acc797	c1c718f3954b5edd	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Check and Update…	zh-Hans	4e4a097d0968e75b	a34ef97f634fac0b	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Copy Command	zh-Hans	605c82dd96bc6ce0	3bdd0fd90f741a1f	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Copy Remove Command	zh-Hans	ece8621643227ba5	b3edda33fdeb48d7	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Find…	zh-Hans	a4aeb6f9f807dcbb	a7b1a1eb057368ed	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Left out by your settings	zh-Hans	6f68fb0f6ac2cbf8	681769785bf8d332	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Managed by	zh-Hans	2cf0c4bac0655592	86fa68de4f6954d8	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Release Notes	zh-Hans	a596c619e4b80347	bd4702c187a9a655	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Report a False Update	zh-Hans	400229cdffa535f6	28f729d3f9dfb78d	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Show Again	zh-Hans	4110138c6c476fef	15200012737d7620	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Skip This Version	zh-Hans	ac134aa4c0718e4c	ca749c9898d115f1	openai:gpt-6.2-astra	2027-01-02	ok	
+app:System Python packages. They stay in the library and are not counted.	zh-Hans	0e4cbc25b2afc340	15c0de9144a66986	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The automatic check is off, so notifications come only after you start a scan.	zh-Hans	8ea32a97b5c3d665	967f4798c02071e0	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Update Atlas only reads the list. It never starts Docker or changes anything in it.	zh-Hans	440e6629fab8adc1	3b9459e75331f42b	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Updated elsewhere	zh-Hans	60109f4263a307bf	382886108a2fc1d4	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Your Applications folders are always scanned. Add others here, also on external disks.	zh-Hans	d00c63c1798ac57d	93fdcbd5c478b635	openai:gpt-6.2-astra	2027-01-02	ok	
+app:updated elsewhere	zh-Hans	306d5e5cdb93b543	2cf77d311370aebd	openai:gpt-6.2-astra	2027-01-02	ok	
+app:About its updates	ja	105d85b716e23ff7	e0cdb13ba79219e8	google:gemini-4-neon-high	2027-01-02	ok	
+app:Add a Note	ja	aad2fa79b79888f5	c1c718f3954b5edd	google:gemini-4-neon-high	2027-01-02	ok	
+app:Check and Update…	ja	135cfc97dba94d5b	a34ef97f634fac0b	google:gemini-4-neon-high	2027-01-02	ok	
+app:Copy Command	ja	9cd13e9d30e129b7	3bdd0fd90f741a1f	google:gemini-4-neon-high	2027-01-02	ok	
+app:Copy Remove Command	ja	0d1ed8a20a9d06de	b3edda33fdeb48d7	google:gemini-4-neon-high	2027-01-02	ok	
+app:Find…	ja	977ece7f418aadcb	a7b1a1eb057368ed	google:gemini-4-neon-high	2027-01-02	ok	
+app:Left out by your settings	ja	8f34748ef777191d	681769785bf8d332	google:gemini-4-neon-high	2027-01-02	ok	
+app:Managed by	ja	59f2dfe577d3b708	86fa68de4f6954d8	google:gemini-4-neon-high	2027-01-02	ok	
+app:Release Notes	ja	8d8b3ff1d311463a	bd4702c187a9a655	google:gemini-4-neon-high	2027-01-02	ok	
+app:Report a False Update	ja	6082a6ef81e06df4	28f729d3f9dfb78d	google:gemini-4-neon-high	2027-01-02	ok	
+app:Show Again	ja	b37f8b27a641196f	15200012737d7620	google:gemini-4-neon-high	2027-01-02	ok	
+app:Skip This Version	ja	92c084f94f119788	ca749c9898d115f1	google:gemini-4-neon-high	2027-01-02	ok	
+app:System Python packages. They stay in the library and are not counted.	ja	0fb7e4daece4d8d8	15c0de9144a66986	google:gemini-4-neon-high	2027-01-02	ok	
+app:The automatic check is off, so notifications come only after you start a scan.	ja	a7f4534b900b1999	967f4798c02071e0	google:gemini-4-neon-high	2027-01-02	ok	
+app:Update Atlas only reads the list. It never starts Docker or changes anything in it.	ja	53d0b67d1a293509	3b9459e75331f42b	google:gemini-4-neon-high	2027-01-02	ok	
+app:Updated elsewhere	ja	0c0685dc78c5c676	382886108a2fc1d4	google:gemini-4-neon-high	2027-01-02	ok	
+app:Your Applications folders are always scanned. Add others here, also on external disks.	ja	0988398bd7a7a8d1	93fdcbd5c478b635	google:gemini-4-neon-high	2027-01-02	ok	
+app:updated elsewhere	ja	0c0685dc78c5c676	2cf77d311370aebd	google:gemini-4-neon-high	2027-01-02	ok	
+app:About its updates	ja	105d85b716e23ff7	e0cdb13ba79219e8	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Add a Note	ja	aad2fa79b79888f5	c1c718f3954b5edd	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Check and Update…	ja	135cfc97dba94d5b	a34ef97f634fac0b	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Copy Command	ja	9cd13e9d30e129b7	3bdd0fd90f741a1f	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Copy Remove Command	ja	0d1ed8a20a9d06de	b3edda33fdeb48d7	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Find…	ja	977ece7f418aadcb	a7b1a1eb057368ed	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Left out by your settings	ja	8f34748ef777191d	681769785bf8d332	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Managed by	ja	59f2dfe577d3b708	86fa68de4f6954d8	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Release Notes	ja	8d8b3ff1d311463a	bd4702c187a9a655	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Report a False Update	ja	6082a6ef81e06df4	28f729d3f9dfb78d	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Show Again	ja	b37f8b27a641196f	15200012737d7620	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Skip This Version	ja	92c084f94f119788	ca749c9898d115f1	openai:gpt-6.2-astra	2027-01-02	ok	
+app:System Python packages. They stay in the library and are not counted.	ja	0fb7e4daece4d8d8	15c0de9144a66986	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The automatic check is off, so notifications come only after you start a scan.	ja	a7f4534b900b1999	967f4798c02071e0	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Update Atlas only reads the list. It never starts Docker or changes anything in it.	ja	53d0b67d1a293509	3b9459e75331f42b	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Updated elsewhere	ja	0c0685dc78c5c676	382886108a2fc1d4	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Your Applications folders are always scanned. Add others here, also on external disks.	ja	0988398bd7a7a8d1	93fdcbd5c478b635	openai:gpt-6.2-astra	2027-01-02	ok	
+app:updated elsewhere	ja	0c0685dc78c5c676	2cf77d311370aebd	openai:gpt-6.2-astra	2027-01-02	flag	[C23] The wording works as a status label. If the summary prepends a bare number, use «件は Update Atlas 以外でアップデート» so the phrase reads «80件は Update Atlas 以外でアップデート». Check whether the Japanese count formatter already supplies 件.
+app:Report a False Update	tr	71e22d6baa1bdb34	28f729d3f9dfb78d	google:gemini-4-neon-high	2027-01-02	ok	
+app:updated elsewhere	tr	f903c0a52edce8bb	2cf77d311370aebd	google:gemini-4-neon-high	2027-01-02	ok	
+app:Report a False Update	tr	71e22d6baa1bdb34	28f729d3f9dfb78d	openai:gpt-6.2-astra	2027-01-02	ok	
+app:updated elsewhere	tr	f903c0a52edce8bb	2cf77d311370aebd	openai:gpt-6.2-astra	2027-01-02	fix	[C23] başka kaynaktan güncellenir
+app:updated elsewhere	ru	89af7f1b5ca65b61	2cf77d311370aebd	google:gemini-4-neon-high	2027-01-02	ok	
+app:updated elsewhere	ru	89af7f1b5ca65b61	2cf77d311370aebd	openai:gpt-6.2-astra	2027-01-02	fix	[C23] с обновлениями из других источников
+app:About its updates	de	b97f4d43f6566f7b	e0cdb13ba79219e8	google:gemini-4-neon-high	2027-01-02	ok	
+app:Update Atlas only reads the list. It never starts Docker or changes anything in it.	de	498878ab5152c723	3b9459e75331f42b	google:gemini-4-neon-high	2027-01-02	ok	
+app:updated elsewhere	de	e0e508611eb948f4	2cf77d311370aebd	google:gemini-4-neon-high	2027-01-02	ok	
+app:About its updates	de	b97f4d43f6566f7b	e0cdb13ba79219e8	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Update Atlas only reads the list. It never starts Docker or changes anything in it.	de	498878ab5152c723	3b9459e75331f42b	openai:gpt-6.2-astra	2027-01-02	ok	
+app:updated elsewhere	de	e0e508611eb948f4	2cf77d311370aebd	openai:gpt-6.2-astra	2027-01-02	ok	
+app:updated elsewhere	fr	fda8712ccd478755	2cf77d311370aebd	google:gemini-4-neon-high	2027-01-02	ok	
+app:updated elsewhere	fr	fda8712ccd478755	2cf77d311370aebd	openai:gpt-6.2-astra	2027-01-02	ok	
+app:updated elsewhere	ja	a73ab23a1ac854ea	2cf77d311370aebd	google:gemini-4-neon-high	2027-01-02	fix	"[C23, C24] Update Atlas 以外でアップデート — Remove the leading counter and topic particle (件は): the app inserts a bare number and a space before this label (producing non-standard spacing ""69 件は""), and the sibling count labels beside it have no counter word."
+app:updated elsewhere	ja	a73ab23a1ac854ea	2cf77d311370aebd	openai:gpt-6.2-astra	2027-01-02	fix	[C23] Update Atlas 以外でアップデート
+app:updated elsewhere	ja	0c0685dc78c5c676	2cf77d311370aebd	openai:gpt-6.2-astra	2027-01-02	ok	
+app:updated elsewhere	ja	0c0685dc78c5c676	2cf77d311370aebd	google:gemini-4-neon-high	2027-01-02	ok	
+app:updated elsewhere	tr	de93a44f1ce1cc5f	2cf77d311370aebd	google:gemini-4-neon-high	2027-01-02	ok	
+app:updated elsewhere	tr	de93a44f1ce1cc5f	2cf77d311370aebd	openai:gpt-6.2-astra	2027-01-02	ok	
+app:updated elsewhere	ru	8c33750f6cfdc6f7	2cf77d311370aebd	google:gemini-4-neon-high	2027-01-02	ok	
+app:updated elsewhere	ru	8c33750f6cfdc6f7	2cf77d311370aebd	openai:gpt-6.2-astra	2027-01-02	ok	

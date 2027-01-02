@@ -36,9 +36,8 @@ enum UpdateStep: Equatable {
         case .appStore: AppL10n.text("Open App Store")
         case .openApplication: String(format: AppL10n.text("Open %@"), application.name)
         case .openManager: String(format: AppL10n.text("Open %@"), application.parentManagerName ?? application.name)
-        case .releasePage: AppL10n.text("Release notes")
-        case .website: AppL10n.text("Open Website")
-        case .copyCommand: AppL10n.text("Copy command")
+        case .releasePage, .website: AppL10n.text("Open Website")
+        case .copyCommand: AppL10n.text("Copy Command")
         }
     }
 

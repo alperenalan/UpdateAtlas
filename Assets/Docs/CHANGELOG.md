@@ -32,6 +32,13 @@ All notable changes to Update Atlas are documented here. The project follows sem
 - An app is no longer called up to date because of a Homebrew entry that Homebrew has withdrawn.
 - `update-atlas settings` reports notifications as on when they were never changed, like the app does.
 - In a narrow window the buttons of an update move below its text instead of cutting the name and version.
+- npm packages are found when the app is opened from Finder. Finder gives an app a short search path, and npm
+  could not find Node there; the folder of each tool now comes first.
+- Search and the category lists show every match in one alphabetical list. Before, a match could stay hidden
+  inside a closed parent.
+- The Claude desktop app's own copy of Claude Code shows its version and names Claude as its manager.
+- Python inside Xcode is named after Xcode, and a game installed as an app has the type Game.
+- History no longer lists a change between two words for "unknown" after the app's language was changed.
 
 ### Changed
 
@@ -73,6 +80,10 @@ All notable changes to Update Atlas are documented here. The project follows sem
 - New major versions that may need a new license wait for a decision and stay out of the count.
 - CLI: `candidateVersion`, `holdReason`, `isMajorUpgrade`, and the settings
   `separate-major-upgrades` and `show-homebrew-only`.
+- Find… (⌘F) in the Edit menu opens search from every page, and the Navigate menu has all sidebar lists.
+- Updates lists what your settings leave out of the count, for example the system's Python packages.
+- An app whose maker offers the update only on a website has a button that opens that website.
+- CLI: `updateDecision` and a count for each decision, which explain the difference from the app's number.
 - CLI: `purpose`, `category`, `lastOpenedAt`, `addedAt` and `sizeBytes`; `isFavorite`, `note` and `keptAt`
   only with `--include-notes`.
 

@@ -59,6 +59,11 @@ struct DirectInstallScanner: Sendable {
                             && resolved.path == URL(fileURLWithPath: app.path).resolvingSymlinksInPath()
                                 .appendingPathComponent("Contents/Resources/ollama").path
                     }) : nil
+                // Claude's desktop app keeps its own copy of Claude Code and links it here.
+                let claudeParent = recipe.id == "claude-code"
+                    && recipe.claudeDesktopVersion(from: resolved, homeDirectory: homeDirectory) != nil
+                    ? applicationCandidates.first { $0.bundleIdentifier == "com.anthropic.claudefordesktop" } : nil
+                let parent = ollamaParent ?? claudeParent
                 if ollamaParent == nil && (
                     Self.isPackageManaged(resolvedPath: resolved.path, packageCandidates: packageCandidates)
                     || Self.isManagerOwnedPath(resolved.path)
@@ -92,8 +97,8 @@ struct DirectInstallScanner: Sendable {
                     displayVersion: version ?? String(localized: "Unknown", bundle: AppL10n.bundle, locale: AppL10n.locale),
                     buildVersion: "",
                     teamIdentifier: nil,
-                    parentInventoryID: ollamaParent?.inventoryID,
-                    parentManagerBundleIdentifier: ollamaParent == nil ? nil : "com.electron.ollama",
+                    parentInventoryID: parent?.inventoryID,
+                    parentManagerBundleIdentifier: parent?.bundleIdentifier,
                     isSystemApplication: false,
                     info: info,
                     kind: .commandLineTool
@@ -327,6 +332,7 @@ struct DirectInstallRecipe: Sendable {
                   Self.isValidVersionString(version) else { return nil }
             return version
         }
+        if let version = claudeDesktopVersion(from: resolved, homeDirectory: homeDirectory) { return version }
         if id == "muse-code" {
             let binDirectory = homeDirectory.appendingPathComponent(".local/bin")
             let state = binDirectory.appendingPathComponent(".muse-version")
@@ -375,6 +381,14 @@ struct DirectInstallRecipe: Sendable {
             }
         }
         return nil
+    }
+
+    func claudeDesktopVersion(from resolved: URL, homeDirectory: URL) -> String? {
+        let root = homeDirectory.appendingPathComponent("Library/Application Support/Claude/claude-code").standardizedFileURL.path
+        guard id == "claude-code", resolved.path.hasPrefix(root + "/"),
+              let version = resolved.path.dropFirst(root.count + 1).split(separator: "/").first.map(String.init),
+              Self.isValidVersionString(version) else { return nil }
+        return version
     }
 
     func versionEvidenceSource(resolved: URL, homeDirectory: URL) -> String? {

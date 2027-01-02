@@ -20,8 +20,8 @@ private struct StateColor: ViewModifier {
 }
 
 extension View {
-    /// Limits a row's content in a very wide window, so its button never sits a whole screen away from its name.
-    func readableRow() -> some View { frame(maxWidth: 900, alignment: .leading) }
+    /// Rows and section headers end at the same edge, so their buttons stand in one column.
+    func fullWidthRow() -> some View { frame(maxWidth: .infinity, alignment: .leading) }
 
     func stateColor(_ color: Color) -> some View { modifier(StateColor(color: color)) }
 }
@@ -50,6 +50,11 @@ enum VersionChange {
             while let last = shared.last, !separators.contains(last) { shared.removeLast() }
         }
         return (String(shared), String(latest.dropFirst(shared.count)))
+    }
+
+    static func withoutBuild(_ version: String) -> String {
+        let short = String(version.prefix { $0 != "," })
+        return short.isEmpty ? version : short
     }
 
     /// Homebrew writes "1.6.3,6436761342181376"; the build after the comma matters only when the versions match.

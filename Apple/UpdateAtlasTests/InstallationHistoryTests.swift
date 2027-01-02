@@ -126,6 +126,29 @@ struct InstallationHistoryTests {
         #expect(events.map(\.previousVersion) == ["1", "0"])
     }
 
+    @Test("The word for an unknown version is no version, whatever language wrote it")
+    func unknownVersionInAnotherLanguage() throws {
+        let url = file()
+        defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("""
+        {"schemaVersion":1,"hasBaseline":true,
+         "observations":{"skill":{"name":"skill","version":"Неизвестно","isPresent":true}},
+         "events":[{"id":"6F1B1B0E-3C0B-4B52-9D37-0A4C7E1F2A11","itemID":"skill","name":"skill",
+                    "kind":"versionChanged","observedAt":700000000,"previousVersion":"Unbekannt","version":"Неизвестно"}]}
+        """.utf8).write(to: url)
+        var store = InstallationHistoryStore(fileURL: url)
+        #expect(store.events.isEmpty)
+        let date = Date(timeIntervalSince1970: 1_800_000_000)
+        try store.recordScan([item("skill", version: "Bilinmiyor")], at: date)
+        try store.recordScan([item("skill", version: "1.0")], at: date.addingTimeInterval(60))
+        #expect(store.events.isEmpty)
+        try store.recordScan([item("skill", version: "Bilinmiyor")], at: date.addingTimeInterval(120))
+        try store.recordScan([item("skill", version: "1.1")], at: date.addingTimeInterval(180))
+        #expect(store.events.map(\.previousVersion) == ["1.0"])
+        #expect(try String(contentsOf: url, encoding: .utf8).contains("Unbekannt"))
+    }
+
     @Test("One-item reread records the installed version and repeated values do not duplicate it")
     func oneItemRefresh() throws {
         var store = InstallationHistoryStore(fileURL: nil)

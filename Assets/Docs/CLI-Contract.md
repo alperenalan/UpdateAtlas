@@ -39,6 +39,12 @@ self-updating app has not confirmed it), `vendorNotOffering` or `incompatibleSys
 app lists it separately and leaves it out of its count, while the CLI keeps it in
 `availableUpdateCount` so scripts lose nothing.
 
+`availableUpdateCount` therefore can be higher than the number in the app. `updateDecision` on an available
+update says where the app lists it: `confirmed` (the only ones the app counts), `awaitingDecision` (a new major
+version), `skipped` (the user skipped this version) or `excluded` (left out by a setting, such as the system's
+Python packages). The summary has one count for each: `confirmedUpdateCount`, `awaitingDecisionCount`,
+`skippedUpdateCount` and `excludedUpdateCount`. Together they make `availableUpdateCount`.
+
 App bundles can also carry `category` (the App Store category the app declares), `lastOpenedAt`,
 `addedAt` and `sizeBytes`. They come from macOS metadata on this Mac. A missing field means that macOS
 has no value, not that the app was never opened. `purpose` says in a few English words what a known app is

@@ -186,8 +186,6 @@ enum InventoryColumn: String, CaseIterable, Identifiable, Sendable {
         case .added: AppL10n.text("Added")
         }
     }
-    /// Facts of the item itself: sorting by them ranks every item, and an unknown value comes last.
-    var ranksEveryItem: Bool { [.lastOpened, .category, .size, .added].contains(self) }
     /// The first click on the header shows the largest or newest item first.
     var startsDescending: Bool { self == .size || self == .added }
     var isRequired: Bool { Self.required.contains(self) }
@@ -255,7 +253,10 @@ enum LibraryCategory: String, CaseIterable, Identifiable, Sendable {
         case .package: self = .packages
         case .commandLineTool: self = .commandLine
         case .game, .gameClient: self = .games
-        case .application: self = application.isGameRelated ? .games : .applications
+        case .application:
+            // The App Store says "games" for some games, and an emulator is known by its purpose.
+            self = application.isGameRelated || application.localFacts.category == .games
+                || SoftwarePurpose.isAboutGames(application.bundleIdentifier) ? .games : .applications
         case .managedComponent, .runtime, .helper, .containerContext, .composeProject, .container,
              .containerImage, .containerVolume, .wineBottle, .virtualMachine: self = .other
         }
@@ -558,6 +559,12 @@ struct PackageProvenance: Hashable, Codable, Sendable {
             || path.contains("Xcode.app") || path.contains("Xcode-beta.app")
     }
 
+    /// The product that replaces Apple's own Python, by the folder it lies in.
+    static func appleToolchainName(for path: String) -> String? {
+        if path.contains("/Xcode.app/") || path.contains("/Xcode-beta.app/") { return "Xcode" }
+        return path.hasPrefix("/Library/Developer/CommandLineTools/") ? "Command Line Tools" : nil
+    }
+
     /// Xcode and the Command Line Tools ship these packages and replace them as a whole. Packages the
     /// user installed with the same Python live in the home folder and are not included.
     var isPartOfAppleToolchain: Bool {
@@ -651,6 +658,11 @@ enum UpdateAvailability: String, CaseIterable, Codable, Sendable {
     }
 }
 
+/// The raw values are part of the CLI contract.
+enum UpdateDecision: String, Sendable {
+    case confirmed, awaitingDecision, skipped, excluded
+}
+
 enum UpdateCheckSource: String, Codable, Sendable {
     case packageManager
     case sparkleAppcast
@@ -693,6 +705,20 @@ enum UpdateCheckSource: String, Codable, Sendable {
         case .ideMarketplace: String(localized: "IDE Extension Marketplace", bundle: AppL10n.bundle, locale: AppL10n.locale)
         case .minecraftVersionManifest: String(localized: "Minecraft Version Manifest", bundle: AppL10n.bundle, locale: AppL10n.locale)
         case .vendorUpdater: String(localized: "The app’s own updater", bundle: AppL10n.bundle, locale: AppL10n.locale)
+        }
+    }
+
+    /// Who says so, without the name of the file format. The details keep the exact title.
+    var plainTitle: String {
+        switch self {
+        case .sparkleAppcast, .electronManifest, .jsonDocument, .platformDownloads, .vendorUpdater, .chromeVersionHistory,
+             .visualStudioCode, .blenderDownloads, .androidStudioOfficial, .canonSupport, .minecraftVersionManifest:
+            AppL10n.text("Publisher")
+        case .githubReleases, .githubCompare: "GitHub"
+        case .homebrewFormulaCatalog, .homebrewCaskCatalog: "Homebrew"
+        case .steamManifest: "Steam"
+        case .appStore: "App Store"
+        case .packageManager, .ideMarketplace: title
         }
     }
 }
@@ -1144,17 +1170,19 @@ struct InstalledApplication: Identifiable, Hashable, Sendable {
     var isExcludedFromMainUpdateList: Bool {
         isSystemPythonPackage && InventorySettings.hideSystemPythonUpdates()
     }
+    /// Where an available update is listed, by the saved settings. The app and the CLI both ask here.
+    func updateDecision(in defaults: UserDefaults = .standard) -> UpdateDecision? {
+        guard updateCheck.availability == .updateAvailable else { return nil }
+        if isSystemPythonPackage, InventorySettings.hideSystemPythonUpdates(in: defaults) { return .excluded }
+        if SkippedVersions.contains(self, in: defaults) { return .skipped }
+        if updateCheck.isMajorUpgrade == true,
+           UpdateEvidenceSettings.current(from: defaults).separateMajorUpgrades { return .awaitingDecision }
+        return .confirmed
+    }
     /// The one definition of "you have an update", shared by the list, counts, menu bar and notifications.
-    var isConfirmedUpdate: Bool {
-        updateCheck.availability == .updateAvailable && !isExcludedFromMainUpdateList
-            && !isAwaitingDecision && !SkippedVersions.contains(self)
-    }
+    var isConfirmedUpdate: Bool { updateDecision() == .confirmed }
     /// A new major version that may cost money; shown apart and never counted.
-    var isAwaitingDecision: Bool {
-        updateCheck.availability == .updateAvailable && updateCheck.isMajorUpgrade == true
-            && !isExcludedFromMainUpdateList && UpdateEvidenceSettings.current().separateMajorUpgrades
-            && !SkippedVersions.contains(self)
-    }
+    var isAwaitingDecision: Bool { updateDecision() == .awaitingDecision }
     var supportsAutoOrDirectUpdate: Bool {
         if bundleIdentifier == HomebrewIdentity.bundleIdentifier
             || bundleIdentifier == NPMIdentity.bundleIdentifier { return false }
@@ -1177,6 +1205,11 @@ struct InstalledApplication: Identifiable, Hashable, Sendable {
             || (parentManagerBundleIdentifier.map { managers.contains($0) } ?? false)
     }
     var isGame: Bool { kind == .game }
+    /// A game stays a game in words too when only its store category or purpose says so.
+    var typeTitle: String {
+        (kind == .application && LibraryCategory(self) == .games ? InventoryItemKind.game : kind).title
+    }
+
     var isGameRelated: Bool { kind == .game || kind == .gameClient || gamePlatform != nil }
     var contributesToGameCount: Bool {
         kind == .game || kind == .gameClient || (kind == .application && gamePlatform != nil)
