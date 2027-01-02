@@ -17,8 +17,9 @@ README links both.
 
 - A push to `main` that changes `Web/` publishes the site at once. Installed apps read their update
   feed and catalog from there, so each such change needs Alperen's word.
-- Installed copies know only the feed URL, the catalog URL and the Sparkle public key they shipped
-  with. Never change these, edit an old feed item, remove a catalog entry or lower its revision.
+- Installed copies know only the feed URL, its fallback, the catalog URL and the Sparkle public key
+  they shipped with. The fallback is `Web/site/appcast.xml` on `main`, read from GitHub while the
+  site is down: never move that file or rename the repository or the branch. Never change these, edit an old feed item, remove a catalog entry or lower its revision.
 - For a release, the ZIP is public first and the feed changes after it. The steps are in
   `Assets/Docs/Private/Publishing.md`, on Alperen's Mac only.
 - Cloudflare's build command calls files in `Assets/Scripts/` by path and is set only in its

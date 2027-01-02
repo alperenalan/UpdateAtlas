@@ -23,6 +23,8 @@ settings:
     ARCHS: arm64
     ENABLE_HARDENED_RUNTIME: YES
     UPDATE_ATLAS_SPARKLE_FEED_URL: https://updateatlas.alperenalan.com/appcast.xml
+    # The same signed file, read only while the site does not answer. Installed copies keep this address.
+    UPDATE_ATLAS_SPARKLE_FALLBACK_FEED_URL: https://raw.githubusercontent.com/alperenalan/UpdateAtlas/main/Web/site/appcast.xml
     UPDATE_ATLAS_SPARKLE_PUBLIC_KEY: 1ckmV/xO043m/akIVdWxFXoODdka+37cN4KOv/THLMo=
 targets:
   UpdateAtlas:
@@ -54,6 +56,7 @@ targets:
           PRODUCT_NAME: Update Atlas Dev
           ASSETCATALOG_COMPILER_APPICON_NAME: AppIconDev
           UPDATE_ATLAS_SPARKLE_FEED_URL: ""
+          UPDATE_ATLAS_SPARKLE_FALLBACK_FEED_URL: ""
           UPDATE_ATLAS_SPARKLE_PUBLIC_KEY: ""
           ENABLE_TESTABILITY: YES
     info:
@@ -70,6 +73,7 @@ targets:
         SUSignedFeedFailureExpirationInterval: 0
         SUEnableSystemProfiling: false
         UASourceRevision: $(UASOURCE_REVISION)
+        UAFallbackFeedURL: $(UPDATE_ATLAS_SPARKLE_FALLBACK_FEED_URL)
         UASupportURL: "https://updateatlas.alperenalan.com/#support"
         SUPublicEDKey: $(UPDATE_ATLAS_SPARKLE_PUBLIC_KEY)
         SUAutomaticallyUpdate: false

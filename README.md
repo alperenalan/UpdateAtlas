@@ -110,6 +110,7 @@ It contains data only: identities, version sources and ownership, never commands
 - To check versions, the app contacts the update sources of your software (developer feeds, the
   App Store, GitHub, package registries). Those services see a normal web request.
 - It downloads the public catalog from the Update Atlas website. No inventory is ever uploaded.
+- It looks for its own updates on that website, or in this repository while the website is down.
 - No analytics, tracking or ads. Read the full [privacy page](https://updateatlas.alperenalan.com/en/privacy/).
 
 ## Command-line tool
