@@ -1186,8 +1186,6 @@ struct InstalledApplication: Identifiable, Hashable, Sendable {
     var supportsAutoOrDirectUpdate: Bool {
         if bundleIdentifier == HomebrewIdentity.bundleIdentifier
             || bundleIdentifier == NPMIdentity.bundleIdentifier { return false }
-        if let provenance = packageProvenance,
-           provenance.manager == .homebrewFormula, !provenance.explicitlyInstalled { return false }
         if ManagerUpdatePolicy.action(for: self) != nil { return true }
         return [.sparkle, .googleUpdater, .squirrel, .appStore, .homebrew].contains(mechanism)
     }

@@ -248,6 +248,21 @@ struct PackageInventoryScanner: Sendable {
         return true
     }
 
+    /// The version in use when Homebrew still has older ones on disk.
+    static func currentKeg(in installed: [[String: Any]], linked: String?) -> [String: Any]? {
+        installed.first { linked != nil && $0["version"] as? String == linked } ?? installed.last
+    }
+
+    /// The formula version that `opt/<name>` points to, read without starting Homebrew.
+    static func linkedFormulaVersion(_ provenance: PackageProvenance) -> String? {
+        guard provenance.manager == .homebrewFormula else { return nil }
+        let prefix = URL(fileURLWithPath: provenance.managerExecutablePath).deletingLastPathComponent().deletingLastPathComponent()
+        let name = provenance.identifier.split(separator: "/").last.map(String.init) ?? provenance.identifier
+        guard let target = try? FileManager.default.destinationOfSymbolicLink(
+            atPath: prefix.appendingPathComponent("opt/" + name).path) else { return nil }
+        return URL(fileURLWithPath: target).lastPathComponent
+    }
+
     static func parseHomebrew(data: Data, executablePath: String) -> PackageInventorySnapshot {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             return .empty
@@ -265,8 +280,7 @@ struct PackageInventoryScanner: Sendable {
             let linkedKeg = formula["linked_keg"] as? String
             guard let name = formula["name"] as? String,
                   let installed = formula["installed"] as? [[String: Any]],
-                  let current = installed.first(where: { linkedKeg != nil && $0["version"] as? String == linkedKeg })
-                    ?? installed.last,
+                  let current = currentKeg(in: installed, linked: linkedKeg),
                   let requested = current["installed_on_request"] as? Bool else { continue }
 
             let version = current["version"] as? String ?? "Unknown"

@@ -7,7 +7,7 @@ final class ManagerUpdateTests: XCTestCase {
                       channel: ReleaseChannel = .init(kind: .stable), bundleID: String = "fixture",
                       path: String = "/opt/homebrew/Cellar/fixture/1.0", microsoft: Bool = false,
                       kind: InventoryItemKind = .commandLineTool, displayVersion: String = "1.0",
-                      explicitlyInstalled: Bool = true) -> InstalledApplication {
+                      explicitlyInstalled: Bool = true, offered: String = "2.0") -> InstalledApplication {
         InstalledApplication(inventoryID: "fixture", path: path, name: "Fixture", bundleIdentifier: bundleID,
             displayVersion: displayVersion, buildVersion: "1", teamIdentifier: microsoft ? "UBF8T346G9" : nil,
             status: microsoft ? .managedExternally : .supported,
@@ -18,12 +18,14 @@ final class ManagerUpdateTests: XCTestCase {
             packageProvenance: microsoft ? nil : PackageProvenance(identifier: token, manager: manager,
                 managerExecutablePath: executable, installLocation: path, explicitlyInstalled: explicitlyInstalled,
                 homepage: nil, summary: nil, isOutdated: true, installedVersion: "1.0"), releaseChannel: channel,
-            updateCheck: UpdateCheckResult(availability: availability, installedVersion: "1.0", latestVersion: "2.0",
+            updateCheck: UpdateCheckResult(availability: availability, installedVersion: "1.0", latestVersion: offered,
                                           checkedAt: nil, source: nil, detail: ""))
     }
-    private func formula(version: String = "1.0", outdated: Bool = true, pinned: Bool = false, latest: String = "2.0") -> Data {
-        Data("""
-        {"formulae":[{"name":"fixture","installed":[{"version":"\(version)","installed_on_request":true}],
+    private func formula(version: String = "1.0", outdated: Bool = true, pinned: Bool = false, latest: String = "2.0",
+                         revision: Int = 0, olderKegs: [String] = [], requested: Bool = true) -> Data {
+        let kegs = (olderKegs + [version]).map { #"{"version":"\#($0)","installed_on_request":\#(requested)}"# }
+        return Data("""
+        {"formulae":[{"name":"fixture","linked_keg":"\(version)","revision":\(revision),"installed":[\(kegs.joined(separator: ","))],
         "versions":{"stable":"\(latest)"},"outdated":\(outdated),"pinned":\(pinned)}],"casks":[]}
         """.utf8)
     }
@@ -44,12 +46,106 @@ final class ManagerUpdateTests: XCTestCase {
         }
         XCTAssertNil(ManagerUpdatePolicy.action(for: item(bundleID: "com.microsoft.Word", path: "/Other/Word.app", microsoft: true), executableExists: { _ in true }))
     }
-    func testDependencyFormulaCannotBeUpgradedIndividually() {
+    func testDependencyFormulaIsUpdatedLikeEveryOtherFormula() throws {
         let dependency = item(kind: .package, explicitlyInstalled: false)
-        XCTAssertNil(ManagerUpdatePolicy.action(for: dependency, executableExists: { _ in true }))
-        XCTAssertNil(ManagerUpdatePolicy.installCommand(for: dependency, action: .homebrewConfirmation))
-        XCTAssertFalse(dependency.supportsAutoOrDirectUpdate)
+        XCTAssertEqual(ManagerUpdatePolicy.action(for: dependency, executableExists: { _ in true }), .homebrewConfirmation)
+        let command = try XCTUnwrap(ManagerUpdatePolicy.installCommand(for: dependency, action: .homebrewConfirmation))
+        XCTAssertEqual(command.arguments, ["upgrade", "--formula", "fixture"])
+        var count = 0
+        let outcome = try ManagerUpdateExecutor.execute(dependency, action: .homebrewConfirmation, run: { _, _ in
+            count += 1
+            let data = count == 3 ? formula(version: "2.0", outdated: false, olderKegs: ["1.0"], requested: false) : formula(requested: false)
+            return PackageCommandResult(output: data, terminationStatus: 0)
+        }, validate: { true }, installedVersion: { nil })
+        XCTAssertEqual(outcome, .verified)
     }
+
+    /// Homebrew leaves the old version on disk, and this was once reported as a changed installation.
+    func testKeptOlderVersionDoesNotHideASuccessfulUpgrade() throws {
+        for (version, latest, revision) in [("2.0", "2.0", 0), ("1.0_1", "1.0", 1)] {
+            var count = 0
+            let outcome = try ManagerUpdateExecutor.execute(item(offered: version), action: .homebrewConfirmation, run: { _, _ in
+                count += 1
+                let data = count < 3 ? formula(latest: "2.0", olderKegs: ["0.9"])
+                    : formula(version: version, outdated: false, latest: latest, revision: revision, olderKegs: ["0.9", "1.0"])
+                return PackageCommandResult(output: data, terminationStatus: 0)
+            }, validate: { true }, installedVersion: { nil })
+            XCTAssertEqual(outcome, .verified, version)
+        }
+    }
+
+    /// The offer comes from Homebrew's website, so an older list on this Mac is refreshed first.
+    func testOutdatedLocalListIsRefreshedBeforeTheUpgrade() throws {
+        for stale in [formula(outdated: false, latest: "1.0"), formula(latest: "1.5")] {
+            var commands: [[String]] = []
+            let outcome = try ManagerUpdateExecutor.execute(item(), action: .homebrewConfirmation, run: { command, _ in
+                commands.append(command.arguments)
+                let data = switch commands.count {
+                case 1: stale
+                case 5: formula(version: "2.0", outdated: false, olderKegs: ["1.0"])
+                default: formula()
+                }
+                return PackageCommandResult(output: data, terminationStatus: 0)
+            }, validate: { true }, installedVersion: { nil })
+            XCTAssertEqual(outcome, .verified)
+            XCTAssertEqual(commands.map { $0.first! }, ["info", "update", "info", "upgrade", "info"])
+        }
+    }
+
+    /// Without a connection the local list stays old. What it installs is then not the confirmed version.
+    func testInstallingLessThanTheOfferIsNotCalledUpdated() throws {
+        var commands: [String] = []
+        let outcome = try ManagerUpdateExecutor.execute(item(), action: .homebrewConfirmation, run: { command, _ in
+            commands.append(command.arguments.first!)
+            if commands.last == "update" { throw ManagerUpdateExecutor.Failure.commandFailed }
+            let data = commands.count < 5 ? formula(latest: "1.5") : formula(version: "1.5", outdated: false, latest: "1.5", olderKegs: ["1.0"])
+            return PackageCommandResult(output: data, terminationStatus: 0)
+        }, validate: { true }, installedVersion: { nil })
+        XCTAssertEqual(outcome, .submitted)
+        XCTAssertEqual(commands, ["info", "update", "info", "upgrade", "info"])
+    }
+
+    /// Seen with Antigravity CLI: 1.6.7 was offered, the old list installed 1.6.6, and that was called updated.
+    func testCaskFromAnOldListIsNotCalledUpdated() throws {
+        func cask(_ installed: String, _ version: String) -> Data {
+            Data("""
+            {"casks":[{"token":"fixture","installed":"\(installed)","version":"\(version)","outdated":\(installed != version),
+              "sha256":"\(String(repeating: "a", count: 64))"}]}
+            """.utf8)
+        }
+        let old = "1.0", between = "1.6.6,5246849309868032", offered = "1.6.7,4620199824064512"
+        for refreshes in [true, false] {
+            var count = 0
+            let latest = refreshes ? offered : between
+            let outcome = try ManagerUpdateExecutor.execute(
+                item(manager: .homebrewCask, path: "/opt/homebrew/Caskroom/fixture/1.0", offered: offered),
+                action: .homebrewConfirmation, run: { _, _ in
+                    count += 1
+                    let data = count == 1 ? cask(old, between) : count < 5 ? cask(old, latest) : cask(latest, latest)
+                    return PackageCommandResult(output: data, terminationStatus: 0)
+                }, validate: { true }, installedVersion: { nil })
+            XCTAssertEqual(outcome, refreshes ? .verified : .submitted)
+            XCTAssertEqual(count, 5)
+        }
+    }
+
+    func testLinkedFormulaVersionIsReadFromDisk() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent(".temporary_files/tests/linked-keg-tests/" + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let opt = root.appendingPathComponent("opt")
+        try FileManager.default.createDirectory(at: opt, withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(atPath: opt.appendingPathComponent("fixture").path,
+                                                   withDestinationPath: "../Cellar/fixture/2.0")
+        let brew = root.appendingPathComponent("bin/brew").path
+        XCTAssertEqual(PackageInventoryScanner.linkedFormulaVersion(try XCTUnwrap(item(executable: brew).packageProvenance)), "2.0")
+        XCTAssertNil(PackageInventoryScanner.linkedFormulaVersion(
+            try XCTUnwrap(item(token: "missing", executable: brew).packageProvenance)))
+        XCTAssertNil(PackageInventoryScanner.linkedFormulaVersion(
+            try XCTUnwrap(item(manager: .homebrewCask, executable: brew).packageProvenance)))
+    }
+
     func testNewStoreReceiptPreventsManagerTakeover() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
@@ -77,7 +173,8 @@ final class ManagerUpdateTests: XCTestCase {
     func testCommandsTargetOneItemWithoutForcedQuitOrGlobalUpgrade() throws {
         let brew = try XCTUnwrap(ManagerUpdatePolicy.installCommand(for: item(), action: .homebrewConfirmation))
         XCTAssertEqual(brew.arguments, ["upgrade", "--formula", "fixture"])
-        XCTAssertEqual(brew.environment["HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK"], "1")
+        // Packages that use an upgraded library must be checked and repaired by Homebrew.
+        XCTAssertNil(brew.environment["HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK"])
         let cask = try XCTUnwrap(ManagerUpdatePolicy.installCommand(for: item(manager: .homebrewCask), action: .homebrewConfirmation))
         XCTAssertEqual(cask.arguments, ["upgrade", "--cask", "--no-quit", "--require-sha", "--greedy-auto-updates", "fixture"])
         let word = try XCTUnwrap(ManagerUpdatePolicy.installCommand(for: item(bundleID: "com.microsoft.Word", microsoft: true), action: .microsoftAutoUpdateConfirmation))
@@ -89,16 +186,16 @@ final class ManagerUpdateTests: XCTestCase {
             XCTAssertThrowsError(try ManagerUpdateExecutor.execute(item(), action: .homebrewConfirmation, run: { command, _ in
                 commands.append(command); return PackageCommandResult(output: data, terminationStatus: 0)
             }, validate: { true }, installedVersion: { nil }))
-            XCTAssertEqual(commands.count, 1)
             XCTAssertEqual(commands.first?.arguments.first, "info")
+            XCTAssertFalse(commands.contains { $0.arguments.first == "upgrade" })
         }
     }
-    func testFreshNoUpdateDoesNotInstall() throws {
+    func testNoUpdateAfterARefreshDoesNotInstall() throws {
         var count = 0
         let outcome = try ManagerUpdateExecutor.execute(item(), action: .homebrewConfirmation, run: { _, _ in
             count += 1; return PackageCommandResult(output: formula(outdated: false), terminationStatus: 0)
         }, validate: { true }, installedVersion: { nil })
-        XCTAssertEqual(outcome, .unchanged); XCTAssertEqual(count, 1)
+        XCTAssertEqual(outcome, .unchanged); XCTAssertEqual(count, 3)
     }
     func testBrewSuccessRequiresNewInstalledVersionAndNoRemainingUpdate() throws {
         for updated in [true, false] {

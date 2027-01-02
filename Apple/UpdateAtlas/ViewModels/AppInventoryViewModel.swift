@@ -860,7 +860,7 @@ final class AppInventoryViewModel: ObservableObject {
     func requestUpdate(_ application: InstalledApplication) {
         guard !isScanning, let current = applications.first(where: { $0.id == application.id }) else { return }
         DirectUpdateService.shared.requestUpdate(current) { [weak self] in
-            await self?.refreshApplication(current)
+            await self?.refreshAfterUpdate(of: current)
         }
     }
 
@@ -871,13 +871,32 @@ final class AppInventoryViewModel: ObservableObject {
         guard !isScanning else { return }
         DirectUpdateService.shared.requestUpdates(batchUpdates, current: { [weak self] id in
             self?.applications.first { $0.id == id }
-        }, refresh: { [weak self] application in await self?.refreshApplication(application) })
+        }, refresh: { [weak self] application in await self?.refreshAfterUpdate(of: application) })
+    }
+
+    /// Reads the updated item again, and only those other Homebrew packages that the same update changed.
+    func refreshAfterUpdate(
+        of application: InstalledApplication,
+        linkedVersion: (PackageProvenance) -> String? = PackageInventoryScanner.linkedFormulaVersion,
+        refresh: (@MainActor (InstalledApplication) async -> Void)? = nil
+    ) async {
+        let refresh = refresh ?? { await self.refreshApplication($0, updating: application.id) }
+        await refresh(application)
+        guard let owner = application.packageProvenance, [.homebrewFormula, .homebrewCask].contains(owner.manager) else { return }
+        let changed = applications.filter { other in
+            guard other.id != application.id, let package = other.packageProvenance, package.manager == .homebrewFormula,
+                  package.managerExecutablePath == owner.managerExecutablePath,
+                  let linked = linkedVersion(package) else { return false }
+            return linked != package.installedVersion
+        }
+        for other in changed { await refresh(other) }
     }
 
     /// A completed installer refreshes one installation, never the whole inventory.
     /// Injectable dependencies let tests prove that unrelated rows/sources stay untouched.
     func refreshApplication(
         _ application: InstalledApplication,
+        updating updatedID: String? = nil,
         read: @escaping @Sendable (InstalledApplication, ScanControl) async throws -> ApplicationCandidate = {
             try await ApplicationRefreshService().read($0, control: $1)
         },
@@ -887,7 +906,7 @@ final class AppInventoryViewModel: ObservableObject {
     ) async {
         guard !isScanning, applications.contains(where: { $0.id == application.id }),
               DirectUpdateService.shared.activeApplicationID == nil
-                || DirectUpdateService.shared.activeApplicationID == application.id else { return }
+                || DirectUpdateService.shared.activeApplicationID == updatedID ?? application.id else { return }
         isScanning = true
         isForegroundScan = true
         scanPhase = String(localized: "Checking now…", bundle: AppL10n.bundle, locale: AppL10n.locale) + " " + application.name

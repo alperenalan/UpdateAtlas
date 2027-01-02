@@ -10,10 +10,11 @@ struct SoftwareAtlasTests {
 
     private func item(_ name: String, path: String? = nil, bundle: String? = nil, kind: InventoryItemKind = .application,
                       platform: GamePlatformKind? = nil, manager: (id: String, name: String)? = nil,
-                      package: PackageProvenance? = nil, mechanism: UpdateMechanismKind = .sparkle, facts: LocalFacts = LocalFacts()) -> InstalledApplication {
+                      package: PackageProvenance? = nil, mechanism: UpdateMechanismKind = .sparkle, facts: LocalFacts = LocalFacts(),
+                      version: String = "1.0") -> InstalledApplication {
         var application = InstalledApplication(
             inventoryID: "application:" + (path ?? "/Applications/\(name).app"), path: path ?? "/Applications/\(name).app",
-            name: name, bundleIdentifier: bundle ?? "test.\(name)", displayVersion: "1.0", buildVersion: "1",
+            name: name, bundleIdentifier: bundle ?? "test.\(name)", displayVersion: version, buildVersion: "1",
             teamIdentifier: nil, status: .supported, mechanism: mechanism, mechanismName: "Sparkle", confidence: .high,
             evidence: [], parentManagerBundleIdentifier: manager?.id, parentManagerName: manager?.name, vendorURL: nil,
             catalogEntryID: nil, notes: "", kind: kind, gamePlatform: platform, packageProvenance: package)
@@ -281,6 +282,27 @@ struct SoftwareAtlasTests {
         #expect(ran == ["B"])
         #expect(batch.items[0].step == .notUpdated(reason: AppL10n.text("It was open, so it was left as it is. Quit it and try again.")))
         #expect(batch.retryable(current: current).map(\.name) == ["A"])
+    }
+
+    @Test("An item that an earlier update brought along counts as updated, whatever its own command said")
+    func batchItemUpdatedByAnother() async {
+        let confirmed = ["Tool", "Library", "Late"].map { ready($0) }
+        func updated(_ item: InstalledApplication) -> InstalledApplication {
+            var result = self.item(item.name, version: "2.0")
+            result.updateCheck = UpdateCheckResult(availability: .upToDate, installedVersion: "2.0", latestVersion: "2.0",
+                                                   checkedAt: Date(), source: .homebrewFormulaCatalog, detail: "")
+            return result
+        }
+        var list = confirmed
+        var ran: [String] = []
+        let batch = await run(confirmed, current: { id in list.first { $0.id == id } }) { application in
+            ran.append(application.name)
+            if application.name == "Tool" { list[0] = updated(list[0]); list[1] = updated(list[1]) }
+            if application.name == "Late" { list[2] = updated(list[2]) }
+            return .notUpdated(reason: "x")
+        }
+        #expect(ran == ["Tool", "Late"])
+        #expect(batch.updatedCount == 3)
     }
 
     @Test("The window follows the running item")

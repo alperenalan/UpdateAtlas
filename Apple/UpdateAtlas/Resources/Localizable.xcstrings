@@ -75,7 +75,7 @@
     "Git client" : {"localizations": {"tr": {"stringUnit": {"state": "translated", "value": "Git istemcisi"}}, "ru": {"stringUnit": {"state": "translated", "value": "Клиент Git"}}, "de": {"stringUnit": {"state": "translated", "value": "Git-Client"}}, "fr": {"stringUnit": {"state": "translated", "value": "Client Git"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "Git 客户端"}}, "ja": {"stringUnit": {"state": "translated", "value": "Git クライアント"}}}},
     "Graphic design" : {"localizations": {"tr": {"stringUnit": {"state": "translated", "value": "Grafik tasarım"}}, "ru": {"stringUnit": {"state": "translated", "value": "Графический дизайн"}}, "de": {"stringUnit": {"state": "translated", "value": "Grafikdesign"}}, "fr": {"stringUnit": {"state": "translated", "value": "Conception graphique"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "平面设计"}}, "ja": {"stringUnit": {"state": "translated", "value": "グラフィックデザイン"}}}},
     "Holds files while you drag them" : {"localizations": {"tr": {"stringUnit": {"state": "translated", "value": "Sürüklediğin dosyaları geçici olarak tutar"}}, "ru": {"stringUnit": {"state": "translated", "value": "Удерживает файлы при перетаскивании"}}, "de": {"stringUnit": {"state": "translated", "value": "Hält Dateien beim Ziehen bereit"}}, "fr": {"stringUnit": {"state": "translated", "value": "Garde les fichiers pendant que vous les faites glisser"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "暂存正在拖移的文件"}}, "ja": {"stringUnit": {"state": "translated", "value": "ドラッグ中のファイルを一時的に保持"}}}},
-    "Homebrew updates this item and what it depends on." : {"localizations": {"tr": {"stringUnit": {"state": "translated", "value": "Homebrew bu öğeyi ve bağımlı olduğu paketleri günceller."}}, "ru": {"stringUnit": {"state": "translated", "value": "Homebrew обновляет этот элемент и его зависимости."}}, "de": {"stringUnit": {"state": "translated", "value": "Homebrew aktualisiert dieses Objekt und seine Abhängigkeiten."}}, "fr": {"stringUnit": {"state": "translated", "value": "Homebrew met à jour cet élément et ses dépendances."}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "Homebrew 会更新此项及其依赖项。"}}, "ja": {"stringUnit": {"state": "translated", "value": "Homebrew がこの項目と、その動作に必要なパッケージをアップデートします。"}}}},
+    "Homebrew updates this item, what it depends on and the packages that need the new version." : {"localizations": {"tr": {"stringUnit": {"state": "translated", "value": "Homebrew bu öğeyi, bağımlı olduğu paketleri ve yeni sürüme ihtiyaç duyan paketleri günceller."}}, "ru": {"stringUnit": {"state": "translated", "value": "Homebrew обновляет этот элемент, его зависимости и пакеты, которым нужна новая версия."}}, "de": {"stringUnit": {"state": "translated", "value": "Homebrew aktualisiert dieses Objekt, seine Abhängigkeiten und die Pakete, die die neue Version benötigen."}}, "fr": {"stringUnit": {"state": "translated", "value": "Homebrew met à jour cet élément, ses dépendances et les paquets qui ont besoin de la nouvelle version."}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "Homebrew 会更新此项、其依赖项以及需要新版本的软件包。"}}, "ja": {"stringUnit": {"state": "translated", "value": "Homebrew がこの項目、この項目が依存するパッケージ、およびこの項目の新しいバージョンを必要とするパッケージをアップデートします。"}}}},
     "How was the update checked?" : {"localizations": {"tr": {"stringUnit": {"state": "translated", "value": "Güncelleme nasıl denetlendi?"}}, "ru": {"stringUnit": {"state": "translated", "value": "Как проверялось обновление?"}}, "de": {"stringUnit": {"state": "translated", "value": "Wie wurde das Update geprüft?"}}, "fr": {"stringUnit": {"state": "translated", "value": "Comment la mise à jour a-t-elle été vérifiée ?"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "这项更新经过了哪些检查？"}}, "ja": {"stringUnit": {"state": "translated", "value": "このアップデートの検証方法"}}}},
     "If you choose to update" : {"localizations": {"tr": {"stringUnit": {"state": "translated", "value": "Güncellersen"}}, "ru": {"stringUnit": {"state": "translated", "value": "Если вы решите установить обновление"}}, "de": {"stringUnit": {"state": "translated", "value": "Wenn du aktualisierst"}}, "fr": {"stringUnit": {"state": "translated", "value": "Si vous choisissez d’installer la mise à jour"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "如果选择更新"}}, "ja": {"stringUnit": {"state": "translated", "value": "アップデートすると"}}}},
     "Inspects network traffic" : {"localizations": {"tr": {"stringUnit": {"state": "translated", "value": "Ağ trafiğini inceler"}}, "ru": {"stringUnit": {"state": "translated", "value": "Анализирует сетевой трафик"}}, "de": {"stringUnit": {"state": "translated", "value": "Untersucht den Netzwerkverkehr"}}, "fr": {"stringUnit": {"state": "translated", "value": "Inspecte le trafic réseau"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "检查网络流量"}}, "ja": {"stringUnit": {"state": "translated", "value": "ネットワーク通信を調べる"}}}},
@@ -1599,21 +1599,21 @@
       "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "此命令行工具可能会下载新的可执行文件，替换自身原有的文件。Update Atlas 会在清单下方显示命令输出，然后核实已安装的版本。要继续吗？" } },
       "ja" : { "stringUnit" : { "state" : "translated", "value" : "CLI が実行ファイルをダウンロードして置き換える場合があります。Update Atlas は一覧の下にコマンド出力を表示し、その後インストール済みバージョンを確認します。続けますか？" } }
     } },
-    "The installed CLI version could not be verified. Review the command output and scan again." : { "localizations" : {
-      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Komut satırı aracının kurulu sürümü doğrulanamadı. Komut çıktısını inceleyip yeniden tara." } },
-      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Не удалось проверить установленную версию программы для командной строки. Просмотрите результат выполнения команды и повторите сканирование." } },
-      "de" : { "stringUnit" : { "state" : "translated", "value" : "Die installierte CLI-Version konnte nicht überprüft werden. Prüfe die Befehlsausgabe und starte den Scan erneut." } },
-      "fr" : { "stringUnit" : { "state" : "translated", "value" : "La version installée de l’outil en ligne de commande n’a pas pu être vérifiée. Consultez le résultat de la commande et relancez l’analyse." } },
-      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法核实已安装的 CLI 版本。请查看命令输出并重新扫描。" } },
-      "ja" : { "stringUnit" : { "state" : "translated", "value" : "インストール済みの CLI バージョンを確認できませんでした。コマンド出力を確認して再スキャンしてください。" } }
+    "The installed version of this command-line tool could not be confirmed. The command output shows what happened." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bu komut satırı aracının kurulu sürümü doğrulanamadı. Ne olduğunu komutun çıktısında görebilirsin." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Не удалось подтвердить установленную версию этой утилиты командной строки. Подробности можно посмотреть в выводе команды." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Die installierte Version dieses Befehlszeilenprogramms konnte nicht bestätigt werden. Die Befehlsausgabe zeigt, was passiert ist." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "La version installée de cet outil en ligne de commande n’a pas pu être confirmée. La sortie de la commande indique ce qui s’est passé." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法确认此命令行工具的已安装版本。命令输出会显示具体情况。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "このコマンドラインツールのインストール済みバージョンを確認できませんでした。何が起きたかはコマンド出力で確認できます。" } }
     } },
-    "The CLI update command failed. Review the command output and scan again." : { "localizations" : {
-      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Güncelleme komutu başarısız oldu. Komut çıktısını inceleyip yeniden tara." } },
-      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Команда обновления завершилась с ошибкой. Посмотрите вывод команды и повторите сканирование." } },
-      "de" : { "stringUnit" : { "state" : "translated", "value" : "Der Update-Befehl ist fehlgeschlagen. Prüfe die Befehlsausgabe und starte den Scan erneut." } },
-      "fr" : { "stringUnit" : { "state" : "translated", "value" : "La mise à jour en ligne de commande a échoué. Consultez le résultat de la commande et relancez l’analyse." } },
-      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "CLI 更新命令失败。请查看命令输出并重新扫描。" } },
-      "ja" : { "stringUnit" : { "state" : "translated", "value" : "CLI の更新コマンドが失敗しました。コマンド出力を確認して再スキャンしてください。" } }
+    "The update command failed. The command output shows why." : { "localizations" : {
+      "tr" : { "stringUnit" : { "state" : "translated", "value" : "Güncelleme komutu başarısız oldu. Nedenini komutun çıktısında görebilirsin." } },
+      "ru" : { "stringUnit" : { "state" : "translated", "value" : "Команда обновления завершилась с ошибкой. Причина указана в её выводе." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Der Update-Befehl ist fehlgeschlagen. Die Befehlsausgabe zeigt den Grund." } },
+      "fr" : { "stringUnit" : { "state" : "translated", "value" : "La commande de mise à jour a échoué. La sortie de la commande indique la raison de l’échec." } },
+      "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "更新命令失败。命令输出会显示原因。" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "アップデートコマンドが失敗しました。理由はコマンド出力で確認できます。" } }
     } },
     "Homebrew Installations" : {
       "localizations" : {
@@ -3955,46 +3955,6 @@
         }
       }
     },
-    "Homebrew will update only this package and required dependencies. It may run installer scripts or request macOS authorization. Quit the app first. Continue?" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Homebrew yalnızca bu paketi ve gerekli bağımlılıkları güncelleyecektir. Yükleyici betikleri çalıştırabilir veya macOS yetkilendirmesi isteyebilir. Önce uygulamadan çıkın. Devam edilsin mi?"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Homebrew обновит только этот пакет и необходимые зависимости. Он может запустить скрипты установщика или запросить авторизацию macOS. Сначала завершите приложение. Продолжить?"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Homebrew aktualisiert nur dieses Paket und erforderliche Abhängigkeiten. Dabei werden möglicherweise Installationsskripte ausgeführt oder eine macOS-Autorisierung angefordert. Beende zuerst die App. Fortfahren?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Homebrew ne mettra à jour que ce paquet et les dépendances requises. Il peut exécuter des scripts d’installation ou demander une autorisation macOS. Quittez d’abord l’application. Continuer ?"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Homebrew 将仅更新此软件包及所需依赖项，期间可能会运行安装脚本或请求 macOS 授权。请先退出该应用。要继续吗？"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Homebrew はこのパッケージと必要な依存関係のみをアップデートします。インストーラスクリプトが実行されたり、macOS の認証を求められたりする場合があります。先にアプリを終了してください。続けますか？"
-          }
-        }
-      }
-    },
     "Microsoft AutoUpdate will check and install updates for this app using its configured channel. It may request macOS authorization. Quit the app first; it will not be force-closed. Continue?" : {
       "localizations" : {
         "tr" : {
@@ -4035,42 +3995,42 @@
         }
       }
     },
-    "The app or manager could not be verified, or the app is still running. Quit it and scan again." : {
+    "The app or package manager could not be verified, or the app is still running. Quit the app and try again." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uygulama veya yönetici doğrulanamadı ya da uygulama hâlâ açık. Uygulamadan çıkıp yeniden tarayın."
+            "value" : "Uygulama veya paket yöneticisi doğrulanamadı ya da uygulama hâlâ çalışıyor. Uygulamadan çıkıp yeniden dene."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось проверить приложение или менеджер, либо приложение всё ещё запущено. Завершите его и повторите сканирование."
+            "value" : "Не удалось проверить приложение или менеджер пакетов, либо приложение всё ещё работает. Завершите работу приложения и повторите попытку."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die App oder der Manager konnte nicht überprüft werden, oder die App ist noch geöffnet. Beende sie und scanne erneut."
+            "value" : "Die App oder der Paketmanager konnte nicht überprüft werden, oder die App läuft noch. Beende die App und versuche es erneut."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’app ou le gestionnaire n’a pas pu être vérifié, ou l’app est toujours ouverte. Quittez-la et relancez l’analyse."
+            "value" : "Impossible de vérifier l’application ou le gestionnaire de paquets, ou bien l’application est toujours ouverte. Quittez l’application et réessayez."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法验证该应用或管理器，或者应用仍在运行。请先退出应用，然后重新扫描。"
+            "value" : "无法验证应用或软件包管理器，或者应用仍在运行。请退出应用后重试。"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アプリまたはマネージャーを確認できなかったか、アプリがまだ実行中です。終了してから再スキャンしてください。"
+            "value" : "アプリまたはパッケージマネージャーを検証できなかったか、アプリがまだ実行中です。アプリを終了してからもう一度お試しください。"
           }
         }
       }
@@ -4235,122 +4195,122 @@
         }
       }
     },
-    "The manager returned, but installation is not yet verified. It may still be pending in the manager. Review its output and scan again." : {
+    "The package manager finished, but the new version could not be confirmed. The installation may still be pending there. The package manager’s output shows what happened." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yönetici yanıt verdi ancak kurulum henüz doğrulanmadı. İşlem yöneticide hâlâ bekliyor olabilir. Çıktısını inceleyip yeniden tarayın."
+            "value" : "Paket yöneticisinin çalışması sona erdi ancak yeni sürüm doğrulanamadı. Kurulum paket yöneticisinde hâlâ bekliyor olabilir. Ne olduğunu paket yöneticisinin çıktısında görebilirsin."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Менеджер завершил работу, но установка ещё не подтверждена. Возможно, она всё ещё ожидает выполнения в менеджере. Проверьте его вывод и повторите сканирование."
+            "value" : "Менеджер пакетов завершил работу, но подтвердить новую версию не удалось. Возможно, установка в нём ещё не завершена. По выводу менеджера пакетов можно понять, что произошло."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Manager wurde beendet, aber die Installation ist noch nicht bestätigt. Möglicherweise steht sie im Manager noch aus. Prüfe dessen Ausgabe und scanne erneut."
+            "value" : "Der Paketmanager ist fertig, aber die neue Version konnte nicht bestätigt werden. Möglicherweise steht die Installation dort noch aus. Die Ausgabe des Paketmanagers zeigt, was passiert ist."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le gestionnaire a terminé son exécution, mais l’installation n’est pas encore vérifiée. Elle est peut-être toujours en attente dans le gestionnaire. Consultez sa sortie et relancez l’analyse."
+            "value" : "Le gestionnaire de paquets a terminé son exécution, mais la nouvelle version n’a pas pu être confirmée. L’installation y est peut-être encore en attente. Les messages du gestionnaire de paquets indiquent ce qui s’est passé."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "管理器已返回，但安装尚未验证，可能仍在管理器中等待处理。请查看其输出并重新扫描。"
+            "value" : "软件包管理器已运行完毕，但无法确认新版本。安装可能仍在其中等待处理。软件包管理器的输出会显示具体情况。"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "マネージャーの処理は終了しましたが、インストールはまだ確認されていません。マネージャー側で保留中の可能性があります。出力を確認してから再スキャンしてください。"
+            "value" : "パッケージマネージャーの処理は終了しましたが、新しいバージョンを確認できませんでした。パッケージマネージャー側では、インストールがまだ保留中の可能性があります。詳しい状況はパッケージマネージャーの出力で確認できます。"
           }
         }
       }
     },
-    "Installation may be incomplete or still running in the manager. Review its output and scan again." : {
+    "The installation may be incomplete or still running in the package manager. The package manager’s output shows what happened." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yükleme tamamlanmamış olabilir veya yöneticide hâlâ devam ediyor olabilir. Çıktıyı inceleyip yeniden tarayın."
+            "value" : "Kurulum tamamlanmamış olabilir veya paket yöneticisinde hâlâ sürüyor olabilir. Ne olduğunu paket yöneticisinin çıktısında görebilirsin."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Установка может быть не завершена или всё ещё выполняется в менеджере. Проверьте вывод и повторите сканирование."
+            "value" : "Возможно, установка не завершена или всё ещё выполняется в менеджере пакетов. По выводу менеджера пакетов можно понять, что произошло."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Installation ist möglicherweise unvollständig oder läuft noch im Manager. Prüfe dessen Ausgabe und scanne erneut."
+            "value" : "Die Installation ist möglicherweise unvollständig oder läuft noch im Paketmanager. Die Ausgabe des Paketmanagers zeigt, was passiert ist."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’installation est peut-être incomplète ou toujours en cours dans le gestionnaire. Vérifiez sa sortie et relancez l’analyse."
+            "value" : "L’installation est peut-être incomplète ou toujours en cours dans le gestionnaire de paquets. Les messages du gestionnaire de paquets indiquent ce qui s’est passé."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "安装可能未完成或仍在管理器中运行。请查看其输出并重新扫描。"
+            "value" : "安装可能未完成或仍在软件包管理器中运行。软件包管理器的输出会显示具体情况。"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "インストールが未完了か、マネージャーで実行中の可能性があります。出力を確認してから再スキャンしてください。"
+            "value" : "インストールが完了していないか、パッケージマネージャーでまだ実行中の可能性があります。何が起きたかはパッケージマネージャーの出力で確認できます。"
           }
         }
       }
     },
-    "The installation changed since the scan. Scan again before updating." : {
+    "This item changed after it was last checked, so nothing was installed. It has now been read again." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Taramadan bu yana kurulum değişti. Güncellemeden önce yeniden tarayın."
+            "value" : "Bu öğe son denetimden sonra değiştiği için hiçbir şey kurulmadı. Öğenin güncel bilgileri yeniden okundu."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Установленная копия изменилась после сканирования. Повторите сканирование перед обновлением."
+            "value" : "Этот элемент изменился после последней проверки, поэтому ничего не было установлено. Данные об элементе считаны заново."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Installation hat sich seit dem Scan geändert. Scanne vor dem Aktualisieren erneut."
+            "value" : "Dieses Objekt hat sich seit der letzten Prüfung geändert, daher wurde nichts installiert. Es wurde jetzt neu eingelesen."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’installation a changé depuis l’analyse. Relancez une analyse avant la mise à jour."
+            "value" : "Cet élément a changé depuis la dernière vérification. Rien n’a donc été installé. Les informations sur cet élément viennent d’être rechargées."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自上次扫描以来，安装内容已更改。请在更新前重新扫描。"
+            "value" : "此项在上次检查后发生了变化，因此未安装任何内容。现已重新读取。"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "スキャン後にインストール内容が変更されました。アップデート前に再スキャンしてください。"
+            "value" : "この項目は前回のチェック後に変更されていたため、何もインストールされませんでした。現在の状態を読み込み直しました。"
           }
         }
       }
@@ -4395,42 +4355,42 @@
         }
       }
     },
-    "The manager did not complete the update. Review its output and scan again." : {
+    "The package manager did not complete the update." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yönetici güncellemeyi tamamlamadı. Çıktısını inceleyip yeniden tarayın."
+            "value" : "Paket yöneticisi güncellemeyi tamamlamadı."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Менеджер не завершил обновление. Проверьте его вывод и повторите сканирование."
+            "value" : "Менеджер пакетов не завершил обновление."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Manager hat das Update nicht abgeschlossen. Prüfe dessen Ausgabe und scanne erneut."
+            "value" : "Der Paketmanager hat das Update nicht abgeschlossen."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le gestionnaire n’a pas terminé la mise à jour. Consultez sa sortie et relancez l’analyse."
+            "value" : "Le gestionnaire de paquets n’a pas terminé la mise à jour."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "管理器未完成更新。请查看其输出并重新扫描。"
+            "value" : "软件包管理器未完成更新。"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "マネージャーがアップデートを完了しませんでした。出力を確認してから再スキャンしてください。"
+            "value" : "パッケージマネージャーでアップデートが完了しませんでした。"
           }
         }
       }

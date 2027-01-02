@@ -33,7 +33,6 @@ enum ManagerUpdatePolicy {
               !hasStoreReceipt(at: item.path) else { return nil }
         if let provenance = item.packageProvenance,
            [.homebrewCask, .homebrewFormula].contains(provenance.manager),
-           provenance.explicitlyInstalled,
            item.updateCheck.availability == .updateAvailable,
            validToken(provenance.identifier), validBrewPath(provenance.managerExecutablePath),
            executableExists(provenance.managerExecutablePath) { return .homebrewConfirmation }
@@ -71,10 +70,16 @@ enum ManagerUpdatePolicy {
     static func validBrewPath(_ value: String) -> Bool {
         ["/opt/homebrew/bin/brew", "/usr/local/bin/brew"].contains(value)
     }
+    /// Homebrew's own check of the packages that depend on an upgraded one stays on: without it, a new major
+    /// version of a library would leave the tools that use it broken.
     static let brewEnvironment = [
-        "HOMEBREW_NO_AUTO_UPDATE": "1", "HOMEBREW_NO_INSTALL_CLEANUP": "1",
-        "HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK": "1", "HOMEBREW_NO_ANALYTICS": "1"
+        "HOMEBREW_NO_AUTO_UPDATE": "1", "HOMEBREW_NO_INSTALL_CLEANUP": "1", "HOMEBREW_NO_ANALYTICS": "1"
     ]
+    /// Refreshes Homebrew's own list of versions on this Mac. It installs no package.
+    static func brewRefresh(_ provenance: PackageProvenance) -> Command {
+        Command(executable: provenance.managerExecutablePath, arguments: ["update", "--auto-update"],
+                environment: brewEnvironment)
+    }
     static func brewInfo(_ provenance: PackageProvenance) -> Command {
         Command(executable: provenance.managerExecutablePath,
                 arguments: ["info", "--json=v2", provenance.manager == .homebrewCask ? "--cask" : "--formula", provenance.identifier],
@@ -85,7 +90,7 @@ enum ManagerUpdatePolicy {
     static func copyableCommand(for item: InstalledApplication) -> String? {
         guard item.updateCheck.availability == .updateAvailable, let package = item.packageProvenance else { return nil }
         if [.homebrewCask, .homebrewFormula].contains(package.manager) {
-            // Dependencies reach this point: the app itself only upgrades what the user installed by name.
+            // Only what the app does not upgrade itself reaches this point, such as a prerelease.
             guard validToken(package.identifier), validBrewPath(package.managerExecutablePath),
                   !hasStoreReceipt(at: item.path) else { return nil }
             return "\(package.managerExecutablePath) upgrade \(package.manager == .homebrewCask ? "--cask" : "--formula") \(package.identifier)"
@@ -110,7 +115,6 @@ enum ManagerUpdatePolicy {
         switch action {
         case .homebrewConfirmation:
             guard let p = item.packageProvenance, [.homebrewCask, .homebrewFormula].contains(p.manager),
-                  p.explicitlyInstalled,
                   validToken(p.identifier), validBrewPath(p.managerExecutablePath) else { return nil }
             var arguments = ["upgrade", p.manager == .homebrewCask ? "--cask" : "--formula"]
             if p.manager == .homebrewCask { arguments += ["--no-quit", "--require-sha", "--greedy-auto-updates"] }

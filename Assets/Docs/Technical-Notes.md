@@ -149,14 +149,25 @@ The installer test needs a disposable copy of a notarized app:
 
 ## User-confirmed manager updates
 
-The inspector offers **Update with Homebrew…** only for a verified, outdated Stable
-Homebrew formula/cask owned by `/opt/homebrew/bin/brew` or `/usr/local/bin/brew`. It confirms
-one selected package plus required dependencies, re-reads its installed record, version and
+The app updates a verified, outdated Stable Homebrew formula/cask owned by
+`/opt/homebrew/bin/brew` or `/usr/local/bin/brew`, whether the user installed it by name or it
+came as a dependency; Homebrew keeps that role. It re-reads the installed record, version and
 actual target, and refuses pinned formulae, prereleases and casks without a SHA-256 checksum.
 Named `brew upgrade --formula/--cask` commands run directly without a shell, force/adopt/zap
-or sudo; casks use `--no-quit` and `--require-sha`. Auto-refresh, global cleanup, unrelated
-dependent upgrades and analytics are disabled for this operation. Required dependencies and
-Homebrew's own installer scripts may still run; macOS authorization remains the manager's job.
+or sudo; casks use `--no-quit` and `--require-sha`. Global cleanup and analytics are disabled for
+this operation. Homebrew also updates what the package depends on and the outdated packages that
+depend on it, because a new major version of a library would otherwise break them; the confirmation
+says so. Homebrew's own installer scripts may run; macOS authorization remains the manager's job.
+
+Two Homebrew traps, both seen on 2027-01-02:
+
+- Without cleanup the old version stays in the Cellar, so `installed` lists several. The version in
+  use is `linked_keg`, else the last one. Expecting exactly one reported successful updates as failed.
+- The offered version comes from `formulae.brew.sh`, but `brew` installs from its own list on this
+  Mac, which grows old because automatic refresh is off. When that list does not know the offered
+  version, the app runs `brew update --auto-update` once and reads the record again. Less than the
+  offered version is never reported as updated.
+
 The app never closes the target forcibly. [Homebrew command reference](https://docs.brew.sh/Manpage).
 
 **Check and Update with Microsoft AutoUpdate…** is available when the standard MAU `msupdate`
@@ -174,8 +185,10 @@ an active manager command finishes, including when the menu bar is disabled. Com
 bounded waits/output; timeout or failure explicitly warns that installation may be incomplete
 or still pending in the manager. List rows have a prominent Update button for confirmed, eligible
 Sparkle/Homebrew/MAU targets; reviewed standalone Claude, Codex, Muse and OpenCode CLIs offer a separately confirmed **Check & Update** action. App Store remains a page-opening action. After a cycle returns,
-only that installation is reread and checked against its source. A Homebrew refresh reads only
-the selected token; other rows, dependencies, full-scan date and periodic scheduling stay intact.
+only that installation is reread and checked against its source. After a Homebrew update the app also
+rereads the formulae whose `opt` link no longer matches the listed version, since the same update
+changed them; other rows, the full-scan date and periodic scheduling stay intact. A batch counts an
+item as updated when an earlier one brought it along.
 An unreadable or replaced target becomes Check Failed; cancellation preserves prior results.
 Only a changed installed version
 (and no remaining outdated flag for Homebrew) is labeled verified. No unattended installation,

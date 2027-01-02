@@ -114,7 +114,7 @@ The catalog contains no executable recipe. `DirectUpdateService` serializes nati
 App Store routing and off-main-actor manager work. `ManagerUpdateExecutor` accepts injected
 command/identity/version readers for hermetic tests; production uses the bounded POSIX runner.
 Homebrew preflight re-reads exact installed metadata and target ownership, checks Stable/pin/SHA,
-and restricts mutation to one explicit operand plus necessary dependencies. MAU uses compiled
+and names one explicit operand; Homebrew adds its dependencies and outdated dependents. MAU uses compiled
 Office/OneDrive IDs and verifies both Microsoft-signed bundles in standard locations. Its
 configured channel remains unchanged and is disclosed in confirmation. No forced termination,
 sudo, pip/uv update executor or background installation is added. Command completion is distinct

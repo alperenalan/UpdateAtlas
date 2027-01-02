@@ -80,6 +80,13 @@ struct UpdateBatch: Equatable {
             && latest.updateCheck.latestVersion == item.updateCheck.latestVersion
     }
 
+    /// An earlier item can bring this one along, as Homebrew does with dependencies.
+    private static func isAlreadyUpdated(_ item: InstalledApplication, _ latest: InstalledApplication?) -> Bool {
+        guard let latest else { return false }
+        return latest.updateCheck.availability == .upToDate
+            && VersionComparator.isNewer(latest.displayVersion, than: item.displayVersion)
+    }
+
     /// The list can change while earlier items are installed, so each item is looked up again before its turn.
     /// It runs only for the version that the user confirmed.
     @MainActor
@@ -96,8 +103,12 @@ struct UpdateBatch: Equatable {
                     report(item, .notUpdated(reason: AppL10n.text("It was open, so it was left as it is. Quit it and try again.")))
                 } else {
                     report(item, .running)
-                    report(item, Step(await update(latest)))
+                    let outcome = await update(latest)
+                    // The row was read again afterwards, so it knows more than a failed command.
+                    report(item, isAlreadyUpdated(item, current(item.id)) ? .updated : Step(outcome))
                 }
+            } else if isAlreadyUpdated(item, current(item.id)) {
+                report(item, .updated)
             } else {
                 report(item, .notUpdated(reason: AppL10n.text("It changed after you confirmed. Check it again.")))
             }

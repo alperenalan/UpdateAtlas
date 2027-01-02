@@ -8,9 +8,9 @@ struct ManagerUpdateExecutor {
         case ownershipChanged, unavailable, commandFailed, invalidRelease
         var errorDescription: String? {
             switch self {
-            case .ownershipChanged: String(localized: "The installation changed since the scan. Scan again before updating.", bundle: AppL10n.bundle, locale: AppL10n.locale)
+            case .ownershipChanged: String(localized: "This item changed after it was last checked, so nothing was installed. It has now been read again.", bundle: AppL10n.bundle, locale: AppL10n.locale)
             case .unavailable: String(localized: "The update manager could not be verified. Open its own update window.", bundle: AppL10n.bundle, locale: AppL10n.locale)
-            case .commandFailed: String(localized: "The manager did not complete the update. Review its output and scan again.", bundle: AppL10n.bundle, locale: AppL10n.locale)
+            case .commandFailed: String(localized: "The package manager did not complete the update.", bundle: AppL10n.bundle, locale: AppL10n.locale)
             case .invalidRelease: String(localized: "Homebrew cannot safely update this item here: it may be pinned, have no checksum, or use a prerelease. Use Homebrew directly.", bundle: AppL10n.bundle, locale: AppL10n.locale)
             }
         }
@@ -25,11 +25,22 @@ struct ManagerUpdateExecutor {
         case .homebrewConfirmation:
             guard let p = item.packageProvenance else { throw Failure.ownershipChanged }
             let info = ManagerUpdatePolicy.brewInfo(p)
-            let before = try run(info, 30)
-            guard before.terminationStatus == 0 else { throw Failure.commandFailed }
-            let record = try brewRecord(before.output, provenance: p)
-            guard owns(item, data: before.output), record.installedVersion == expectedBrewVersion(p, item: item) else {
-                throw Failure.ownershipChanged
+            func preflight() throws -> BrewRecord {
+                let response = try run(info, 30)
+                guard response.terminationStatus == 0 else { throw Failure.commandFailed }
+                let record = try brewRecord(response.output, provenance: p)
+                guard owns(item, data: response.output), record.installedVersion == expectedBrewVersion(p, item: item) else {
+                    throw Failure.ownershipChanged
+                }
+                return record
+            }
+            var record = try preflight()
+            guard !record.pinned else { throw Failure.invalidRelease }
+            // The offer comes from Homebrew's website; its list on this Mac can be days older and would then
+            // know no update, or install an older one. Offline, the local list still decides.
+            if !record.offers(item.updateCheck.latestVersion) {
+                _ = try? run(ManagerUpdatePolicy.brewRefresh(p), 300)
+                record = try preflight()
             }
             if !record.outdated { return .unchanged }
             guard !record.pinned, record.hasChecksum, record.stable else { throw Failure.invalidRelease }
@@ -46,9 +57,12 @@ struct ManagerUpdateExecutor {
             guard try run(command, 1800).terminationStatus == 0 else { throw Failure.commandFailed }
             let after = try run(info, 30)
             guard after.terminationStatus == 0 else { return .submitted }
-            let updated = try brewRecord(after.output, provenance: p)
+            guard let updated = try? brewRecord(after.output, provenance: p) else { return .submitted }
             // Exit zero alone also covers skipped/pinned/no-op upgrades.
             guard !updated.outdated, VersionComparator.isNewer(updated.installedVersion, than: record.installedVersion) else { return .submitted }
+            // An older list on this Mac can install less than the version that was offered and confirmed.
+            if let offered = item.updateCheck.latestVersion,
+               VersionComparator.isNewer(offered, than: updated.installedVersion) { return .submitted }
             if isApplicationBundle {
                 guard let version = installedVersion(), let build = installedBuild(),
                       version != bundleVersionBefore || build != bundleBuildBefore else { return .submitted }
@@ -66,10 +80,18 @@ struct ManagerUpdateExecutor {
 
     struct BrewRecord {
         let installedVersion: String
+        let latestVersion: String
         let outdated: Bool
         let pinned: Bool
         let hasChecksum: Bool
         let stable: Bool
+
+        /// Whether Homebrew on this Mac would install the offered version or a newer one.
+        func offers(_ version: String?) -> Bool {
+            guard outdated else { return false }
+            guard let version else { return true }
+            return latestVersion == version || VersionComparator.isNewer(latestVersion, than: version)
+        }
     }
     static func brewRecord(_ data: Data, provenance p: PackageProvenance) throws -> BrewRecord {
         guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { throw Failure.ownershipChanged }
@@ -85,14 +107,16 @@ struct ManagerUpdateExecutor {
                   let release = r["version"] as? String else { throw Failure.ownershipChanged }
             version = installed; latest = release
         } else {
-            guard let installs = r["installed"] as? [[String: Any]], installs.count == 1,
-                  let installed = installs.first?["version"] as? String,
+            // Homebrew keeps the old version on disk after an upgrade. The linked one is in use.
+            guard let installs = r["installed"] as? [[String: Any]],
+                  let installed = PackageInventoryScanner.currentKeg(in: installs, linked: r["linked_keg"] as? String)?["version"] as? String,
                   let release = (r["versions"] as? [String: Any])?["stable"] as? String else { throw Failure.ownershipChanged }
-            version = installed; latest = release
+            let revision = r["revision"] as? Int ?? 0
+            version = installed; latest = revision > 0 ? "\(release)_\(revision)" : release
         }
         let sha = r["sha256"] as? String
         let pinned = r["pinned"] as? Bool ?? false
-        return BrewRecord(installedVersion: version, outdated: outdated, pinned: pinned,
+        return BrewRecord(installedVersion: version, latestVersion: latest, outdated: outdated, pinned: pinned,
                           hasChecksum: !cask || sha?.range(of: "^[0-9a-fA-F]{64}$", options: .regularExpression) != nil,
                           stable: latest != "latest" && ReleaseChannel.detect(version: latest, explicitName: nil,
                                                                               bundleIdentifier: p.identifier).kind == .stable)

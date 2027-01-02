@@ -19800,3 +19800,101 @@ app:updated elsewhere	tr	de93a44f1ce1cc5f	2cf77d311370aebd	google:gemini-4-neon-
 app:updated elsewhere	tr	de93a44f1ce1cc5f	2cf77d311370aebd	openai:gpt-6.2-astra	2027-01-02	ok	
 app:updated elsewhere	ru	8c33750f6cfdc6f7	2cf77d311370aebd	google:gemini-4-neon-high	2027-01-02	ok	
 app:updated elsewhere	ru	8c33750f6cfdc6f7	2cf77d311370aebd	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Homebrew updates this item, what it depends on and the packages that need the new version.	de	b7af59e53570d822	7b44deac2c41549c	google:gemini-4-neon-high	2027-01-02	ok	
+app:Homebrew updates this item, what it depends on and the packages that need the new version.	fr	d8183541d305722c	7b44deac2c41549c	google:gemini-4-neon-high	2027-01-02	ok	
+app:Homebrew updates this item, what it depends on and the packages that need the new version.	ja	bbc91c42d3dd0875	7b44deac2c41549c	google:gemini-4-neon-high	2027-01-02	ok	
+app:Homebrew updates this item, what it depends on and the packages that need the new version.	ru	7664568d2283f219	7b44deac2c41549c	google:gemini-4-neon-high	2027-01-02	ok	
+app:Homebrew updates this item, what it depends on and the packages that need the new version.	tr	745f5cd4810512aa	7b44deac2c41549c	google:gemini-4-neon-high	2027-01-02	ok	
+app:Homebrew updates this item, what it depends on and the packages that need the new version.	zh-Hans	688da3553f85d0d7	7b44deac2c41549c	google:gemini-4-neon-high	2027-01-02	ok	
+app:The app or package manager could not be verified, or the app is still running. Quit the app and try again.	de	9624fb17b53eee69	5f00cc2d24cb2897	google:gemini-4-neon-high	2027-01-02	ok	
+app:The app or package manager could not be verified, or the app is still running. Quit the app and try again.	fr	eb8183c1b433774a	5f00cc2d24cb2897	google:gemini-4-neon-high	2027-01-02	ok	
+app:The app or package manager could not be verified, or the app is still running. Quit the app and try again.	ja	595e89a91a7a709f	5f00cc2d24cb2897	google:gemini-4-neon-high	2027-01-02	ok	
+app:The app or package manager could not be verified, or the app is still running. Quit the app and try again.	ru	7bd7d5e01148cb42	5f00cc2d24cb2897	google:gemini-4-neon-high	2027-01-02	ok	
+app:The app or package manager could not be verified, or the app is still running. Quit the app and try again.	tr	8c0c89e34e2811fc	5f00cc2d24cb2897	google:gemini-4-neon-high	2027-01-02	ok	
+app:The app or package manager could not be verified, or the app is still running. Quit the app and try again.	zh-Hans	48f6b932a79c8d7b	5f00cc2d24cb2897	google:gemini-4-neon-high	2027-01-02	ok	
+app:The installation may be incomplete or still running in the package manager. The package manager’s output shows what happened.	de	8e326a398538c37f	97c60e708e95fdd2	google:gemini-4-neon-high	2027-01-02	ok	
+app:The installation may be incomplete or still running in the package manager. The package manager’s output shows what happened.	fr	7fe933d6d47889a9	97c60e708e95fdd2	google:gemini-4-neon-high	2027-01-02	ok	
+app:The installation may be incomplete or still running in the package manager. The package manager’s output shows what happened.	ja	cbd828da5340d9b2	97c60e708e95fdd2	google:gemini-4-neon-high	2027-01-02	ok	
+app:The installation may be incomplete or still running in the package manager. The package manager’s output shows what happened.	ru	d63490cda3a037e0	97c60e708e95fdd2	google:gemini-4-neon-high	2027-01-02	ok	
+app:The installation may be incomplete or still running in the package manager. The package manager’s output shows what happened.	tr	c4952e36a9a044dd	97c60e708e95fdd2	google:gemini-4-neon-high	2027-01-02	ok	
+app:The installation may be incomplete or still running in the package manager. The package manager’s output shows what happened.	zh-Hans	24f4ddffb86cddb8	97c60e708e95fdd2	google:gemini-4-neon-high	2027-01-02	ok	
+app:The installed version of this command-line tool could not be confirmed. The command output shows what happened.	de	ec86a1c36461a1c0	d57a8fdcfbfc96e8	google:gemini-4-neon-high	2027-01-02	ok	
+app:The installed version of this command-line tool could not be confirmed. The command output shows what happened.	fr	64f14d53ef002609	d57a8fdcfbfc96e8	google:gemini-4-neon-high	2027-01-02	ok	
+app:The installed version of this command-line tool could not be confirmed. The command output shows what happened.	ja	39843f86ad24fbe0	d57a8fdcfbfc96e8	google:gemini-4-neon-high	2027-01-02	ok	
+app:The installed version of this command-line tool could not be confirmed. The command output shows what happened.	ru	612bc9b45d72c638	d57a8fdcfbfc96e8	google:gemini-4-neon-high	2027-01-02	ok	
+app:The installed version of this command-line tool could not be confirmed. The command output shows what happened.	tr	6a373ceb2bc0272a	d57a8fdcfbfc96e8	google:gemini-4-neon-high	2027-01-02	ok	
+app:The installed version of this command-line tool could not be confirmed. The command output shows what happened.	zh-Hans	72e0b27fd37c9d44	d57a8fdcfbfc96e8	google:gemini-4-neon-high	2027-01-02	ok	
+app:The package manager did not complete the update.	de	df9f94f01101c85d	313eda3ebb2559ab	google:gemini-4-neon-high	2027-01-02	ok	
+app:The package manager did not complete the update.	fr	3b31bdff25184f3d	313eda3ebb2559ab	google:gemini-4-neon-high	2027-01-02	ok	
+app:The package manager did not complete the update.	ja	1209dd6809d21548	313eda3ebb2559ab	google:gemini-4-neon-high	2027-01-02	ok	
+app:The package manager did not complete the update.	ru	9422d53bfa132d92	313eda3ebb2559ab	google:gemini-4-neon-high	2027-01-02	ok	
+app:The package manager did not complete the update.	tr	bc27c11ad7ef605a	313eda3ebb2559ab	google:gemini-4-neon-high	2027-01-02	ok	
+app:The package manager did not complete the update.	zh-Hans	fceacee2e094de63	313eda3ebb2559ab	google:gemini-4-neon-high	2027-01-02	ok	
+app:The package manager finished, but the new version could not be confirmed. The installation may still be pending there. The package manager’s output shows what happened.	de	cdaa4d6cde4e03f8	fa631e08a894152a	google:gemini-4-neon-high	2027-01-02	ok	
+app:The package manager finished, but the new version could not be confirmed. The installation may still be pending there. The package manager’s output shows what happened.	fr	ebd17be92f3f86c1	fa631e08a894152a	google:gemini-4-neon-high	2027-01-02	ok	
+app:The package manager finished, but the new version could not be confirmed. The installation may still be pending there. The package manager’s output shows what happened.	ja	4206ae322afb79cc	fa631e08a894152a	google:gemini-4-neon-high	2027-01-02	ok	
+app:The package manager finished, but the new version could not be confirmed. The installation may still be pending there. The package manager’s output shows what happened.	ru	50a1b67e6f1266a5	fa631e08a894152a	google:gemini-4-neon-high	2027-01-02	ok	
+app:The package manager finished, but the new version could not be confirmed. The installation may still be pending there. The package manager’s output shows what happened.	tr	c48c629361badf09	fa631e08a894152a	google:gemini-4-neon-high	2027-01-02	ok	
+app:The package manager finished, but the new version could not be confirmed. The installation may still be pending there. The package manager’s output shows what happened.	zh-Hans	0df6b5df47709bd8	fa631e08a894152a	google:gemini-4-neon-high	2027-01-02	ok	
+app:The update command failed. The command output shows why.	de	ccc63addf1908cc7	5d48b408f4a0e289	google:gemini-4-neon-high	2027-01-02	ok	
+app:The update command failed. The command output shows why.	fr	f3f1974ad654d549	5d48b408f4a0e289	google:gemini-4-neon-high	2027-01-02	ok	
+app:The update command failed. The command output shows why.	ja	27e80bf572b3798d	5d48b408f4a0e289	google:gemini-4-neon-high	2027-01-02	ok	
+app:The update command failed. The command output shows why.	ru	cb3e3a6dd3f0d44f	5d48b408f4a0e289	google:gemini-4-neon-high	2027-01-02	ok	
+app:The update command failed. The command output shows why.	tr	4cf439e0730538a8	5d48b408f4a0e289	google:gemini-4-neon-high	2027-01-02	ok	
+app:The update command failed. The command output shows why.	zh-Hans	add3d3c22d47530a	5d48b408f4a0e289	google:gemini-4-neon-high	2027-01-02	ok	
+app:This item changed after it was last checked, so nothing was installed. It has now been read again.	de	91b4ad6997e709bb	ef8c64da9a4e5aee	google:gemini-4-neon-high	2027-01-02	ok	
+app:This item changed after it was last checked, so nothing was installed. It has now been read again.	fr	395e5280baf858b7	ef8c64da9a4e5aee	google:gemini-4-neon-high	2027-01-02	ok	
+app:This item changed after it was last checked, so nothing was installed. It has now been read again.	ja	e4758f1877844009	ef8c64da9a4e5aee	google:gemini-4-neon-high	2027-01-02	ok	
+app:This item changed after it was last checked, so nothing was installed. It has now been read again.	ru	ed9de9d51ad84147	ef8c64da9a4e5aee	google:gemini-4-neon-high	2027-01-02	ok	
+app:This item changed after it was last checked, so nothing was installed. It has now been read again.	tr	f31a4b9945e553d2	ef8c64da9a4e5aee	google:gemini-4-neon-high	2027-01-02	ok	
+app:This item changed after it was last checked, so nothing was installed. It has now been read again.	zh-Hans	ed1127281053ef43	ef8c64da9a4e5aee	google:gemini-4-neon-high	2027-01-02	ok	
+app:Homebrew updates this item, what it depends on and the packages that need the new version.	de	b7af59e53570d822	7b44deac2c41549c	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Homebrew updates this item, what it depends on and the packages that need the new version.	fr	d8183541d305722c	7b44deac2c41549c	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Homebrew updates this item, what it depends on and the packages that need the new version.	ja	bbc91c42d3dd0875	7b44deac2c41549c	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Homebrew updates this item, what it depends on and the packages that need the new version.	ru	7664568d2283f219	7b44deac2c41549c	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Homebrew updates this item, what it depends on and the packages that need the new version.	tr	745f5cd4810512aa	7b44deac2c41549c	openai:gpt-6.2-astra	2027-01-02	ok	
+app:Homebrew updates this item, what it depends on and the packages that need the new version.	zh-Hans	688da3553f85d0d7	7b44deac2c41549c	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The app or package manager could not be verified, or the app is still running. Quit the app and try again.	de	9624fb17b53eee69	5f00cc2d24cb2897	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The app or package manager could not be verified, or the app is still running. Quit the app and try again.	fr	eb8183c1b433774a	5f00cc2d24cb2897	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The app or package manager could not be verified, or the app is still running. Quit the app and try again.	ja	595e89a91a7a709f	5f00cc2d24cb2897	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The app or package manager could not be verified, or the app is still running. Quit the app and try again.	ru	7bd7d5e01148cb42	5f00cc2d24cb2897	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The app or package manager could not be verified, or the app is still running. Quit the app and try again.	tr	8c0c89e34e2811fc	5f00cc2d24cb2897	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The app or package manager could not be verified, or the app is still running. Quit the app and try again.	zh-Hans	48f6b932a79c8d7b	5f00cc2d24cb2897	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The installation may be incomplete or still running in the package manager. The package manager’s output shows what happened.	de	8e326a398538c37f	97c60e708e95fdd2	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The installation may be incomplete or still running in the package manager. The package manager’s output shows what happened.	fr	7fe933d6d47889a9	97c60e708e95fdd2	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The installation may be incomplete or still running in the package manager. The package manager’s output shows what happened.	ja	cbd828da5340d9b2	97c60e708e95fdd2	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The installation may be incomplete or still running in the package manager. The package manager’s output shows what happened.	ru	d63490cda3a037e0	97c60e708e95fdd2	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The installation may be incomplete or still running in the package manager. The package manager’s output shows what happened.	tr	c4952e36a9a044dd	97c60e708e95fdd2	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The installation may be incomplete or still running in the package manager. The package manager’s output shows what happened.	zh-Hans	24f4ddffb86cddb8	97c60e708e95fdd2	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The installed version of this command-line tool could not be confirmed. The command output shows what happened.	de	ec86a1c36461a1c0	d57a8fdcfbfc96e8	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The installed version of this command-line tool could not be confirmed. The command output shows what happened.	fr	64f14d53ef002609	d57a8fdcfbfc96e8	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The installed version of this command-line tool could not be confirmed. The command output shows what happened.	ja	39843f86ad24fbe0	d57a8fdcfbfc96e8	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The installed version of this command-line tool could not be confirmed. The command output shows what happened.	ru	612bc9b45d72c638	d57a8fdcfbfc96e8	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The installed version of this command-line tool could not be confirmed. The command output shows what happened.	tr	6a373ceb2bc0272a	d57a8fdcfbfc96e8	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The installed version of this command-line tool could not be confirmed. The command output shows what happened.	zh-Hans	72e0b27fd37c9d44	d57a8fdcfbfc96e8	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The package manager did not complete the update.	de	df9f94f01101c85d	313eda3ebb2559ab	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The package manager did not complete the update.	fr	3b31bdff25184f3d	313eda3ebb2559ab	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The package manager did not complete the update.	ja	1209dd6809d21548	313eda3ebb2559ab	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The package manager did not complete the update.	ru	9422d53bfa132d92	313eda3ebb2559ab	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The package manager did not complete the update.	tr	bc27c11ad7ef605a	313eda3ebb2559ab	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The package manager did not complete the update.	zh-Hans	fceacee2e094de63	313eda3ebb2559ab	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The package manager finished, but the new version could not be confirmed. The installation may still be pending there. The package manager’s output shows what happened.	de	cdaa4d6cde4e03f8	fa631e08a894152a	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The package manager finished, but the new version could not be confirmed. The installation may still be pending there. The package manager’s output shows what happened.	fr	ebd17be92f3f86c1	fa631e08a894152a	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The package manager finished, but the new version could not be confirmed. The installation may still be pending there. The package manager’s output shows what happened.	ja	4206ae322afb79cc	fa631e08a894152a	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The package manager finished, but the new version could not be confirmed. The installation may still be pending there. The package manager’s output shows what happened.	ru	50a1b67e6f1266a5	fa631e08a894152a	openai:gpt-6.2-astra	2027-01-02	fix	Naturalness — Менеджер пакетов завершил работу, но подтвердить новую версию не удалось. Возможно, менеджер пакетов ещё не приступил к установке. По выводу менеджера пакетов можно понять, что произошло.
+app:The package manager finished, but the new version could not be confirmed. The installation may still be pending there. The package manager’s output shows what happened.	tr	c48c629361badf09	fa631e08a894152a	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The package manager finished, but the new version could not be confirmed. The installation may still be pending there. The package manager’s output shows what happened.	zh-Hans	0df6b5df47709bd8	fa631e08a894152a	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The update command failed. The command output shows why.	de	ccc63addf1908cc7	5d48b408f4a0e289	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The update command failed. The command output shows why.	fr	f3f1974ad654d549	5d48b408f4a0e289	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The update command failed. The command output shows why.	ja	27e80bf572b3798d	5d48b408f4a0e289	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The update command failed. The command output shows why.	ru	cb3e3a6dd3f0d44f	5d48b408f4a0e289	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The update command failed. The command output shows why.	tr	4cf439e0730538a8	5d48b408f4a0e289	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The update command failed. The command output shows why.	zh-Hans	add3d3c22d47530a	5d48b408f4a0e289	openai:gpt-6.2-astra	2027-01-02	ok	
+app:This item changed after it was last checked, so nothing was installed. It has now been read again.	de	91b4ad6997e709bb	ef8c64da9a4e5aee	openai:gpt-6.2-astra	2027-01-02	ok	
+app:This item changed after it was last checked, so nothing was installed. It has now been read again.	fr	395e5280baf858b7	ef8c64da9a4e5aee	openai:gpt-6.2-astra	2027-01-02	ok	
+app:This item changed after it was last checked, so nothing was installed. It has now been read again.	ja	e4758f1877844009	ef8c64da9a4e5aee	openai:gpt-6.2-astra	2027-01-02	ok	
+app:This item changed after it was last checked, so nothing was installed. It has now been read again.	ru	ed9de9d51ad84147	ef8c64da9a4e5aee	openai:gpt-6.2-astra	2027-01-02	ok	
+app:This item changed after it was last checked, so nothing was installed. It has now been read again.	tr	f31a4b9945e553d2	ef8c64da9a4e5aee	openai:gpt-6.2-astra	2027-01-02	ok	
+app:This item changed after it was last checked, so nothing was installed. It has now been read again.	zh-Hans	ed1127281053ef43	ef8c64da9a4e5aee	openai:gpt-6.2-astra	2027-01-02	ok	
+app:The package manager finished, but the new version could not be confirmed. The installation may still be pending there. The package manager’s output shows what happened.	ru	dc1a55435d50216b	fa631e08a894152a	google:gemini-4-neon-high	2027-01-02	ok	
+app:The package manager finished, but the new version could not be confirmed. The installation may still be pending there. The package manager’s output shows what happened.	ru	dc1a55435d50216b	fa631e08a894152a	openai:gpt-6.2-astra	2027-01-02	ok	

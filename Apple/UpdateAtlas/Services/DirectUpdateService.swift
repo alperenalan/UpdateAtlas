@@ -86,7 +86,7 @@ final class DirectUpdateService: ObservableObject {
     }
 
     private static var unverifiedTarget: String {
-        String(localized: "The app or manager could not be verified, or the app is still running. Quit it and scan again.", bundle: AppL10n.bundle, locale: AppL10n.locale)
+        String(localized: "The app or package manager could not be verified, or the app is still running. Quit the app and try again.", bundle: AppL10n.bundle, locale: AppL10n.locale)
     }
 
     /// One confirmed update with its own result alert.
@@ -218,7 +218,7 @@ final class DirectUpdateService: ObservableObject {
         let confirmation = NSAlert()
         confirmation.messageText = application.name
         confirmation.informativeText = action == .homebrewConfirmation
-            ? String(localized: "Homebrew will update only this package and required dependencies. It may run installer scripts or request macOS authorization. Quit the app first. Continue?", bundle: AppL10n.bundle, locale: AppL10n.locale)
+            ? UpdateStep.install.consequences(for: application).joined(separator: " ")
             : String(localized: "Microsoft AutoUpdate will check and install updates for this app using its configured channel. It may request macOS authorization. Quit the app first; it will not be force-closed. Continue?", bundle: AppL10n.bundle, locale: AppL10n.locale)
         confirmation.addButton(withTitle: String(localized: "Update", bundle: AppL10n.bundle, locale: AppL10n.locale))
         confirmation.addButton(withTitle: String(localized: "Cancel", bundle: AppL10n.bundle, locale: AppL10n.locale))
@@ -261,8 +261,11 @@ final class DirectUpdateService: ObservableObject {
         switch result {
         case .success(.verified): return .updated
         case .success(.unchanged): return .notUpdated(reason: String(localized: "The manager reports no update for this item.", bundle: AppL10n.bundle, locale: AppL10n.locale))
-        case .success(.submitted): return .notUpdated(reason: String(localized: "The manager returned, but installation is not yet verified. It may still be pending in the manager. Review its output and scan again.", bundle: AppL10n.bundle, locale: AppL10n.locale))
-        case .failure(let error): return .notUpdated(reason: error.localizedDescription + "\n\n" + String(localized: "Installation may be incomplete or still running in the manager. Review its output and scan again.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+        case .success(.submitted): return .notUpdated(reason: String(localized: "The package manager finished, but the new version could not be confirmed. The installation may still be pending there. The package manager’s output shows what happened.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+        // These stop before anything is installed.
+        case .failure(let error as ManagerUpdateExecutor.Failure) where error != .commandFailed:
+            return .notUpdated(reason: error.localizedDescription)
+        case .failure(let error): return .notUpdated(reason: error.localizedDescription + "\n\n" + String(localized: "The installation may be incomplete or still running in the package manager. The package manager’s output shows what happened.", bundle: AppL10n.bundle, locale: AppL10n.locale))
         }
     }
 
@@ -315,7 +318,7 @@ final class DirectUpdateService: ObservableObject {
         case .success(.noUpdateReported):
             return .notUpdated(reason: String(localized: "The manager reports no update for this item.", bundle: AppL10n.bundle, locale: AppL10n.locale))
         case .success(.unverified):
-            return .notUpdated(reason: String(localized: "The manager returned, but installation is not yet verified. It may still be pending in the manager. Review its output and scan again.", bundle: AppL10n.bundle, locale: AppL10n.locale))
+            return .notUpdated(reason: String(localized: "The package manager finished, but the new version could not be confirmed. The installation may still be pending there. The package manager’s output shows what happened.", bundle: AppL10n.bundle, locale: AppL10n.locale))
         case .failure(let error): return .notUpdated(reason: error.localizedDescription)
         }
     }

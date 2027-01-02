@@ -13,8 +13,11 @@ All notable changes to Update Atlas are documented here. The project follows sem
   - For self-updating apps Homebrew is only a hint. The app's own feed or updater must confirm it.
   - Sparkle releases for another macOS version or processor are skipped.
   - Python packages inside Xcode are left to Xcode.
-- Homebrew names with a version or channel ("python@3.14") get the right update command. Homebrew
-  dependencies offer that command instead of a website link.
+- Homebrew names with a version or channel ("python@3.14") get the right update command.
+- Homebrew updates. An old version that Homebrew keeps on disk no longer makes a successful update look
+  failed. Homebrew's list on this Mac is refreshed when it does not know the offered version yet.
+  Dependencies are updated from the app like every other Homebrew package, and packages that need the new
+  version are updated with them. Afterwards only the packages that changed are read again.
 - Homebrew casks with a build suffix ("1.6.1,5833…") are compared by release instead of being skipped.
 - History works when a source cannot be read, such as a folder that macOS protects. Before, one unreadable
   source kept it empty.

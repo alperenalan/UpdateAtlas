@@ -90,6 +90,25 @@ struct ApplicationRefreshTests {
         #expect(!model.isScanning)
     }
 
+    @Test("After a Homebrew update only the package and those that changed with it are read again")
+    func refreshAfterHomebrewUpdate() async {
+        func package(_ name: String, manager: PackageManagerKind = .homebrewFormula, brew: String = "/opt/homebrew/bin/brew") -> InstalledApplication {
+            item(id: name, kind: .package, mechanism: .homebrew, provenance: PackageProvenance(identifier: name, manager: manager,
+                managerExecutablePath: brew, installLocation: nil, explicitlyInstalled: false, homepage: nil, summary: nil,
+                isOutdated: true, latestVersion: "2.0", installedVersion: "1.0"))
+        }
+        let tool = package("tool"), library = package("library"), same = package("same"), gone = package("gone")
+        let otherBrew = package("library-intel", brew: "/usr/local/bin/brew"), app = item(id: "app")
+        let model = AppInventoryViewModel(initialApplications: [tool, library, same, gone, otherBrew, app])
+        let linked: (PackageProvenance) -> String? = { ["tool": "2.0", "library": "2.0", "library-intel": "2.0", "same": "1.0"][$0.identifier] }
+        var read: [String] = []
+        await model.refreshAfterUpdate(of: tool, linkedVersion: linked) { read.append($0.id) }
+        #expect(read == ["tool", "library"])
+        read = []
+        await model.refreshAfterUpdate(of: app, linkedVersion: linked) { read.append($0.id) }
+        #expect(read == ["app"])
+    }
+
     @Test("One-item refresh presents scan progress only while it is active")
     func refreshProgressLifetime() async {
         let target = item()

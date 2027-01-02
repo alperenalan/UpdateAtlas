@@ -15,11 +15,11 @@ struct PublisherCLIUpdateExecutor {
         var errorDescription: String? {
             switch self {
             case .installationChanged:
-                String(localized: "The installation changed since the scan. Scan again before updating.", bundle: AppL10n.bundle, locale: AppL10n.locale)
+                String(localized: "This item changed after it was last checked, so nothing was installed. It has now been read again.", bundle: AppL10n.bundle, locale: AppL10n.locale)
             case .versionUnreadable:
-                String(localized: "The installed CLI version could not be verified. Review the command output and scan again.", bundle: AppL10n.bundle, locale: AppL10n.locale)
+                String(localized: "The installed version of this command-line tool could not be confirmed. The command output shows what happened.", bundle: AppL10n.bundle, locale: AppL10n.locale)
             case .commandFailed:
-                String(localized: "The CLI update command failed. Review the command output and scan again.", bundle: AppL10n.bundle, locale: AppL10n.locale)
+                String(localized: "The update command failed. The command output shows why.", bundle: AppL10n.bundle, locale: AppL10n.locale)
             }
         }
     }

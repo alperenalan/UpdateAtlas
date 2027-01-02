@@ -75,7 +75,7 @@ enum UpdateStep: Equatable {
             return quit + [AppL10n.text("The app’s own updater opens."),
                            AppL10n.text("It checks the signature and asks before it installs.")]
         case .homebrewConfirmation:
-            return quit + [AppL10n.text("Homebrew updates this item and what it depends on."),
+            return quit + [AppL10n.text("Homebrew updates this item, what it depends on and the packages that need the new version."),
                            AppL10n.text("It may run installer scripts or ask for your macOS password."), check]
         case .microsoftAutoUpdateConfirmation:
             return quit + [AppL10n.text("Microsoft AutoUpdate installs the update."),
