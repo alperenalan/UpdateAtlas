@@ -67,6 +67,22 @@ final class UpdateEvidenceTests: XCTestCase {
         XCTAssertEqual(result.latestVersion, "27.3")
     }
 
+    func testAppThatTheFirstCountryDoesNotSellIsFoundInAnother() async {
+        func inCountry(_ code: String) -> String { lookup.replacingOccurrences(of: "country=tr", with: "country=" + code) }
+        let sold = #"{"results":[{"bundleId":"fixture.store","kind":"mac-software","version":"2.0","trackViewUrl":"https://apps.apple.com/de/app/fixture/id123"}]}"#
+        let item = application(bundle: "fixture.store", version: "1.0", mechanism: .appStore,
+                               provider: .init(type: .appleAppStoreLookup, url: URL(string: lookup)!, channel: "tr"))
+        EvidenceURLProtocol.responses = [lookup: #"{"results":[]}"#, inCountry("us"): #"{"results":[]}"#, inCountry("de"): sold]
+        let found = await check(item)
+        XCTAssertEqual(found.availability, .updateAvailable)
+        XCTAssertEqual(found.latestVersion, "2.0")
+
+        EvidenceURLProtocol.responses = Dictionary(uniqueKeysWithValues: ["tr", "us", "de", "jp", "cn"].map { (inCountry($0), #"{"results":[]}"#) })
+        let unknown = await check(item)
+        XCTAssertEqual(unknown.availability, .checkFailed)
+        XCTAssertNil(unknown.latestVersion)
+    }
+
     // MARK: Homebrew against the vendor's own updater
 
     private let cask = "https://formulae.brew.sh/api/cask/fixture.json"

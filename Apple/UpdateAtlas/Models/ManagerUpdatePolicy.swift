@@ -240,6 +240,29 @@ enum PublisherCLIUpdatePolicy {
     }
 }
 
+/// An app is looked up in one country's App Store at a time, and not every app is sold in every country.
+enum AppStoreCountry {
+    /// The country that the purchase names, else this Mac's region. Mac apps do not name one.
+    static func preferred(purchase: String?, region: String? = Locale.current.region?.identifier) -> String {
+        [purchase, region].compactMap { $0?.lowercased() }
+            .first { $0.range(of: "^[a-z]{2}$", options: .regularExpression) != nil } ?? "us"
+    }
+
+    /// Large stores that are asked only when the first one does not know the app.
+    static let others = ["us", "de", "jp", "cn", "tr"]
+
+    /// The same lookup, first as given and then for the other countries.
+    static func lookups(from url: URL) -> [URL] {
+        guard var components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              let first = components.queryItems?.first(where: { $0.name == "country" })?.value else { return [url] }
+        let query = components.queryItems?.filter { $0.name != "country" } ?? []
+        return [url] + others.filter { $0 != first }.compactMap {
+            components.queryItems = query + [URLQueryItem(name: "country", value: $0)]
+            return components.url
+        }
+    }
+}
+
 enum AppStoreDestination {
     static func validatedPage(_ url: URL?) -> URL? {
         guard let url, let components = URLComponents(url: url, resolvingAgainstBaseURL: false),

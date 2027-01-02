@@ -53,6 +53,41 @@ final class UpdateCheckTests: XCTestCase {
         do { _ = try await checker.appStorePage(for: item); XCTFail("Wrong product must not open") } catch {}
     }
 
+    func testAnUnknownCountryIsSkippedButARepeatedRefusalStops() async {
+        func url(_ country: String) -> String { "https://itunes.apple.com/lookup?bundleId=fixture.store&country=" + country }
+        let sold = Data(#"{"results":[{"bundleId":"fixture.store","kind":"mac-software","version":"2","trackViewUrl":"https://apps.apple.com/us/app/fixture/id123"}]}"#.utf8)
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [ProviderFallbackURLProtocol.self]
+        let session = URLSession(configuration: configuration)
+        defer { session.invalidateAndCancel(); ProviderFallbackURLProtocol.responses = [:] }
+        let item = InstalledApplication(inventoryID: "store-fixture", path: "/Fixture.app", name: "Fixture",
+            bundleIdentifier: "fixture.store", displayVersion: "1", buildVersion: "1", teamIdentifier: nil,
+            status: .supported, mechanism: .appStore, mechanismName: "App Store", confidence: .verified, evidence: [],
+            parentManagerBundleIdentifier: nil, parentManagerName: nil, vendorURL: nil,
+            versionProvider: CatalogVersionProvider(type: .appleAppStoreLookup, url: URL(string: url("cu"))!, channel: "cu", identifier: "fixture.store"),
+            catalogEntryID: nil, notes: "", kind: .application, packageProvenance: nil)
+        let checker = UpdateCheckService(session: session)
+        ProviderFallbackURLProtocol.responses = [url("cu"): (400, Data()), url("us"): (200, sold)]
+        let found = await checker.check([item])
+        XCTAssertEqual(found.first?.updateCheck.latestVersion, "2")
+        // The answer behind two refusals must stay unread.
+        ProviderFallbackURLProtocol.responses = [url("cu"): (403, Data()), url("us"): (403, Data()), url("de"): (200, sold)]
+        let refused = await checker.check([item])
+        XCTAssertEqual(refused.first?.updateCheck.availability, .checkFailed)
+        XCTAssertNil(refused.first?.updateCheck.latestVersion)
+    }
+
+    func testAppStoreCountryFollowsThePurchaseThenTheRegion() throws {
+        XCTAssertEqual(AppStoreCountry.preferred(purchase: "DE", region: "US"), "de")
+        XCTAssertEqual(AppStoreCountry.preferred(purchase: nil, region: "FR"), "fr")
+        // "001" is the region "World"; no store has that name.
+        for region in [nil, "", "001"] { XCTAssertEqual(AppStoreCountry.preferred(purchase: nil, region: region), "us") }
+        let url = try XCTUnwrap(URL(string: "https://itunes.apple.com/lookup?bundleId=fixture.store&country=tr"))
+        XCTAssertEqual(AppStoreCountry.lookups(from: url).map(\.absoluteString), ["tr", "us", "de", "jp", "cn"].map {
+            "https://itunes.apple.com/lookup?bundleId=fixture.store&country=" + $0
+        })
+    }
+
     func testNumericVersionComparisonDoesNotOfferSameVersion() {
         XCTAssertTrue(VersionComparator.isSame("v2.0.9", "2.0.9"))
         XCTAssertFalse(VersionComparator.isNewer("2.0.9", than: "2.0.9"))

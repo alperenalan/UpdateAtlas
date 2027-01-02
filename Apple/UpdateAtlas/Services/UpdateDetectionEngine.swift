@@ -474,7 +474,7 @@ struct UpdateDetectionEngine: Sendable {
                     CatalogVersionProvider(
                         type: .appleAppStoreLookup,
                         url: $0,
-                        channel: candidate.info["AppStoreCountry"] ?? "tr",
+                        channel: AppStoreCountry.preferred(purchase: candidate.info["AppStoreCountry"]),
                         identifier: candidate.bundleIdentifier
                     )
                 },
@@ -882,7 +882,7 @@ struct UpdateDetectionEngine: Sendable {
 
     private func appStoreLookupURL(for candidate: ApplicationCandidate) -> URL? {
         var components = URLComponents(string: "https://itunes.apple.com/lookup")
-        let country = candidate.info["AppStoreCountry"] ?? "tr"
+        let country = AppStoreCountry.preferred(purchase: candidate.info["AppStoreCountry"])
         if let itemID = candidate.info["AppStoreItemID"] {
             components?.queryItems = [
                 URLQueryItem(name: "id", value: itemID),

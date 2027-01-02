@@ -1182,10 +1182,27 @@ struct UpdateCheckService: Sendable {
               provider.url.scheme == "https", provider.url.host == "itunes.apple.com", provider.url.path == "/lookup" else {
             throw URLError(.unsupportedURL)
         }
-        let response = try JSONDecoder().decode(AppStoreLookupResponse.self, from: await fetch(provider.url))
-        guard let release = response.results.first(where: { $0.bundleIdentifier == application.bundleIdentifier }),
+        guard let release = try await appStoreRelease(of: application, at: provider.url),
               let page = AppStoreDestination.validatedPage(release.trackViewURL) else { throw URLError(.resourceUnavailable) }
         return page
+    }
+
+    /// Asks the other countries only when a store answered and does not sell the app, or has no such country.
+    private func appStoreRelease(of application: InstalledApplication, at url: URL) async throws -> AppStoreLookupResponse.Release? {
+        var refusals = 0
+        for lookup in AppStoreCountry.lookups(from: url) {
+            do {
+                let response = try JSONDecoder().decode(AppStoreLookupResponse.self, from: await fetch(lookup))
+                if let release = response.results.first(where: {
+                    $0.bundleIdentifier == application.bundleIdentifier && $0.version?.isEmpty == false
+                }) { return release }
+            } catch let error as URLError where error.code == .badServerResponse {
+                // One refusal can be an unknown country; a second one means that the service refuses this Mac.
+                refusals += 1
+                if refusals > 1 { throw error }
+            }
+        }
+        return nil
     }
 
     private func checkAppStore(
@@ -1193,12 +1210,8 @@ struct UpdateCheckService: Sendable {
         provider: CatalogVersionProvider
     ) async -> UpdateCheckResult {
         do {
-            let data = try await fetch(provider.url)
-            let response = try JSONDecoder().decode(AppStoreLookupResponse.self, from: data)
-            let release = response.results.first(where: {
-                $0.bundleIdentifier == application.bundleIdentifier
-            })
-            guard let latest = release?.version, !latest.isEmpty else {
+            let release = try await appStoreRelease(of: application, at: provider.url)
+            guard let latest = release?.version else {
                 return failure(
                     application,
                     source: .appStore,

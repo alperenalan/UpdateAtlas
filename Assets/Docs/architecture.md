@@ -57,7 +57,7 @@ An installed product and the content it manages are separate inventory records. 
 
 VS Code extensions are read from the local extension registry and checked against the Marketplace for the installed stable/pre-release channel, target platform, and VS Code engine compatibility. JetBrains plugins use the same parent-child model, but their provider must additionally bind the plugin XML ID to the IDE product code and full build number. Game launchers and emulator frontends follow this model as well; no child is marked current unless the owning manager exposes a reliable local pending/current state.
 
-App Store ownership is detected from either a native macOS receipt or an iOS-on-macOS wrapper. Wrapped bundles are read through `WrappedBundle/Info.plist`, and their item ID/storefront are read from `Wrapper/iTunesMetadata.plist` before the Apple lookup provider is selected.
+App Store ownership is detected from either a native macOS receipt or an iOS-on-macOS wrapper. Wrapped bundles are read through `WrappedBundle/Info.plist`, and their item ID/storefront are read from `Wrapper/iTunesMetadata.plist` before the Apple lookup provider is selected. A native Mac app names no storefront, so the region of this Mac decides; when that store does not sell the app, a few large stores are asked (`AppStoreCountry`).
 
 ## Scan reliability and shared result policy
 

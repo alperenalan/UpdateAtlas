@@ -21,6 +21,8 @@ All notable changes to Update Atlas are documented here. The project follows sem
 - Homebrew casks with a build suffix ("1.6.1,5833…") are compared by release instead of being skipped.
 - History works when a source cannot be read, such as a folder that macOS protects. Before, one unreadable
   source kept it empty.
+- App Store apps are looked up in the store of this Mac's region instead of always in the Turkish one. An app
+  that this store does not sell is looked up in a few large stores before the check fails.
 - GOG Galaxy games are found while Galaxy is closed.
 - Missed updates. Electron apps that name their update source in their own bundle (OpenBot, Hermes Agent)
   are now checked against that source instead of waiting for a catalog rule. A beta in a stable feed is
